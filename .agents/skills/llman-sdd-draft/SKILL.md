@@ -1,13 +1,13 @@
 ---
 name: "llman-sdd-draft"
-description: "把 change 想法记成草案（仅 proposal.md，不问 id）。随手记 idea/未来需求；落实时走 propose。"
+description: "只把想法记成 proposal.md 时使用。不创建 tasks，不改规格。"
 metadata:
-  version: "0.7.0"
+  version: "0.11.0"
 ---
 
 # LLMAN SDD 草案（Draft）
 
-把 change 想法记成**草案**（仅 `proposal.md` skeleton）——「先记下来」的轻量入口：不判断规模、不写 tasks、不改 specs、不 attach。落实时用 `llman-sdd-propose` 正式化。
+把 change 想法记成**草案**（仅 `proposal.md`）——“先记下来”的轻量入口：不判断规模、不写 tasks、不改 specs、不绑定分支。落实时用 `llman-sdd-propose` 正式化。
 
 ## Pipeline 位置
 
@@ -23,11 +23,11 @@ flowchart LR
 
 ## 硬约束
 
-- **MUST NOT 询问 change id**：由 `change new --from` 从描述推导并告知用户。
-- **MUST NOT 创建 tasks/design/specs/attach**：只建 `proposal.md` 草案；完整规划归 `llman-sdd-propose`。
-- **MUST NOT 判断变更规模**：那是 propose 的职责。用户想开始实现 → 建议 `llman-sdd-propose`。
-- **适用边界**：描述明显涉及 MUST/SHALL 合约变更或多文件改动时，建议 `llman-sdd-propose`——但仍先建草案以免想法丢失。
-- **frontmatter 有固定 schema**：`proposal.md` 只接受 `llmanspec/AGENTS.md`「Change Proposal Frontmatter SSOT」的合法字段（`depends_on`、`blocks`、`branch`、`base_sha`、`needs_specs_change` 等）；`status`/`title`/`priority`/`author` 会被 `llman-sdd validate` 报 ERROR。生命周期阶段是推断量（用 `llman-sdd show`/`list` 查），绝不写进 frontmatter。正文 MUST NOT 复读 frontmatter 字段（不要 `## Status` 段）；H1 用人类可读标题，不复读 change id。
+- **不得 询问 change id**：由 `change new --from` 从描述推导并告知用户。
+- **不得创建 tasks/design/specs/绑定**：只建 `proposal.md` 草案；完整规划归 `llman-sdd-propose`。
+- **不得 判断变更规模**：那是 propose 的职责。用户想开始实现 → 宜转 `llman-sdd-propose`。
+- **适用边界**：描述明显涉及行为合约（需求语义）变更或多文件改动时，宜转 `llman-sdd-propose`——但仍先建草案以免想法丢失。
+- **frontmatter 有固定 schema**：`proposal.md` 只接受 `llmanspec/AGENTS.md`“Change Proposal Frontmatter SSOT”的合法字段（`depends_on`、`title`、`blocks`、`branch`、`base_branch`、`base_sha`、`needs_specs_change` 等）；`title` 必须为非空的一句话概念式标题，不得复读 change id——缺失或为空串时 `llman-sdd validate` 报 ERROR；`status`/`priority`/`author` 等集外字段同样报 ERROR。生命周期阶段是推断量（用 `llman-sdd show`/`list` 查），不得写进 frontmatter。正文不得复读 frontmatter 字段（不得 `## Status` 段）；H1 宜保留人类可读标题（freeze 取 title 时 frontmatter 优先、H1 回退），不复读 change id。
 
 ## 步骤
 
@@ -35,25 +35,25 @@ flowchart LR
 - 读 `llmanspec/config.yaml`；`llmanspec/` 不存在则提示先跑 `llman-sdd init`，然后 STOP。
 
 ### 1) 捕获描述
-- 直接采用用户描述（如「draft: 加一个导出 json 的命令」「记一下: sdd change 应该支持 worktree」）。**MUST NOT 询问 change id。**
+- 直接采用用户描述（如“draft: 加一个导出 json 的命令”“记一下: sdd change 宜支持 worktree”）。**不得 询问 change id。**
 
 ### 2) 创建草案
 ```bash
 llman-sdd change new --from "<用户描述>"
 ```
 - CLI 生成合法 kebab-case id，在 `llmanspec/changes/<id>/` 建 `proposal.md`（含 `## Why` / `## What Changes` TODO 段），并打印 id 与路径。
-- id 冲突时 CLI 非零退出；建议改写描述或 `--force` 覆盖（草案罕见）。
+- id 冲突时 CLI 非零退出；宜改写描述或 `--force` 覆盖（草案罕见）。
 
 ### 3) 告知并交接
-- **MUST 告知生成的 id**（「已创建草案 change `<id>`，路径 `llmanspec/changes/<id>/proposal.md`」）。
-- 建议下一步：完善 `proposal.md`（Why / What Changes / Capabilities / Impact）；落实时跑 `llman-sdd-propose`。
+- **必须 告知生成的 id**（“已创建草案 change `<id>`，路径 `llmanspec/changes/<id>/proposal.md`”）。
+- 下一步宜完善 `proposal.md`（Why / What Changes / Capabilities / Impact）；落实时跑 `llman-sdd-propose`。
 
 > 命令细节用 `llman-sdd <cmd> --help` 查看；命令参考以 CLI 为准，skill 不内嵌命令表。
-> 文中「规约」= 本项目 `llmanspec/specs/` 下的 `.feature` 文件；用 `llman-sdd list --specs` / `llman-sdd show <capability>` 查全文。
+> 文中“规约”= 本项目 `llmanspec/specs/` 下的 `.feature` 文件；用 `llman-sdd list --specs` / `llman-sdd show <capability>` 查全文。
 
 ## Ethics Governance
-- `ethics.risk_level`：low——仅读写本仓库与 `llmanspec/`，无外发动作；正文另有声明时从其声明。
-- `ethics.prohibited_actions`：违反正文「硬约束」的动作；未经用户明确要求的 push / PR / 外部上传。
-- `ethics.required_evidence`：结论须有命令输出或文件路径佐证；门禁状态以 `llman-sdd validate` 为准。
-- `ethics.refusal_contract`：门禁 CRITICAL 未清零 → 拒绝进入下一阶段；自修复达上限 → 报告 blocker。
-- `ethics.escalation_policy`：改动 SDD 合约/模板或执行不可逆动作前，暂停并请用户确认。
+- `ethics.risk_level`：low——只读写本仓库与 `llmanspec/`，无外发动作；正文另有声明时按正文执行。
+- `ethics.prohibited_actions`：违反正文硬约束的动作；用户未明确要求时，不得 push、发 PR 或向外部上传。
+- `ethics.required_evidence`：结论必须给出命令输出或文件路径；门禁状态以 `llman-sdd validate` 输出为准。
+- `ethics.refusal_contract`：门禁 CRITICAL 未清零时，不得进入下一阶段；自修复达到上限时，报告 blocker。
+- `ethics.escalation_policy`：改动 SDD 合约、模板，或执行不可逆动作前，必须先取得用户确认。
