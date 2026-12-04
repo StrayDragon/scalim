@@ -326,6 +326,12 @@ check-spec-bindings:
     fi
     qa_step "check-spec-bindings" uv {{ UV_OPTIONS }} run python scripts/check-spec-bindings.py --check $quiet_flag
 
+# 报告: 未绑定到测试引用的需求 (告警, 不失败)
+report-spec-bindings:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    uv {{ UV_OPTIONS }} run python scripts/check-spec-bindings.py --report-unbound
+
 # 工具: 统一主包/子包/前端版本 (默认 dry-run; 需要 YES 才执行)
 bump-versions VERSION="" CONFIRM="":
     #!/usr/bin/env bash

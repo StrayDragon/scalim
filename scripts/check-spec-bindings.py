@@ -19,12 +19,14 @@
     `uv run python scripts/check-spec-bindings.py --list`
     `uv run python scripts/check-spec-bindings.py --quiet`
     `uv run python scripts/check-spec-bindings.py --json`
+    `uv run python scripts/check-spec-bindings.py --report-unbound`
     `uv run python scripts/check-spec-bindings.py --root <仓库根>`
 
 输出合约:
 - 无悬空时打印一行摘要; `--quiet` 抑制该摘要.
 - 有悬空时始终打印 `[dangling]` 明细与摘要.
 - `--list` 打印全部已识别引用(审计用).
+- `--report-unbound` 打印未绑定到测试引用的需求(告警, 退出码恒为 0).
 - `--json` 输出结构化结果.
 """
 
@@ -258,6 +260,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--list", action="store_true", help="打印全部已识别引用(审计用).")
     parser.add_argument("--quiet", action="store_true", help="无悬空时不打印摘要.")
     parser.add_argument("--json", action="store_true", help="输出机器可读 JSON.")
+    parser.add_argument(
+        "--report-unbound",
+        action="store_true",
+        help="报告未绑定到测试引用的需求(告警, 不影响退出码).",
+    )
     parser.add_argument("--root", default=str(_REPO_ROOT), help="仓库根目录(默认: 脚本所在仓库).")
     args = parser.parse_args(argv)
     root = Path(args.root).resolve()
@@ -271,6 +278,15 @@ def main(argv: list[str] | None = None) -> int:
     if args.list:
         for ref in refs:
             print(f"{ref.path.relative_to(root)}:{ref.line} {ref.kind} {ref.value}")
+    if args.report_unbound:
+        bound = {ref.value for ref in refs if ref.kind != "capability"}
+        all_reqs = set(index.req_to_caps)
+        unbound = sorted(all_reqs - bound, key=lambda value: int(value[1:]))
+        for req in unbound:
+            caps = ", ".join(sorted(index.req_to_caps[req]))
+            print(f"[unbound] {req} ({caps})")
+        print(f"spec bindings: {len(all_reqs)} reqs, {len(all_reqs & bound)} bound, {len(unbound)} unbound")
+        return 0
     payload = {
         "files": len(files),
         "refs": len(refs),

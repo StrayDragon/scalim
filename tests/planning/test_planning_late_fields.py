@@ -1,6 +1,9 @@
 """`ExecutionPlan.late_fields`(write-precompute)推导契约.
 
 对应 specs: `execution-hotpath-fastpaths` r950 / r951.
+
+@llmanspec:req:r950
+@llmanspec:req:r951
 """
 
 from typing import Any, Dict, List, Tuple

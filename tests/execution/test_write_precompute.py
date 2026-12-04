@@ -1,6 +1,14 @@
 """write-precompute(延迟物化)执行契约.
 
 对应 specs: `execution-hotpath-fastpaths` r38 / r579 / r950 / r951 / r952 / r953 / r954.
+
+@llmanspec:req:r38
+@llmanspec:req:r579
+@llmanspec:req:r950
+@llmanspec:req:r951
+@llmanspec:req:r952
+@llmanspec:req:r953
+@llmanspec:req:r954
 """
 
 from typing import Any, Callable, Dict, List, Optional, Sequence
