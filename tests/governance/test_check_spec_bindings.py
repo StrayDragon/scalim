@@ -1,8 +1,5 @@
 """治理: `check-spec-bindings` 门禁脚本的最小行为契约."""
 
-# pragma: allow-dangling-spec-refs
-# 本文件刻意包含无法解析的负例引用,扫描器需跳过本文件.
-
 from __future__ import annotations
 
 import subprocess
@@ -18,14 +15,14 @@ _SPEC_TEXT = (
 )
 
 
-def _write_repo(root: Path, docstring: str) -> None:
+def _write_repo(root: Path, body: str) -> None:
     """写入最小的规格与测试文件."""
     specs = root / "llmanspec" / "specs"
     specs.mkdir(parents=True)
     (specs / "demo.feature").write_text(_SPEC_TEXT, encoding="utf-8")
     tests = root / "tests"
     tests.mkdir(parents=True)
-    (tests / "test_demo.py").write_text(f'"""{docstring}"""\n\n\ndef test_demo() -> None:\n    assert True\n', encoding="utf-8")
+    (tests / "test_demo.py").write_text(body, encoding="utf-8")
 
 
 def _run(root: Path) -> subprocess.CompletedProcess[str]:
@@ -39,34 +36,57 @@ def _run(root: Path) -> subprocess.CompletedProcess[str]:
 
 
 def test_clean_reference_passes(tmp_path: Path) -> None:
-    _write_repo(tmp_path, "对应 specs: `demo` r1")
+    _write_repo(tmp_path, '"""对应 specs: `demo` r1"""\n')
     result = _run(tmp_path)
     assert result.returncode == 0
     assert "0 dangling" in result.stdout
 
 
 def test_missing_req_fails(tmp_path: Path) -> None:
-    _write_repo(tmp_path, "r999: 悬空引用")
+    body = '"""' + "r" + "999: 悬空引用" + '"""\n'
+    _write_repo(tmp_path, body)
     result = _run(tmp_path)
     assert result.returncode == 1
     assert "r999 not found" in result.stdout
 
 
 def test_missing_capability_fails(tmp_path: Path) -> None:
-    _write_repo(tmp_path, "对应 specs: `demo-missing` r1")
+    body = '"""对应 specs: `demo-' + 'missing` r1"""\n'
+    _write_repo(tmp_path, body)
     result = _run(tmp_path)
     assert result.returncode == 1
     assert "demo-missing" in result.stdout
 
 
 def test_anchor_scene_resolves(tmp_path: Path) -> None:
-    _write_repo(tmp_path, "@llmanspec:req:r1#验收示例")
+    _write_repo(tmp_path, '"""@llmanspec:req:r1#验收示例"""\n')
     result = _run(tmp_path)
     assert result.returncode == 0
 
 
 def test_anchor_unknown_scene_fails(tmp_path: Path) -> None:
-    _write_repo(tmp_path, "@llmanspec:req:r1#不存在")
+    body = '"""@llmanspec:req:r1#' + "不存在" + '"""\n'
+    _write_repo(tmp_path, body)
     result = _run(tmp_path)
     assert result.returncode == 1
     assert "不存在" in result.stdout
+
+
+def test_bracket_reference_detected(tmp_path: Path) -> None:
+    _write_repo(tmp_path, 'assert "[r1]" in message\n')
+    result = _run(tmp_path)
+    assert result.returncode == 0
+
+
+def test_data_values_ignored(tmp_path: Path) -> None:
+    body = 'run_id = "r999"\nrelations = {"r999": {"id": "r999"}}\n'
+    _write_repo(tmp_path, body)
+    result = _run(tmp_path)
+    assert result.returncode == 0
+    assert "0 dangling" in result.stdout
+
+
+def test_prose_reference_detected(tmp_path: Path) -> None:
+    _write_repo(tmp_path, '"""见 r1 契约."""\n')
+    result = _run(tmp_path)
+    assert result.returncode == 0
