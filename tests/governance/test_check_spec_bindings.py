@@ -43,11 +43,12 @@ def test_clean_reference_passes(tmp_path: Path) -> None:
 
 
 def test_missing_req_fails(tmp_path: Path) -> None:
-    body = '"""' + "r" + "999: 悬空引用" + '"""\n'
+    missing = "r" + "999"
+    body = '"""' + missing + ": 悬空引用" + '"""\n'
     _write_repo(tmp_path, body)
     result = _run(tmp_path)
     assert result.returncode == 1
-    assert "需求 r999 不存在" in result.stdout
+    assert f"需求 {missing} 不存在" in result.stdout
 
 
 def test_missing_capability_fails(tmp_path: Path) -> None:
