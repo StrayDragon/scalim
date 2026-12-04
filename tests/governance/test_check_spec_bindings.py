@@ -128,6 +128,7 @@ def test_incremental_passes_with_anchor(tmp_path: Path) -> None:
     specs = tmp_path / "llmanspec" / "specs" / "demo.feature"
     specs.write_text(_SPEC_TEXT + "\n  @req:r2\n  规则: 新规则\n", encoding="utf-8")
     test_file = tmp_path / "tests" / "test_demo.py"
-    test_file.write_text('"""@llmanspec:req:r2"""\n', encoding="utf-8")
+    anchor = "@" + "llmanspec:req:r2"
+    test_file.write_text('"""' + anchor + '"""\n', encoding="utf-8")
     result = _run(tmp_path, "--require-new-anchors", "--base", "HEAD")
     assert result.returncode == 0
