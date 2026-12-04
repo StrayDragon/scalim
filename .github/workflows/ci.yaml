@@ -68,6 +68,14 @@ jobs:
       - name: QA
         run: just qa
 
+      - name: Spec bindings report (non-blocking)
+        if: always()
+        continue-on-error: true
+        run: |
+          mkdir -p .tmp/artifacts
+          uv run python scripts/check-spec-bindings.py --report-unbound > .tmp/artifacts/spec-bindings-unbound.txt
+          uv run python scripts/check-spec-bindings.py --json > .tmp/artifacts/spec-bindings.json
+
       - name: Upload artifacts
         if: always()
         uses: actions/upload-artifact@v7
