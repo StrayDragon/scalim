@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: demand-dsl
 # purpose: 实现 YAML DSL 的加载、结构校验与 IR 转换流程,覆盖 main_source/sources/fields/relations 等配置,并在解析阶段使用安全 resolver 解析 loader 引用与 allowlist 限制,生成 DemandIr 供计划构建使用. [rev:c25]
-# scope: src/scalim/
 功能: demand-dsl
 
   @req:r29

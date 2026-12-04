@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: yaml-dsl-public-tools
 # purpose: 为 YAML DSL 的下游集成提供稳定”工具/自省”公开入口，避免下游依赖 runtime 的内部实现模块路径。 [rev:c25]
-# scope: src/scalim/
 功能: yaml-dsl-public-tools
 
   @req:r124

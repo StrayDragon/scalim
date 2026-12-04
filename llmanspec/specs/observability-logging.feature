@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: observability-logging
 # purpose: 为框架内部日志建立统一的 Python 标准库 `logging` 使用约定,以保证默认静默、命名空间稳定、输出前缀一致,并提供可扩展的诊断字段与 context 绑定机制。 [rev:c25]
-# scope: src/scalim/
 功能: observability-logging
 
   @req:r62

@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: yaml-dsl-workflow-lifecycle-pipeline
 # purpose: 定义 workflow 生命周期显式阶段管线（phase pipeline）：structural preload 保持 parser-only、overrides 合并、effective outputs/resources 驱动的 preflight diagnostics、确定性的 fail-fast 顺序。 [rev:c25]
-# scope: src/scalim/
 功能: yaml-dsl-workflow-lifecycle-pipeline
 
   @req:r131

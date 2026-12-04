@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: execution-dense-batch
 # purpose: 优化批次执行场景的内存占用与访问速度，通过 Dense 存储表示支持连续整数 row_id 的紧凑编码。 [rev:c25]
-# scope: src/scalim/
 功能: execution-dense-batch
 
   @req:r35

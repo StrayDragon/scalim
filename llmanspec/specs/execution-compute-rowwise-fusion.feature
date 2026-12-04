@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: execution-compute-rowwise-fusion
 # purpose: 在 compute 段对满足约束的派生字段做 row-wise / 同依赖复用融合，降低 N×M 框架税；保持值语义与每字段每行计算器调用次数；安全外壳外回退 field-major。 [c20-compute-expr-rowwise-fusion]
-# scope: src/scalim/
 功能: execution-compute-rowwise-fusion
 
   @req:r960

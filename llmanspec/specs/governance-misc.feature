@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: governance-misc
 # purpose: 为“重构分析类文档”提供统一的规范入口与最低要求,确保依赖分析、边界说明、任务拆分、验证口径和约束声明一致,以便在不改动代码的前提下形成可复核的决策依据. [rev:c25]
-# scope: src/scalim/
 功能: governance-misc
 
   @req:r51

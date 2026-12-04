@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: ir-structure
 # purpose: 定义 IR 层的纯数据边界与依赖约束,确保 spec/ir 不依赖执行与规划层,便于稳定复用、演进与测试. [rev:c25]
-# scope: src/scalim/
 
 功能: ir-structure
 

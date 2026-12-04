@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: execution-derived-outputs
 # purpose: 支持在同一次运行中基于详情行流生成派生输出(增量聚合 + finalize 阶段输出),并定义 IR/Python-only 配置入口、资源护栏与 `adaptive` 并发边界. [rev:c25]
-# scope: src/scalim/
 功能: execution-derived-outputs
 
   @req:r36

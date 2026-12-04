@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: testing-quality
 # purpose: 定义测试分类、覆盖率门槛与 demo 对拍验证的最低要求,明确默认测试范围与质量门禁,确保持续集成结果稳定可复现. [rev:c25]
-# scope: src/scalim/
 功能: testing-quality
 
   @req:r77

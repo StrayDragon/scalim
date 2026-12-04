@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: dsl-runtime-structure
 # purpose: 定义 YAML DSL runtime 作为 DSL adapter/编译器的边界与对外入口，明确 YAML 配置（outputs/可观测性/retry 等）在编译期映射为 DSL-agnostic 运行请求对象的规则。 [rev:c25]
-# scope: src/scalim/
 功能: dsl-runtime-structure
 
   @req:r30

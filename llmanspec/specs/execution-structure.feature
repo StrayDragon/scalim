@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: execution-structure
 # purpose: 定义 execution 层的模块拆分与入口契约,并明确统一 IR 编排入口(如 `run_ir`)的边界,确保执行编排对 DSL 配置解耦且行为在重构后保持兼容. [rev:c25]
-# scope: src/scalim/
 功能: execution-structure
 
   @req:r46

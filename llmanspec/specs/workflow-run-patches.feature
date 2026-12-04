@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: workflow-run-patches
 # purpose: 允许 run_workflow 接受按 workflow run id 注入的 per-run runtime patches，支持覆盖 batch_size、parallel_mode、max_workers、demand_diagnostics、components 等参数，并确保安全边界参数不可覆盖。 [rev:c25]
-# scope: src/scalim/
 功能: workflow-run-patches
 
   @req:r94

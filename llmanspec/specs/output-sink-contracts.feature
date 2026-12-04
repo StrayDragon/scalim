@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: output-sink-contracts
 # purpose: 定义 sink 接口稳定性与可选依赖提示规范，确保内建与外部 sink 的长期兼容、可诊断性与一致行为。 [rev:c25]
-# scope: src/scalim/
 功能: output-sink-contracts
 
   @req:r65

@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: output-mode-api
 # purpose: 定义运行时输出语义为"显式 sink 驱动": 是否保留内存数据、是否写文件、以及是否同时写入(tee)都通过 sink 选择表达,而不是通过 `return_data` 等布尔参数驱动 runtime 隐式装配. 同时要求稳定的执行元数据(例如 `ExecutionResult.total_rows`)以及异常路径的 best-effort 资源清理. [rev:c25]
-# scope: src/scalim/
 功能: output-mode-api
 
   @req:r64

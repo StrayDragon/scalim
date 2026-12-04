@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: execution-call-by-memoization
 # purpose: 为 `ctx-free call_by` 派生字段提供实验性 LRU 记忆化：字段级 allow/deny 过滤、硬上限 LRU、与可选性能统计日志（默认关闭）。 [rev:c25]
-# scope: src/scalim/
 功能: execution-call-by-memoization
 
   @req:r33

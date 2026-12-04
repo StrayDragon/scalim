@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: ir-source-relations
 # purpose: 使用 `relations.*.steps` 描述主数据源到目标数据源的有序等值关联链,支持单步/多步/多字段关联,并在关联查找前应用 `lookup_cast` 归一化,执行时保持 left join 语义. [rev:c25] [c50-source-id-graph-refs]
-# scope: src/scalim/
 功能: ir-source-relations
 
   @req:r59

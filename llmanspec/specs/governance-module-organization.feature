@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: governance-module-organization
 # purpose: 定义运行时模块的边界、入口最小化与依赖约束,避免将内部实现路径误用为公共 API,并保持模块层级单向依赖与 Python 运行时兼容性(支持窗口与 floor 见根 ROADMAP,当前 3.10). [rev:c25]
-# scope: src/scalim/
 功能: governance-module-organization
 
   @req:r52

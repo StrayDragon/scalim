@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: yaml-dsl-cli-validation
 # purpose: 定义 CLI 校验工具的行为契约，包括校验分层、诊断输出格式与错误定位，确保 CLI 结果可用于 IDE 跳转、CI 报告与脚本化消费。 [rev:c25]
-# scope: src/scalim/
 功能: yaml-dsl-cli-validation
 
   @req:r108

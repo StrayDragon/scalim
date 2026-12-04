@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: streaming-output
 # purpose: 支持 IRowSink 与 IColumnSink 的流式写入路径,定义 main source 行流、分批与 `row_id` 规则,并约束行式路径"行就绪即写出 + rows 绑定 release 屏障"语义. [rev:c25]
-# scope: src/scalim/
 功能: streaming-output
 
   @req:r75

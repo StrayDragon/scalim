@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: examples-marimo
 # purpose: 定义仓库内 Marimo 示例/教学套件治理边界：Marimo notebooks 作为唯一交互载体，headless runner/pytest 作为确定性回归入口，要求执行真相来源位于 notebooks（同源复用）。 [rev:c25]
-# scope: src/scalim/
 功能: examples-marimo
 
   @req:r31

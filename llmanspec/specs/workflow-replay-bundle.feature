@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: workflow-replay-bundle
 # purpose: 定义 workflow 级 replay bundle 导出契约：包含 workflow scope 快照/事件流与 demand child replay 目录，支持 drill-down 引用，保持 child replay 现有协议不变。 [rev:c25]
-# scope: src/scalim/
 功能: workflow-replay-bundle
 
   @req:r93

@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: workflow-preflight-runtime-only-diagnostics
 # purpose: 为 `run_workflow(...)` 增加一个 engine 执行前的 preflight 阶段,用于运行一组“runtime-only 但可推理”的诊断（v1 仅覆盖 `validate_unique_field_names`）,并以 fail-fast 的方式把错误提前暴露为 workflow compile/config error。 [rev:c25]
-# scope: src/scalim/
 功能: workflow-preflight-runtime-only-diagnostics
 
   @req:r92

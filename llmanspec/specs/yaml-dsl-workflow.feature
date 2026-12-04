@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: yaml-dsl-workflow
 # purpose: 提供独立于 demand 的 workflow YAML,用于编排多个 demand 的批量执行,支持并发上限、失败策略与可选的 workflow-scope cache pool(用于共享 `preload_forever` 等缓存条目). [rev:c25]
-# scope: src/scalim/
 功能: yaml-dsl-workflow
 
   @req:r130

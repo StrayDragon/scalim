@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: yaml-dsl-lsp-editor-integration
 # purpose: 提供一套可复制、可审计、可排障的多编辑器接入指南与回归套件，降低 YAML DSL LSP server 在各编辑器生态中的接入成本，并持续验证 editor semantics core 的行为稳定性。 [rev:c25]
-# scope: src/scalim/
 功能: yaml-dsl-lsp-editor-integration
 
   @req:r117

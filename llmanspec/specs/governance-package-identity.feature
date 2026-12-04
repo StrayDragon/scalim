@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: governance-package-identity
 # purpose: 定义项目包身份与分发边界的治理规范，确保 PyPI 发行名、导入根包名、CLI 命令名之间的清晰分离，以及运行时主包与 CLI 发行物的版本约束解耦。 [rev:c25]
-# scope: src/scalim/
 功能: governance-package-identity
 
   @req:r53

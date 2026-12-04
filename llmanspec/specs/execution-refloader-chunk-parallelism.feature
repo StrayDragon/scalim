@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: execution-refloader-chunk-parallelism
 # purpose: 在 keys 模式由 Python `LookupChunking.sized` 产生的分片路径上提供 nested parallel opt-in；默认串行；合并语义与 `ir-source-relations` r694 串行分片一致。分片大小 SSOT 见 `yaml-dsl-runtime-policy-boundary` r1003（不再用 YAML `lookup_chunk_size`）。 [c30-refloader-chunk-parallelism][c40-yaml-runtime-policy-boundary]
-# scope: src/scalim/
 功能: execution-refloader-chunk-parallelism
 
   @req:r970

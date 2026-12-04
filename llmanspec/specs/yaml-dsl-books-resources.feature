@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: yaml-dsl-books-resources
 # purpose: 定义 demand/workflow 统一的 `resources.books` Excel IO 资源入口,并约束 `outputs[*].to` / `outputs[*].write` 的 book 绑定与导出语义. [rev:c5]
-# scope: src/scalim/
 功能: yaml-dsl-books-resources
 
   @req:r105

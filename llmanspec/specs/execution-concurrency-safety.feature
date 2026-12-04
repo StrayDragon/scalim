@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: execution-concurrency-safety
 # purpose: 为执行层的并发安全定义护栏：任何可能触发用户回调（hooks/observers）或外部回调的操作不得在内部互斥锁临界区内执行，避免重入/锁顺序反转导致的死锁。 [rev:c25]
-# scope: src/scalim/
 功能: execution-concurrency-safety
 
   @req:r34

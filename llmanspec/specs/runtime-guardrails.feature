@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: runtime-guardrails
 # purpose: 定义运行期 guardrails 配置与执行契约,用于对 loader/relations/compute 等环节的契约违规、数据质量问题与异常处理提供可配置的 quiet/fast_fail 行为,并通过现有错误事件通道进行可观测记录. [rev:c25]
-# scope: src/scalim/
 功能: runtime-guardrails
 
   @req:r72

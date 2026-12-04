@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: workflow-sheetbook-resources
 # purpose: 定义 workflow YAML 的共享 `.xlsx` book 资源(以 `workflow.resources.books` 表达)的迁移约束与运行期契约: 确定性写入、冲突安全、可观测且可原子导出为最终 xlsx,并提供可稳定引用的内置 loader 供下游节点读取 sheet rows（不再提供 cell/sheet 预算护栏）. [rev:c999]
-# scope: src/scalim/
 功能: workflow-sheetbook-resources
 
   @req:r98

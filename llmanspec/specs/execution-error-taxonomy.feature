@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: execution-error-taxonomy
 # purpose: 为 scalim 建立统一的异常体系规范:以 ScalimError 作为唯一根,并在其下按域拆分子类;对用户可感知错误以异常类型/显式字段作为稳定契约;同时约束错误事件的最小输出与敏感信息治理,并提供可执行的测试断言口径. [rev:c25]
-# scope: src/scalim/
 功能: execution-error-taxonomy
 
   @req:r37

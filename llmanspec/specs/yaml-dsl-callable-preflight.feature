@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: yaml-dsl-callable-preflight
 # purpose: 定义 YAML DSL 在 demand compile / workflow preflight 阶段的 callable preflight: 在 resolver 安全边界就绪后,对用户可配置的 Python callable 执行“可推理的签名/形态/固定 contract”校验,并在失败时 fail-fast。 [rev:c25]
-# scope: src/scalim/
 功能: yaml-dsl-callable-preflight
 
   @req:r107

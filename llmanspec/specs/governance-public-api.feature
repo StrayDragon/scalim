@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: governance-public-api
 # purpose: 定义 public API 边界治理规则：稳定入口编目、`__all__` 治理、用户材料导入边界、agent skill 生成器，确保在不引入"符号级硬 manifest SSOT"的前提下维护清晰的公共契约。 [rev:c25]
-# scope: src/scalim/
 功能: governance-public-api
 
   @req:r54

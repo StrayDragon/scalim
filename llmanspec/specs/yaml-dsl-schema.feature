@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: yaml-dsl-schema
 # purpose: 通过 dataclass 元数据生成 YAML DSL JSON Schema，作为校验与编辑器提示的唯一来源。 [rev:c25]
-# scope: src/scalim/
 功能: yaml-dsl-schema
 
   @req:r127

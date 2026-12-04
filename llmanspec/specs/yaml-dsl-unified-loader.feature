@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: yaml-dsl-unified-loader
 # purpose: 提供统一的 YAML load facade，确保 DSL 所有入口（CLI、runtime、workflow、imports、project config）共享相同的解析行为和错误结构。 [rev:c25]
-# scope: src/scalim/
 功能: yaml-dsl-unified-loader
 
   @req:r129

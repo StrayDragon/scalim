@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: hooks-observability-structure
 # purpose: 定义 Hook/Observer/事件体系的统一边界:事件契约、分发路径、组件装配与高频路径性能语义. [rev:c25]
-# scope: src/scalim/
 功能: hooks-observability-structure
 
   @req:r56

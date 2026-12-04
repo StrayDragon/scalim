@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: ir-field-compute
 # purpose: 定义源字段 `value_cast` 转换与派生字段 `compute/call_by` 的解析、校验与执行行为,并规范派生字段依赖推导(拒绝显式 `depends_on`)与表达式安全策略. [rev:c25]
-# scope: src/scalim/
 
 功能: ir-field-compute
 

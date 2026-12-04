@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: execution-micro-tunes
 # purpose: 定义 YAML DSL 语法增强，简化常见场景的表达复杂度，包括 relation 引用语法糖、output.fields 简写、runtime vars 指令节点形式，以及改进的验证器诊断信息。 [rev:c25]
-# scope: src/scalim/
 功能: execution-micro-tunes
 
   @req:r40

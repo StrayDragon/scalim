@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: yaml-dsl-agent-guidance
 # purpose: 定义 `scalim-yaml-dsl` 手工维护 skill 的任务驱动组织方式,确保 agent 能基于最小入口、明确命令和按需 references 一次完成 YAML 编写、升级、校验、订正与渐进迁移方案设计. [rev:c25]
-# scope: src/scalim/
 功能: yaml-dsl-agent-guidance
 
   @req:r103

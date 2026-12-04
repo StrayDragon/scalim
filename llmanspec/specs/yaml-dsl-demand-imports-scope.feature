@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: yaml-dsl-demand-imports-scope
 # purpose: 定义 demand imports (`imports` / `$import`) 的作用域边界，确保其仅服务于稳定的 authoring 复用场景，而非 runtime overlay 或 output extras 的替代机制。 [rev:c25]
-# scope: src/scalim/
 功能: yaml-dsl-demand-imports-scope
 
   @req:r110

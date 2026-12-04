@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: governance-docs-site
 # purpose: 定义仓库内文档站点的范围与组织规则：使用 Zensical（兼容 MkDocs 的配置格式）构建站点，以 `docs/doc/` 作为唯一文档真源，避免将规范、审计报告等纳入站点。 [rev:c25]
-# scope: src/scalim/
 功能: governance-docs-site
 
   @req:r48

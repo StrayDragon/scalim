@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: workflow-observability-bridge
 # purpose: 定义 workflow 运行上下文与既有 hooks/observers 事件流的桥接契约，使 demand 事件可稳定归因到 workflow 节点，并提供最小的 workflow-level 编排事件。 [rev:c25]
-# scope: src/scalim/
 功能: workflow-observability-bridge
 
   @req:r91

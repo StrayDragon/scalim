@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: tools-prompt-eval-cli
 # purpose: 定义 prompt-eval coding-agent workspace 的 fixture CLI 隔离策略，确保其不覆盖仓库真实 `scalim-cli`，同时保持 workspace 内 `uv run scalim-cli ...` 命令模板可复现，并避免对 PyPI build 依赖/网络造成的 dry-run 波动。 [rev:c25]
-# scope: src/scalim/
 功能: tools-prompt-eval-cli
 
   @req:r81

@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: yaml-dsl-render-effective-yaml
 # purpose: 提供用于 review/debug/对拍的库侧 API，将”作者写的 demand YAML”渲染为 effective YAML（展开后的单文件等价配置），避免 imports/template 复用在 review 时变成黑盒。 [rev:c25]
-# scope: src/scalim/
 功能: yaml-dsl-render-effective-yaml
 
   @req:r125

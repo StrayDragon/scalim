@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: execution-loader-retry
 # purpose: 提供可配置的 loader retry policy 机制，在 loader 调用因瞬态错误失败时执行有限的自动重试，支持全局默认策略与 per-source 覆盖，并通过可配置的退避策略、次数上限和耗时上限防止无限重试。 [rev:c25]
-# scope: src/scalim/
 功能: execution-loader-retry
 
   @req:r39

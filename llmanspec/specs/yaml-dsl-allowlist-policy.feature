@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: yaml-dsl-allowlist-policy
 # purpose: 防止allowlist配置误用导致的安全风险，包括通配符滥用、隐式逃逸口和不受信的trusted-mode启用。 [rev:c25]
-# scope: src/scalim/
 功能: yaml-dsl-allowlist-policy
 
   @req:r104

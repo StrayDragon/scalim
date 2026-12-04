@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: observability-flow-visualization
 # purpose: 提供执行过程的可视化输出:VizGraphSnapshot 从 ExecutionPlan 生成 XYFlow 兼容的 nodes/edges 结构用于依赖图展示;VizEventStream 将 Hook 事件映射为可视化事件流支持离线回放. [rev:c25]
-# scope: src/scalim/
 功能: observability-flow-visualization
 
   @req:r61
