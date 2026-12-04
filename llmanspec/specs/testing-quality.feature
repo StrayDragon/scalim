@@ -44,3 +44,11 @@
       那么 review 文档 MUST 说明 compile/preload 阶段是否允许读取该 policy
       当 runtime-only policy 被禁止在 compile 阶段消费
       那么 后续测试计划 MUST 包含 compile phase 不抢跑的覆盖
+  @req:r1115
+  规则: 规格绑定引用 MUST 可解析
+    `tests/`、`src/`、`scripts/` 中出现的规格引用(`@llmanspec:req:rN`、`对应 specs:` 说明行、反引号需求编号)MUST 能解析到现存的 capability、需求或场景。无法解析的引用 MUST 视为悬空,并由 `check-spec-bindings` 门禁失败。
+
+    场景: 验收示例
+      假如 测试或源码中出现规格引用
+      当 执行 `check-spec-bindings` 门禁
+      那么 无法解析的引用 MUST 使门禁失败
