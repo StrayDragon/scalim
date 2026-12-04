@@ -25,14 +25,33 @@ def _write_repo(root: Path, body: str) -> None:
     (tests / "test_demo.py").write_text(body, encoding="utf-8")
 
 
-def _run(root: Path) -> subprocess.CompletedProcess[str]:
+def _run(root: Path, *extra: str) -> subprocess.CompletedProcess[str]:
     """以子进程方式执行脚本."""
     return subprocess.run(
-        [sys.executable, str(_SCRIPT), "--root", str(root)],
+        [sys.executable, str(_SCRIPT), "--root", str(root), *extra],
         capture_output=True,
         text=True,
         check=False,
     )
+
+
+def _git(root: Path, *args: str) -> None:
+    """在临时仓库执行 git 命令."""
+    subprocess.run(
+        ["git", "-C", str(root), *args],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+
+
+def _init_repo(root: Path) -> None:
+    """初始化并提交临时仓库."""
+    _git(root, "init")
+    _git(root, "config", "user.email", "test@example.com")
+    _git(root, "config", "user.name", "test")
+    _git(root, "add", "-A")
+    _git(root, "commit", "-m", "init")
 
 
 def test_clean_reference_passes(tmp_path: Path) -> None:
@@ -90,4 +109,25 @@ def test_data_values_ignored(tmp_path: Path) -> None:
 def test_prose_reference_detected(tmp_path: Path) -> None:
     _write_repo(tmp_path, '"""见 r1 契约."""\n')
     result = _run(tmp_path)
+    assert result.returncode == 0
+
+
+def test_incremental_requires_anchor(tmp_path: Path) -> None:
+    _write_repo(tmp_path, '"""对应 specs: `demo` r1"""\n')
+    _init_repo(tmp_path)
+    specs = tmp_path / "llmanspec" / "specs" / "demo.feature"
+    specs.write_text(_SPEC_TEXT + "\n  @req:r2\n  规则: 新规则\n", encoding="utf-8")
+    result = _run(tmp_path, "--require-new-anchors", "--base", "HEAD")
+    assert result.returncode == 1
+    assert "r2" in result.stdout
+
+
+def test_incremental_passes_with_anchor(tmp_path: Path) -> None:
+    _write_repo(tmp_path, '"""对应 specs: `demo` r1"""\n')
+    _init_repo(tmp_path)
+    specs = tmp_path / "llmanspec" / "specs" / "demo.feature"
+    specs.write_text(_SPEC_TEXT + "\n  @req:r2\n  规则: 新规则\n", encoding="utf-8")
+    test_file = tmp_path / "tests" / "test_demo.py"
+    test_file.write_text('"""@llmanspec:req:r2"""\n', encoding="utf-8")
+    result = _run(tmp_path, "--require-new-anchors", "--base", "HEAD")
     assert result.returncode == 0

@@ -22,6 +22,7 @@
     `uv run python scripts/check-spec-bindings.py --quiet`
     `uv run python scripts/check-spec-bindings.py --json`
     `uv run python scripts/check-spec-bindings.py --report-unbound`
+    `uv run python scripts/check-spec-bindings.py --require-new-anchors --base HEAD`
     `uv run python scripts/check-spec-bindings.py --root <仓库根>`
 
 输出合约:
@@ -29,6 +30,7 @@
 - 有悬空时始终打印 `[悬空]` 明细与摘要.
 - `--list` 打印全部已识别引用(审计用).
 - `--report-unbound` 打印未绑定到测试引用的需求(告警, 退出码恒为 0).
+- `--require-new-anchors` 要求基线以来新增的需求至少有一个锚点(失败退出 1).
 - `--json` 输出结构化结果.
 """
 
@@ -38,6 +40,7 @@ import argparse
 import io
 import json
 import re
+import subprocess
 import sys
 import tokenize
 from dataclasses import dataclass
@@ -255,6 +258,25 @@ def validate_refs(root: Path, index: SpecIndex, refs: list[Ref]) -> list[str]:
     return problems
 
 
+def added_reqs(root: Path, base: str) -> set[str] | None:
+    """用 `git diff` 提取基线以来新增的需求编号; 非 `git` 仓库返回 `None`."""
+    result = subprocess.run(
+        ["git", "-C", str(root), "diff", "--unified=0", base, "--", "llmanspec/specs"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if result.returncode != 0:
+        return None
+    added: set[str] = set()
+    for line in result.stdout.splitlines():
+        if line.startswith("+") and not line.startswith("+++"):
+            match = re.search(r"@req:(r\d+)", line)
+            if match:
+                added.add(match.group(1))
+    return added
+
+
 def main(argv: list[str] | None = None) -> int:
     """命令入口."""
     parser = argparse.ArgumentParser(description="检查规格绑定引用是否悬空.")
@@ -267,6 +289,12 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="报告未绑定到测试引用的需求(告警, 不影响退出码).",
     )
+    parser.add_argument(
+        "--require-new-anchors",
+        action="store_true",
+        help="要求基线以来新增的需求至少有一个锚点.",
+    )
+    parser.add_argument("--base", default="HEAD", help="增量检查基线(默认 HEAD).")
     parser.add_argument("--root", default=str(_REPO_ROOT), help="仓库根目录(默认: 脚本所在仓库).")
     args = parser.parse_args(argv)
     root = Path(args.root).resolve()
@@ -289,6 +317,17 @@ def main(argv: list[str] | None = None) -> int:
             print(f"[未绑定] {req} ({caps})")
         print(f"规格绑定: {len(all_reqs)} 需求, {len(all_reqs & bound)} 已绑定, {len(unbound)} 未绑定")
         return 0
+    if args.require_new_anchors:
+        added = added_reqs(root, args.base)
+        if added is None:
+            print(f"[跳过] 无法读取基线 {args.base} 的差异,跳过增量检查.")
+            return 0
+        bound = {ref.value for ref in refs if ref.kind != "capability"}
+        missing = sorted(added - bound, key=lambda value: int(value[1:]))
+        for req in missing:
+            print(f"[未绑定] 新增需求 {req} 没有锚点")
+        print(f"规格绑定: 新增 {len(added)} 需求, {len(missing)} 未绑定")
+        return 1 if missing else 0
     payload = {
         "files": len(files),
         "refs": len(refs),

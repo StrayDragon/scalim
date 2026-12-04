@@ -24,6 +24,8 @@ QA_VERBOSE 三档(与 justfile/`scripts/qa-step.sh` 语义一致):
 - 静默模式只打印汇总行; 失败时把失败详情写 `stderr`.
 - 退出码: 0 全通过 / 1 存在失败.
 - 经 `just examples` 调用时, L0 档由 just 层统一捕获: 通过仅 `[pass]` 一行, 失败全量 dump(见 `scripts/qa-step.sh`).
+
+`@llmanspec:req:r981`
 """
 
 from __future__ import annotations
