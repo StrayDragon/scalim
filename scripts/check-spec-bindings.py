@@ -1,6 +1,8 @@
 # ruff: noqa: T201
 """检查测试与源码中的规格绑定引用是否悬空.
 
+@llmanspec:req:r1115
+
 设计目标:
 - 以 `llmanspec/specs/*.feature` 为唯一事实来源,构建 `capability`、需求编号(`@req:rN`)与场景名的索引.
 - 扫描 `tests/`、`src/`、`scripts/` 的注释、文档字符串与字符串字面量,识别以下引用:
