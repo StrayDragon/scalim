@@ -1,7 +1,7 @@
 # ruff: noqa: T201
 """检查测试与源码中的规格绑定引用是否悬空.
 
-@llmanspec:req:r1115
+`@llmanspec:req:r1115`
 
 设计目标:
 - 以 `llmanspec/specs/*.feature` 为唯一事实来源,构建 `capability`、需求编号(`@req:rN`)与场景名的索引.
@@ -26,7 +26,7 @@
 
 输出合约:
 - 无悬空时打印一行摘要; `--quiet` 抑制该摘要.
-- 有悬空时始终打印 `[dangling]` 明细与摘要.
+- 有悬空时始终打印 `[悬空]` 明细与摘要.
 - `--list` 打印全部已识别引用(审计用).
 - `--report-unbound` 打印未绑定到测试引用的需求(告警, 退出码恒为 0).
 - `--json` 输出结构化结果.
@@ -238,20 +238,20 @@ def validate_refs(root: Path, index: SpecIndex, refs: list[Ref]) -> list[str]:
         location = f"{ref.path.relative_to(root)}:{ref.line}"
         if ref.kind == "capability":
             if not capability_exists(index, ref.value):
-                problems.append(f"{location}: capability `{ref.value}` not found")
+                problems.append(f"{location}: 能力 `{ref.value}` 不存在")
             continue
         if ref.value not in index.req_to_caps:
-            problems.append(f"{location}: req {ref.value} not found")
+            problems.append(f"{location}: 需求 {ref.value} 不存在")
             continue
         if ref.kind == "specs-line" and ref.capability:
             if not capability_exists(index, ref.capability):
-                problems.append(f"{location}: capability `{ref.capability}` not found")
+                problems.append(f"{location}: 能力 `{ref.capability}` 不存在")
                 continue
             if ref.value not in index.caps[ref.capability]:
-                problems.append(f"{location}: req {ref.value} not in capability `{ref.capability}`")
+                problems.append(f"{location}: 需求 {ref.value} 不在能力 `{ref.capability}` 内")
         if ref.kind == "anchor" and ref.scene:
             if ref.scene not in index.req_scenes.get(ref.value, frozenset()):
-                problems.append(f'{location}: scenario "{ref.scene}" not found under {ref.value}')
+                problems.append(f'{location}: 需求 {ref.value} 下找不到场景 "{ref.scene}"')
     return problems
 
 
@@ -286,8 +286,8 @@ def main(argv: list[str] | None = None) -> int:
         unbound = sorted(all_reqs - bound, key=lambda value: int(value[1:]))
         for req in unbound:
             caps = ", ".join(sorted(index.req_to_caps[req]))
-            print(f"[unbound] {req} ({caps})")
-        print(f"spec bindings: {len(all_reqs)} reqs, {len(all_reqs & bound)} bound, {len(unbound)} unbound")
+            print(f"[未绑定] {req} ({caps})")
+        print(f"规格绑定: {len(all_reqs)} 需求, {len(all_reqs & bound)} 已绑定, {len(unbound)} 未绑定")
         return 0
     payload = {
         "files": len(files),
@@ -300,9 +300,9 @@ def main(argv: list[str] | None = None) -> int:
         return 1 if problems else 0
     if problems:
         for problem in problems:
-            print(f"[dangling] {problem}")
+            print(f"[悬空] {problem}")
     if not args.quiet or problems:
-        print(f"spec bindings: {len(files)} files, {len(refs)} refs, {len(problems)} dangling")
+        print(f"规格绑定: {len(files)} 文件, {len(refs)} 引用, {len(problems)} 悬空")
     return 1 if problems else 0
 
 

@@ -39,7 +39,7 @@ def test_clean_reference_passes(tmp_path: Path) -> None:
     _write_repo(tmp_path, '"""对应 specs: `demo` r1"""\n')
     result = _run(tmp_path)
     assert result.returncode == 0
-    assert "0 dangling" in result.stdout
+    assert "0 悬空" in result.stdout
 
 
 def test_missing_req_fails(tmp_path: Path) -> None:
@@ -47,7 +47,7 @@ def test_missing_req_fails(tmp_path: Path) -> None:
     _write_repo(tmp_path, body)
     result = _run(tmp_path)
     assert result.returncode == 1
-    assert "r999 not found" in result.stdout
+    assert "需求 r999 不存在" in result.stdout
 
 
 def test_missing_capability_fails(tmp_path: Path) -> None:
@@ -83,7 +83,7 @@ def test_data_values_ignored(tmp_path: Path) -> None:
     _write_repo(tmp_path, body)
     result = _run(tmp_path)
     assert result.returncode == 0
-    assert "0 dangling" in result.stdout
+    assert "0 悬空" in result.stdout
 
 
 def test_prose_reference_detected(tmp_path: Path) -> None:
