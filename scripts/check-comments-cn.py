@@ -197,9 +197,7 @@ def _is_docstring_expr(stmt: ast.stmt) -> bool:
     if not isinstance(stmt, ast.Expr):
         return False
     value = stmt.value
-    if isinstance(value, ast.Str):  # Python 3.6
-        return True
-    if hasattr(ast, "Constant") and isinstance(value, ast.Constant) and isinstance(value.value, str):  # type: ignore[attr-defined]
+    if isinstance(value, ast.Constant) and isinstance(value.value, str):
         return True
     return False
 
@@ -249,9 +247,7 @@ def _is_string_expr(stmt: ast.stmt) -> bool:
     if not isinstance(stmt, ast.Expr):
         return False
     value = stmt.value
-    if isinstance(value, ast.Str):  # Python 3.6
-        return True
-    if hasattr(ast, "Constant") and isinstance(value, ast.Constant) and isinstance(value.value, str):  # type: ignore[attr-defined]
+    if isinstance(value, ast.Constant) and isinstance(value.value, str):
         return True
     return False
 
@@ -260,9 +256,7 @@ def _get_string_value(stmt: ast.stmt) -> Optional[str]:
     if not isinstance(stmt, ast.Expr):
         return None
     value = stmt.value
-    if isinstance(value, ast.Str):  # Python 3.6
-        return value.s
-    if hasattr(ast, "Constant") and isinstance(value, ast.Constant) and isinstance(value.value, str):  # type: ignore[attr-defined]
+    if isinstance(value, ast.Constant) and isinstance(value.value, str):
         return value.value
     return None
 

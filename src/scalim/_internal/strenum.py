@@ -16,7 +16,7 @@ from typing_extensions import Self, override
 
 if sys.version_info >= (3, 11):  # pragma: no cover  # pragma: allow-no-cover floor>=3.11 时整模块删除
     from enum import StrEnum  # pyright: ignore[reportUnreachable]
-else:
+else:  # pragma: no cover  # pragma: allow-no-cover floor<3.11 时兜底实现
     # 从上游源码复制: `https://github.com/python/cpython/blob/1ae900424b3c888d2b2cc97e6ef780717813d658/Lib/enum.py#L1365`
     class ReprEnum(Enum):
         """
