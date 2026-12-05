@@ -267,8 +267,8 @@ def test_validator_accepts_literal_nodes() -> None:
         forbidden_names=SecureComputeEngine.FORBIDDEN_NAMES,
     )
 
-    validator.validate(ast.Str("demo"))  # type: ignore[deprecated-class]
-    validator.validate(ast.Num(1))  # type: ignore[deprecated-class]
+    validator.validate(ast.Constant("demo"))
+    validator.validate(ast.Constant(1))
 
 
 def test_not_in_helper() -> None:

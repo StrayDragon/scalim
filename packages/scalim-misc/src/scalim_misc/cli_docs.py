@@ -24,6 +24,17 @@ class StableCliHelpFormatter(argparse.HelpFormatter):
     def __init__(self, prog: str) -> None:
         super().__init__(prog, width=_CLI_DOCS_HELP_WIDTH, max_help_position=_CLI_DOCS_HELP_MAX_POSITION)
 
+    def _format_action_invocation(self, action: argparse.Action) -> str:
+        # 固定 `Python <=3.12` 的选项渲染风格(`--long METAVAR, -s METAVAR`),
+        # 避免 `3.13+` 的 `--long, -s METAVAR` 让受控产物随解释器版本漂移.
+        if not action.option_strings:
+            return super()._format_action_invocation(action)
+        if action.nargs == 0:
+            return ", ".join(action.option_strings)
+        default = self._get_default_metavar_for_optional(action)
+        args_string = self._format_args(action, default)
+        return ", ".join(f"{option_string} {args_string}" for option_string in action.option_strings)
+
 
 @dataclass
 class CommandRecording:
