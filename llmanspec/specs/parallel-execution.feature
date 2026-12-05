@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: parallel-execution
 # purpose: 定义执行层对外并发语义 `seq|adaptive`,以及 `adaptive` 下的调度边界、后端选择、结果提交与事件回放契约;并交叉引用同 LoadRef 内 chunk 并行层次（见 `execution-refloader-chunk-parallelism`）。 [rev:c25]
-# scope: src/scalim/
 功能: parallel-execution
 
   @req:r67

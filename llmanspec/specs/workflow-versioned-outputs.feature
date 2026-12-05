@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: workflow-versioned-outputs
 # purpose: 定义版本化输出协议（D-2）：将 `path` 解释为输出 root 目录,并在 root 下以 `versions/<version_id>/...` 写入产物,同时通过 `manifest/latest.json` 提供稳定入口与并发下的原子更新语义（last-writer-wins,但不丢历史版本）。 [rev:c25]
-# scope: src/scalim/
 功能: workflow-versioned-outputs
 
   @req:r101

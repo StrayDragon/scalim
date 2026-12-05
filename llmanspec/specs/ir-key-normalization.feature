@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: ir-key-normalization
 # purpose: `key_normalization` 提供一个运行期可控的”稳定字符串口径”键匹配策略,用于解决 relations/derived outputs 中跨来源类型不一致导致的 miss/分组拆分问题(例如 `1` 与 `”1”`). 该能力为 `EXPERIMENTAL`,默认关闭(`raw`). [rev:c25]
-# scope: src/scalim/
 功能: ir-key-normalization
 
   @req:r58

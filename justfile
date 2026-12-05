@@ -314,6 +314,32 @@ llmanspec-check:
             ;;
     esac
 
+# 检查: 规格绑定引用是否悬空 (tests/src/scripts 中的 `@llmanspec:req:` 与 `对应 specs:` 说明)
+check-spec-bindings:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    source "{{ justfile_directory() }}/scripts/qa-step.sh"
+    export QA_VERBOSE="{{ QA_VERBOSE }}"
+    quiet_flag=""
+    if [ "$(qa_level)" != "2" ]; then
+        quiet_flag="--quiet"
+    fi
+    qa_step "check-spec-bindings" uv {{ UV_OPTIONS }} run python scripts/check-spec-bindings.py --check $quiet_flag
+
+# 报告: 未绑定到测试引用的需求 (告警, 不失败)
+report-spec-bindings:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    uv {{ UV_OPTIONS }} run python scripts/check-spec-bindings.py --report-unbound
+
+# 检查: 本次变更新增的需求是否带锚点 (默认基线 HEAD; CI 可用 BASE=origin/main)
+check-spec-bindings-incremental BASE="HEAD":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    source "{{ justfile_directory() }}/scripts/qa-step.sh"
+    export QA_VERBOSE="{{ QA_VERBOSE }}"
+    qa_step "check-spec-bindings-incremental" uv {{ UV_OPTIONS }} run python scripts/check-spec-bindings.py --require-new-anchors --base "{{ BASE }}"
+
 # 工具: 统一主包/子包/前端版本 (默认 dry-run; 需要 YES 才执行)
 bump-versions VERSION="" CONFIRM="":
     #!/usr/bin/env bash
@@ -961,7 +987,7 @@ check-object-type:
     qa_step "check-object-type" uv {{ UV_OPTIONS }} run python scripts/check-object-type.py --check $quiet_flag
 
 # QA: 仅py轻量的检查(不含 tests gate; 便于组合复用)
-quick-check-only-py-no-test-gate: uv-lock-check lint type-check-packages-yaml-dsl-lsp check-cast-usage check-no-cover check-no-branch check-dynattr check-object-type check-complexity check-module-size check-dispatch-map-completeness check-no-print check-no-test-sleep check-noqa-c901 check-api-surface-governance check-public-api-curated-entrypoints check-public-api-suite-coverage check-export-api-must-tuple check-user-material-import-boundaries check-import-graph check-workflow-layering check-tests-domain-suites check-monkeypatch-policy check-notebook-cells-native py-doc-language-check top-level-pyright-pragmas-check comments-cn-check py-output-language-check generated-artifacts-drift-check doc-governance-check md-ssot-check stdlib-collisions-check llmanspec-check
+quick-check-only-py-no-test-gate: uv-lock-check lint type-check-packages-yaml-dsl-lsp check-cast-usage check-no-cover check-no-branch check-dynattr check-object-type check-complexity check-module-size check-dispatch-map-completeness check-no-print check-no-test-sleep check-noqa-c901 check-api-surface-governance check-public-api-curated-entrypoints check-public-api-suite-coverage check-export-api-must-tuple check-user-material-import-boundaries check-import-graph check-workflow-layering check-tests-domain-suites check-monkeypatch-policy check-notebook-cells-native check-spec-bindings check-spec-bindings-incremental py-doc-language-check top-level-pyright-pragmas-check comments-cn-check py-output-language-check generated-artifacts-drift-check doc-governance-check md-ssot-check stdlib-collisions-check llmanspec-check
 
 # QA: 仅py轻量的检查
 quick-check-only-py: quick-check-only-py-no-test-gate test-gate

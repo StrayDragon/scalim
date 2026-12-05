@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: structured-logging
 # purpose: 定义结构化日志的 JSONL 输出格式、字段元信息、归因上下文自动注入及 CLI 渲染能力，确保日志可被机器解析与人类友好展示。 [rev:c25]
-# scope: src/scalim/
 功能: structured-logging
 
   @req:r76

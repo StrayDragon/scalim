@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: tools-console-reports
 # purpose: 定义 console 报告输出契约：仅依赖标准库 `logging` 的逐行 `k=v` 文本输出，无表格/边框依赖，per-entity 明细以重复行表达，样本有界。 [rev:c25]
-# scope: src/scalim/
 功能: tools-console-reports
 
   @req:r80

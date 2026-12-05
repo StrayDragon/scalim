@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: workflow-ir
 # purpose: 定义 Workflow IR 作为 workflow 的统一底座,并将 workflow 的 authoring surface(例如 YAML)视为"编译到 IR 的语法前端",而不是直接驱动执行器分支逻辑. [rev:c25]
-# scope: src/scalim/
 
 功能: workflow-ir
 

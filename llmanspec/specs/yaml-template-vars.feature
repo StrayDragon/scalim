@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: yaml-template-vars
 # purpose: 定义 YAML 模板变量预编译能力：在 YAML parse 前通过 LiteJinja2 渲染 `{{ x }}`/`{% ... %}` 占位符，并提供安全的 sandbox 策略与输入护栏。 [rev:c25]
-# scope: src/scalim/
 
 功能: yaml-template-vars
 

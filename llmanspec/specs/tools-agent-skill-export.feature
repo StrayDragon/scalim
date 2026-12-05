@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: tools-agent-skill-export
 # purpose: 定义 `scalim-yaml-dsl` skill 自动生成器的职责边界，确保自动化只负责受控参考产物，同时保证输出可校验、可重建、不会覆盖手工维护的 skill 本体。 [rev:c25]
-# scope: src/scalim/
 功能: tools-agent-skill-export
 
   @req:r79

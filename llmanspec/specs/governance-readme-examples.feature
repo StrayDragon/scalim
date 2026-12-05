@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: governance-readme-examples
 # purpose: 定义根 README 受控示例的公开页注入、图表资产与漂移校验；可执行 SSOT 是主线 marimo 套件内的最小示例章节（见 examples-marimo），保证公开页与仓库真相一致（含本地 RSS 增量代理与版本锚定性能证据）。
-# scope: README.md, notebooks/marimo
 功能: governance-readme-examples
 
   @req:r980

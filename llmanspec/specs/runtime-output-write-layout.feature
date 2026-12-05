@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: runtime-output-write-layout
 # purpose: 闭集 OutputWriteLayout（row_stream/column_buffered/column_chunked）作为 Python SSOT，统一文件 sink 工厂选择与互斥 fail-fast；禁止 YAML authoring 与静默自动切换。
-# scope: src/scalim/execution/, src/scalim/dsl/yaml_dsl/
 功能: runtime-output-write-layout
 
   @req:r1101

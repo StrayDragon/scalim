@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: workflow-runtime-module-organization
 # purpose: 定义 workflow runtime 的包位置、子模块职责划分与稳定入口策略,确保其作为 framework 层能力与 DSL 层保持清晰边界. [rev:c25]
-# scope: src/scalim/
 功能: workflow-runtime-module-organization
 
   @req:r95

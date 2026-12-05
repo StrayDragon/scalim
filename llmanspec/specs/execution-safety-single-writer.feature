@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: execution-safety-single-writer
 # purpose: Establish and enforce a single-writer threading model for workflow execution state, ensuring that write operations to shared runtime structures are either owned by a controller thread or protected by [rev:c25]
-# scope: src/scalim/
 功能: execution-safety-single-writer
 
   @req:r44

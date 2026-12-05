@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: workflow-cache-pool
 # purpose: 提供 workflow-scope 的缓存池(`cache_pool`),用于在同一次 workflow 执行内跨 nodes 复用可共享缓存条目(当前主要用于 `preload_forever` 结果),并通过 signature-based keys/冲突策略/生命周期(refcount+pin)/预算策略/观测事件/并发安全确保"复用正确且可诊断". [rev:c25]
-# scope: src/scalim/
 功能: workflow-cache-pool
 
   @req:r86

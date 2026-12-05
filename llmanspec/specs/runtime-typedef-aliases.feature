@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: runtime-typedef-aliases
 # purpose: 收敛公开记录键类型别名：BusinessKey 为 SSOT，移除 RowId/RowIdSeq/RowIdList 兼容别名。
-# scope: src/, tests/
 功能: runtime-typedef-aliases
 
   @req:r224

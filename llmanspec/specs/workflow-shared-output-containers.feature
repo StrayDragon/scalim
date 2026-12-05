@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: workflow-shared-output-containers
 # purpose: 定义 workflow 共享输出容器的资源声明、写入节点、确定性顺序、追加/合并语义、原子提交、可观测性及并发安全契约。 [rev:c25]
-# scope: src/scalim/
 
 功能: workflow-shared-output-containers
 

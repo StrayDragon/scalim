@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: tools-resources-discovery
 # purpose: 定义面向用户的稳定公开入口,用于从 output root 定位“最新一次成功发布”的产物集合(books/files),并隐藏底层 D-2 版本化输出协议的内部落盘细节. [rev:c25]
-# scope: src/scalim/
 功能: tools-resources-discovery
 
   @req:r83

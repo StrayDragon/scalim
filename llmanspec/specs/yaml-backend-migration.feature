@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: yaml-backend-migration
 # purpose: 定义 `scalim` 默认 YAML backend(外部依赖 `ruamel.yaml`, YAML 1.2) 的运行时契约, 并为 CLI 的 YAML round-trip 编辑能力建立稳定性门禁(no-op 字节级幂等 + minimal edit)。 [rev:c25]
-# scope: src/scalim/
 功能: yaml-backend-migration
 
   @req:r102

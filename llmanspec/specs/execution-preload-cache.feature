@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: execution-preload-cache
 # purpose: 定义 `PreloadCache` 的完整行为契约：并发安全性、in-flight 去重、signature 冲突防护、诊断能力，以及并发场景下的幂等性期望。 [rev:c25]
-# scope: src/scalim/
 功能: execution-preload-cache
 
   @req:r42

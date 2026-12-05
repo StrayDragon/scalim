@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: governance-extension-points
 # purpose: 定义 scalim 内部扩展点的显式注入与编译式分发模型，减少模块级”魔法注入”与事件热路径反射，提升类型友好性、可维护性与性能稳定性。 [rev:c25]
-# scope: src/scalim/
 功能: governance-extension-points
 
   @req:r49

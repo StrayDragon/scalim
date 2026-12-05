@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: workflow-stage-scheduling
 # purpose: 为 workflow DAG 提供可配置的调度 preset，使调用方可以在保持默认 pipeline 行为不变的前提下，选择严格的 stage barrier（阶段屏障）调度，以提升可预期性、资源规划与可解释性。 [rev:c25]
-# scope: src/scalim/
 功能: workflow-stage-scheduling
 
   @req:r99

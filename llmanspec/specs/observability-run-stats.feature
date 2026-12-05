@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: observability-run-stats
 # purpose: 低漂移自我观测底座：版本化 run_stats、workflow nodes[] 快照、bench/debug profiles、高影响观测警告，以及可选 viz sibling 产物。
-# scope: src/scalim/
 功能: observability-run-stats
 
   @req:r990

@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: runtime-pruning
 # purpose: PlanBuilder 基于目标字段构建依赖图并裁剪 required_fields,生成仅包含必需字段的 ExecutionPlan;运行时在 BatchContext 中仅保留 required_fields,并在列式/流式写入与显式释放时触发 FieldSlimEvent 以降低内存占用. [rev:c25]
-# scope: src/scalim/
 功能: runtime-pruning
 
   @req:r74

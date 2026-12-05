@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: yaml-dsl-workflow-validate
 # purpose: 提供面向 CI/预发布的 workflow-level validate CLI 入口，在不执行 workflow 的前提下对 workflow YAML 及其引用的 demands 做静态/编译期校验。 [rev:c25]
-# scope: src/scalim/
 功能: yaml-dsl-workflow-validate
 
   @req:r132

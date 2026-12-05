@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: yaml-dsl-file-resources
 # purpose: 定义 demand/workflow 统一的 `resources.files` 文件输出资源入口,并约束 CSV 输出通过 `outputs[*].to.file` + `outputs[*].write` 绑定,取代 legacy `outputs[*].container`. [rev:c25]
-# scope: src/scalim/
 功能: yaml-dsl-file-resources
 
   @req:r113

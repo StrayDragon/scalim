@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: hooks-events
 # purpose: 定义 hooks 和事件系统的事件类型和策略决策信号规范,包括 loader retry 事件和 policy decision signals。 [rev:c25]
-# scope: src/scalim/
 功能: hooks-events
 
   @req:r55

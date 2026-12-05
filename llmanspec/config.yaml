@@ -6,3 +6,5 @@ locale: zh-Hans
 specs:
   # 项目级 runner（无占位符）：validate --all/--specs 整批只跑一次（batch-once）。
   check_command: "just test"
+  # 反向悬空检查：扫描 tests/src/scripts 中的规格引用是否仍可解析（batch-once）。
+  check_dangling_bdd_command: "uv run python scripts/check-spec-bindings.py"

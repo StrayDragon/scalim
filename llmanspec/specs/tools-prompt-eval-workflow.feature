@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: tools-prompt-eval-workflow
 # purpose: 定义仓库级 prompt 评测/回归工作流的最低要求,用于守护关键 skill/指令文本的质量与文档治理边界规则,并提供稳定的本地运行入口与 CI 产物。 [rev:c25]
-# scope: src/scalim/
 功能: tools-prompt-eval-workflow
 
   @req:r82

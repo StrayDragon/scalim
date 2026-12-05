@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: yaml-dsl-output-overrides
 # purpose: 为下游”UI 动态选字段/动态输出”场景提供单一标准做法：demand YAML 保持可复用（通常不声明 `outputs`），调用侧在 `run/compile` 时通过 typed `RunOverrides` 显式指定输出编排与 IO 覆盖。 [rev:c25]
-# scope: src/scalim/
 功能: yaml-dsl-output-overrides
 
   @req:r122

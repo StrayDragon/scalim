@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: yaml-dsl-builtin-callables
 # purpose: 为 `YAML DSL` 中的 loader/call_by/... 等 Python 可调用对象引用点提供一套 的内置 callable 引用语法,避免下游依赖 `scalim.*` 内部模块路径。 [rev:c25]
-# scope: src/scalim/
 
 功能: yaml-dsl-builtin-callables
 

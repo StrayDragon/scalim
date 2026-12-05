@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: yaml-dsl-lsp-project-discovery
 # purpose: 为 LSP 提供稳定的项目发现逻辑：nearest-wins `scalim.yaml` 查找、`python_roots` 解析（dev-only）、以及 demand/workflow YAML 类型确定性分类。 [rev:c25]
-# scope: src/scalim/
 功能: yaml-dsl-lsp-project-discovery
 
   @req:r118

@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: execution-output-composition
 # purpose: 支持单次运行的多输出目标组合(多文件或同一容器多逻辑输出),并定义容器命名冲突策略与输出失败策略(`failure_policy`). [rev:c25]
-# scope: src/scalim/
 功能: execution-output-composition
 
   @req:r41

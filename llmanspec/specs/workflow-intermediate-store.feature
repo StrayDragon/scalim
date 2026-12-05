@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: workflow-intermediate-store
 # purpose: 定义 workflow 中间存储 `InMemoryRows` 作为节点间纯 Python 表格数据传递的基础设施：表结构契约、workflow YAML `main_rows_from` 显式接线、`InMemoryCsv` 转换、生命周期管理与稳定公开导入路径。 [rev:c25]
-# scope: src/scalim/
 
 功能: workflow-intermediate-store
 

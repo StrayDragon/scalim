@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: yaml-dsl-docs-skills-autogen-sync
 # purpose: 确保 CLI/LSP 文档和 skill 文档从单一真相源自动生成，避免手工维护重复文案，并通过 QA gate 拦截文档漂移。 [rev:c25]
-# scope: src/scalim/
 功能: yaml-dsl-docs-skills-autogen-sync
 
   @req:r112

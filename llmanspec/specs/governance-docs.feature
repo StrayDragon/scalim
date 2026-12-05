@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: governance-docs
 # purpose: 定义仓库内文档的分层、生成边界(`*.gen.*` + `AUTOGEN` 注入区块)、统一生成入口与漂移门禁,以降低维护成本并防止”手工修改生成物/区块”导致的不一致. [rev:c25]
-# scope: src/scalim/
 功能: governance-docs
 
   @req:r47

@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: workflow-managed-temp-outputs
 # purpose: 允许 workflow 托管仅供写入节点消费的中间态 outputs，使用内存 artifact 而非强制落盘，并确保 typed artifact 在 pathless/pathful xlsx 写节点路径保留值域。 [rev:c999]
-# scope: src/scalim/
 功能: workflow-managed-temp-outputs
 
   @req:r90

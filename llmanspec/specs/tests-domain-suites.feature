@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: tests-domain-suites
 # purpose: 将测试按领域组织为显式套件目录，约束 YAML string-reference fixtures 放在 tests/fixtures/，禁止 additional 模式，并确保 governance 聚焦于契约测试和脚本单元测试。 [rev:c25]
-# scope: src/scalim/
 功能: tests-domain-suites
 
   @req:r78

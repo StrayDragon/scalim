@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: yaml-dsl-lsp-semantics-core
 # purpose: 定义 LSP 编辑器语义核心：project discovery、静态无副作用 diagnostics、Python 引用定位、光标位置抽取（call_by kwargs / compute 表达式 token），均不执行用户代码。 [rev:c25]
-# scope: src/scalim/
 功能: yaml-dsl-lsp-semantics-core
 
   @req:r119

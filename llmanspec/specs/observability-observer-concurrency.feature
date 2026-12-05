@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: observability-observer-concurrency
 # purpose: 定义 workflow 并发执行时 observers/hooks/components 的默认并发语义,确保在不要求 observer 实现方线程安全的前提下仍具备可解释、可复现的事件回放顺序,并保持 `no-external-callback-under-lock` 护栏不被破坏. [rev:c25]
-# scope: src/scalim/
 功能: observability-observer-concurrency
 
   @req:r63

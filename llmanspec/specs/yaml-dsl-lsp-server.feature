@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: yaml-dsl-lsp-server
 # purpose: 定义 YAML DSL LSP server 的语义 contract：诊断（diagnostics）与 Python 引用的 definition/hover/completion，并要求 server 侧复用 shared core， 以保证跨编辑器一致、静态无副作用且可诊断降级（不 crash、不退出、不依赖 shell-out CLI）。 [rev:c25]
-# scope: src/scalim/
 功能: yaml-dsl-lsp-server
 
   @req:r120

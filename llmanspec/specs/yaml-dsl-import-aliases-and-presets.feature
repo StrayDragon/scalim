@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: yaml-dsl-import-aliases-and-presets
 # purpose: 支持项目级配置文件治理 YAML DSL imports 路径解析，提供 alias 映射、allowed roots 约束和内置 presets 引用能力。 [rev:c25]
-# scope: src/scalim/
 功能: yaml-dsl-import-aliases-and-presets
 
   @req:r114

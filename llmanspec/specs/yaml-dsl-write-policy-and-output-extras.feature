@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: yaml-dsl-write-policy-and-output-extras
 # purpose: 明确输出资源的四层边界：resources 声明、write_defaults 策略、outputs 内容编排、runtime output extras（meta/audit），并将 write policy 和 extras 迁出 YAML 主线。 [rev:c25]
-# scope: src/scalim/
 功能: yaml-dsl-write-policy-and-output-extras
 
   @req:r133

@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: quality-benchmarking
 # purpose: 定义基准测试入口与依赖约束，覆盖 pytest-benchmark 执行、JSON 导出、baseline 对比、benchlib 复用与可选 memray 剖析。 [rev:c25]
-# scope: src/scalim/
 功能: quality-benchmarking
 
   @req:r70

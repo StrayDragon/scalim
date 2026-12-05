@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: yaml-dsl-runtime-policy-boundary
 # purpose: 将 runtime policy 从 YAML 主线迁出到 Python/CLI runtime entrypoints，并建立清晰的 policy boundary：parser-only 路径不运行 runtime-only diagnostics；c40 起 keys 分片与粗缓存/复用策略以 typed oneof 运行入口为 SSOT（YAML 覆盖优先级显式）。 [c40-yaml-runtime-policy-boundary] [c50-source-id-graph-refs]
-# scope: src/scalim/
 功能: yaml-dsl-runtime-policy-boundary
 
   @req:r126

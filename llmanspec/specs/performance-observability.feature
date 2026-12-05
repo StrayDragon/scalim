@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: performance-observability
 # purpose: PerformanceObserver 在 pipeline/batch/loader 事件上收集耗时、loader 统计与吞吐量,并可选采样内存/CPU(psutil 可选);RelationObserver 收集关联命中率与类型不匹配诊断. [rev:c25]
-# scope: src/scalim/
 功能: performance-observability
 
   @req:r68

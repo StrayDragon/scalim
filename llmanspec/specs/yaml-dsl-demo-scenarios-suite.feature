@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: yaml-dsl-demo-scenarios-suite
 # purpose: 维护一组 YAML DSL 场景库（fixtures），覆盖电商/广告/客服三类域，并纳入自动化回归测试范围，确保 DSL 能力与实现持续对齐。 [rev:c25]
-# scope: src/scalim/
 功能: yaml-dsl-demo-scenarios-suite
 
   @req:r111

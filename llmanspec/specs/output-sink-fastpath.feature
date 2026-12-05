@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: output-sink-fastpath
 # purpose: 为 sinks 提供可选的 aligned-write fastpath 接口（`write_column_aligned`/`write_row_aligned`），pipeline 优先使用 fastpath 以避免中间 dict 分配，回退兼容现有接口。 [rev:c25]
-# scope: src/scalim/
 功能: output-sink-fastpath
 
   @req:r66

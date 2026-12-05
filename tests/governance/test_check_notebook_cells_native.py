@@ -1,3 +1,9 @@
+"""章节 notebook cells-native 检查脚本的行为契约.
+
+@llmanspec:req:r1113
+@llmanspec:req:r1114
+"""
+
 import importlib.util
 import sys
 from pathlib import Path

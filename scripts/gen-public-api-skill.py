@@ -7,6 +7,8 @@
 约束:
 - 只生成 `agentdev/skills/scalim-public-api/references/generated/**` 下的受控输出.
 - MUST NOT 覆盖或重排 `agentdev/skills/scalim-public-api/SKILL.md`.
+
+`@llmanspec:req:r233`
 """
 
 from __future__ import annotations

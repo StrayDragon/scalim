@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: yaml-dsl-imports
 # purpose: 为 demand YAML 提供跨文件复用能力: 顶层 `imports` + 的 `$import`(编译期展开),并在 schema/语义校验前完成展开. 说明: - `$import` 的允许范围以稳定 authoring surfaces 为准;详见 yaml-dsl-demand-imports-scope 规范. [rev:c25]
-# scope: src/scalim/
 功能: yaml-dsl-imports
 
   @req:r115
