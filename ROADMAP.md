@@ -40,7 +40,7 @@
 
 - `litejinja2` → `dsl/yaml_dsl/_internal/litejinja2/`（保留名称：它是 Jinja2 兼容子集，名字即语义锚点；唯一运行时消费方在 yaml_dsl config_parsing）。
 - `importlibx` → `_internal/utils/importlibx.py`（跨切面共享，沿用 `loggingx` 等 x 后缀惯例）。
-- 清理 ruff / coverage / basedpyright 中全部 vendor 例外配置，`vendor/` 目录整体消失。
+- 清理 ruff / coverage 中全部 vendor 例外配置，`vendor/` 目录整体消失。
 
 ### 发布 0.20.0（已完成 → tag `v0.20.0`）
 

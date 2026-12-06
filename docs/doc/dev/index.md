@@ -15,6 +15,7 @@
 - [发布前校准清单](pre-release-checklist.md)
 - [`object` 类型标注治理](object-type-governance.md)
 - [复杂度 QA harness](complexity-qa-harness.md)
+- [类型检查(ty)](type-checking.md)
 
 常用命令:
 
@@ -28,7 +29,7 @@ just prompt-eval
 just prompt-eval-agent
 ```
 
-类型检查为双轨: `just type-check` 使用 `ty`(秒级快速门禁, 仅 error 级阻断); `just type-check-core-tight` 保留 `basedpyright` 的 `strict` 边界深检(覆盖 `Unknown`/`Any` 等 `ty` 暂无等价规则的检查).
+类型检查为单轨: `just type-check` 使用 `ty`(秒级全量门禁, 仅 error 级阻断; 核心链路启用 strict 近似规则集). 规则集、补位项与残留信号缺口见 [类型检查(ty)](type-checking.md).
 
 public API 治理/工具链（生成物写入 `.tmp/`，不要提交）：
 

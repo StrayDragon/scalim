@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# NOTE: 继续按模块簇清理下一批顶层 `# pyright:`，并统一收口运行时契约规则检查
+# NOTE: 运行时契约检查: 顶层 `# ty:` 指令白名单 + 类内 `if TYPE_CHECKING:` 条件方法收口
 
 from __future__ import annotations
 
@@ -12,22 +12,20 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, Iterable, List, Set, Tuple
 
-DEFAULT_MANIFEST = "scripts/top-level-pyright-pragmas.txt"
+DEFAULT_MANIFEST = "scripts/top-level-type-pragmas.txt"
 
 
 def _parse_args(argv: Iterable[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(
-        description="检查 `src/scalim/` 运行时契约规则(`pyright` 顶层指令 + 类内 `if TYPE_CHECKING:` 条件方法)"
-    )
+    parser = argparse.ArgumentParser(description="检查 `src/scalim/` 运行时契约规则(`ty` 顶层指令 + 类内 `if TYPE_CHECKING:` 条件方法)")
     parser.add_argument(
         "--manifest",
         default=DEFAULT_MANIFEST,
-        help="允许清单文件路径，默认 `scripts/top-level-pyright-pragmas.txt`",
+        help="允许清单文件路径，默认 `scripts/top-level-type-pragmas.txt`",
     )
     parser.add_argument(
         "--strict-top-level",
         action="store_true",
-        help="启用严格顶层规则：若 `# pyright:` 未出现在真实文件头注释区则直接报错",
+        help="启用严格顶层规则：若 `# ty:` 未出现在真实文件头注释区则直接报错",
     )
     parser.add_argument(
         "--sync",
@@ -56,15 +54,15 @@ class _ConditionalMethodLocation:
     method_name: str
 
 
-def _is_pyright_pragma(text: str) -> bool:
-    return text.lstrip().startswith("# pyright:")
+def _is_ty_pragma(text: str) -> bool:
+    return text.lstrip().startswith("# ty:")
 
 
 def _is_standalone_comment(token: tokenize.TokenInfo) -> bool:
     return token.line[: token.start[1]].strip() == ""
 
 
-def _scan_pyright_pragmas_in_file(path: Path) -> Tuple[bool, List[_PragmaLocation]]:
+def _scan_ty_pragmas_in_file(path: Path) -> Tuple[bool, List[_PragmaLocation]]:
     text = path.read_text(encoding="utf-8")
     top_level_found = False
     misplaced: List[_PragmaLocation] = []
@@ -76,7 +74,7 @@ def _scan_pyright_pragmas_in_file(path: Path) -> Tuple[bool, List[_PragmaLocatio
             if token.type == tokenize.COMMENT:
                 if not _is_standalone_comment(token):
                     continue
-                if not _is_pyright_pragma(token.string):
+                if not _is_ty_pragma(token.string):
                     continue
                 line, column = token.start
                 if not seen_non_header_token and column == 0:
@@ -93,13 +91,13 @@ def _scan_pyright_pragmas_in_file(path: Path) -> Tuple[bool, List[_PragmaLocatio
     return top_level_found, misplaced
 
 
-def _scan_top_level_pyright_files(repo_root: Path) -> Tuple[Set[str], Dict[str, List[_PragmaLocation]]]:
+def _scan_top_level_ty_files(repo_root: Path) -> Tuple[Set[str], Dict[str, List[_PragmaLocation]]]:
     src_root = repo_root / "src" / "scalim"
     found: Set[str] = set()
     misplaced: Dict[str, List[_PragmaLocation]] = {}
 
     for path in src_root.rglob("*.py"):
-        has_top_level, file_misplaced = _scan_pyright_pragmas_in_file(path)
+        has_top_level, file_misplaced = _scan_ty_pragmas_in_file(path)
         rel = path.relative_to(repo_root).as_posix()
         if has_top_level:
             found.add(rel)
@@ -201,10 +199,10 @@ def _format_misplaced(misplaced: Dict[str, List[_PragmaLocation]]) -> List[str]:
 def _report_misplaced(misplaced: Dict[str, List[_PragmaLocation]]) -> None:
     if not misplaced:
         return
-    print("[错误] 发现不符合严格顶层规则的 `# pyright:` 指令:", file=sys.stderr)
+    print("[错误] 发现不符合严格顶层规则的 `# ty:` 指令:", file=sys.stderr)
     for item in _format_misplaced(misplaced):
         print("  - {}".format(item), file=sys.stderr)
-    print("[提示] `# pyright:` 只能位于真实文件头注释区(在首个代码/模块 `docstring`/`import` 之前,且列号必须为 1)", file=sys.stderr)
+    print("[提示] `# ty:` 只能位于真实文件头注释区(在首个代码/模块 `docstring`/`import` 之前,且列号必须为 1)", file=sys.stderr)
 
 
 def _format_conditional_methods(violations: Dict[str, List[_ConditionalMethodLocation]]) -> List[str]:
@@ -247,8 +245,8 @@ def _load_manifest(path: Path) -> Set[str]:
 
 def _write_manifest(path: Path, items: Iterable[str]) -> None:
     lines: List[str] = [
-        "# 当前允许保留顶层 `# pyright:` pragma 的文件清单",
-        "# 由 `python scripts/check-top-level-pyright-pragmas.py --sync` 同步生成",
+        "# 当前允许保留顶层 `# ty:` pragma 的文件清单",
+        "# 由 `python scripts/check-top-level-type-pragmas.py --sync` 同步生成",
         "",
     ]
     lines.extend(sorted(items))
@@ -260,7 +258,7 @@ def main(argv: Iterable[str] | None = None) -> int:
     repo_root = Path(__file__).resolve().parents[1]
     manifest_path = repo_root / args.manifest
 
-    found, misplaced = _scan_top_level_pyright_files(repo_root)
+    found, misplaced = _scan_top_level_ty_files(repo_root)
     conditional_methods = _scan_type_checking_class_methods(repo_root)
 
     has_errors = False
@@ -275,20 +273,18 @@ def main(argv: Iterable[str] | None = None) -> int:
 
     if has_errors:
         if not args.sync:
-            print(
-                "[提示] 清理这些运行时契约违规项后，再按需执行 `python scripts/check-top-level-pyright-pragmas.py --sync`", file=sys.stderr
-            )
+            print("[提示] 清理这些运行时契约违规项后，再按需执行 `python scripts/check-top-level-type-pragmas.py --sync`", file=sys.stderr)
         return 1
 
     if args.sync:
         _write_manifest(manifest_path, found)
-        print("已同步顶层 `# pyright:` 清单: {} ({} 项)".format(args.manifest, len(found)))
+        print("已同步顶层 `# ty:` 清单: {} ({} 项)".format(args.manifest, len(found)))
         return 0
 
     try:
         allowed = _load_manifest(manifest_path)
     except FileNotFoundError as exc:
-        print("[错误] {}。请先执行 `python scripts/check-top-level-pyright-pragmas.py --sync`".format(exc), file=sys.stderr)
+        print("[错误] {}。请先执行 `python scripts/check-top-level-type-pragmas.py --sync`".format(exc), file=sys.stderr)
         return 1
 
     unexpected = sorted(found - allowed)
@@ -297,20 +293,20 @@ def main(argv: Iterable[str] | None = None) -> int:
     if not unexpected and not stale:
         if not args.quiet:
             if args.strict_top_level:
-                print("检查通过: 顶层 `# pyright:` 指令未新增, 严格顶层规则通过, 未发现类内 `if TYPE_CHECKING:` 条件方法, 清单已同步")
+                print("检查通过: 顶层 `# ty:` 指令未新增, 严格顶层规则通过, 未发现类内 `if TYPE_CHECKING:` 条件方法, 清单已同步")
             else:
-                print("检查通过: 顶层 `# pyright:` 指令未新增, 未发现类内 `if TYPE_CHECKING:` 条件方法, 清单已同步")
+                print("检查通过: 顶层 `# ty:` 指令未新增, 未发现类内 `if TYPE_CHECKING:` 条件方法, 清单已同步")
         return 0
 
     if unexpected:
-        print("[错误] 发现未登记的顶层 `# pyright:` 指令:", file=sys.stderr)
+        print("[错误] 发现未登记的顶层 `# ty:` 指令:", file=sys.stderr)
         for rel in unexpected:
             print("  - {}".format(rel), file=sys.stderr)
     if stale:
         print("[错误] 清单中存在已清理的条目,请同步删除:", file=sys.stderr)
         for rel in stale:
             print("  - {}".format(rel), file=sys.stderr)
-    print("[提示] 可执行 `python scripts/check-top-level-pyright-pragmas.py --sync` 自动同步清单", file=sys.stderr)
+    print("[提示] 可执行 `python scripts/check-top-level-type-pragmas.py --sync` 自动同步清单", file=sys.stderr)
     return 1
 
 

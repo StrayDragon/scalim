@@ -57,7 +57,7 @@ def test_in_memory_rows_sink_preserves_temporal_field_values() -> None:
 
     sink = InMemoryRowsSink(field_ids=["dt", "d", "t", "td", "aware"])
     sink.write_row(
-        {  # pyright: ignore[reportArgumentType]
+        {
             "dt": dt,
             "d": d,
             "t": t,

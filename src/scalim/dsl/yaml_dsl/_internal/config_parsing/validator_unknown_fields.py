@@ -26,8 +26,8 @@ class ValidatorUnknownFieldsMixin:
     组合类须在 `__init__` 中初始化 `_schema_path` 和 `_schema`.
     """
 
-    _schema_path: str  # pyright: ignore[reportUninitializedInstanceVariable]
-    _schema: dict[str, Any] | None  # pyright: ignore[reportUninitializedInstanceVariable]
+    _schema_path: str
+    _schema: dict[str, Any] | None
 
     def _load_schema(self) -> dict[str, Any]:
         if self._schema is None:

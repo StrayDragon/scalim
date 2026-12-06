@@ -405,7 +405,7 @@ class SecureComputeEngine:
         ast.Add: operator.add,
         ast.Sub: operator.sub,
         ast.Mult: operator.mul,
-        # `basedpyright`(`Python 3.6` `stubs`): `operator.truediv`/`floordiv`/`pow` 标注为 `Unknown`.
+        # `typeshed`(兼容 `Python 3.6` 下界): `operator.truediv`/`floordiv`/`pow` 签名含 `Unknown`, 显式收窄.
         ast.Div: cast("Callable[..., Any]", operator.truediv),  # pragma: allow-cast stubs Unknown callable
         ast.FloorDiv: cast("Callable[..., Any]", operator.floordiv),  # pragma: allow-cast stubs Unknown callable
         ast.Mod: operator.mod,

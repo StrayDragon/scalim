@@ -1452,7 +1452,7 @@ def _as_yaml_mapping(value: object) -> dict[str, Any] | None:
     """Narrow YAML raw nodes to `Dict[str, Any]` for editor-only static analysis.
 
     NOTE: YAML DSL mappings are string-keyed by design. We cast after runtime `dict` check
-    to help `basedpyright` avoid `Unknown` types (which otherwise fan out quickly).
+    to keep `Unknown` types from fanning out in static analysis.
     """
 
     if not isinstance(value, dict):
@@ -5061,7 +5061,7 @@ def _safe_collect_yaml_anchors_rt(yaml_text: str, *, warnings: list[str]) -> tup
     try:
         yaml_rt = YAML(typ="rt")
         yaml_rt.version = (1, 2)  # pragma: allow-dynattr ruamel config
-        data = yaml_rt.load(str(yaml_text or ""))  # pyright: ignore[reportUnknownMemberType]  # pragma: allow-dynattr third-party: ruamel
+        data = yaml_rt.load(str(yaml_text or ""))  # pragma: allow-dynattr third-party: ruamel
     except Exception as exc:  # noqa: BLE001
         warnings.append(f"anchor scan failed: {type(exc).__name__}: {exc}")
         return out_ranges, out_values

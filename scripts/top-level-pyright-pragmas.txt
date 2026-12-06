@@ -1,3 +1,0 @@
-# 当前允许保留顶层 `# pyright:` pragma 的文件清单
-# 由 `python scripts/check-top-level-pyright-pragmas.py --sync` 同步生成
-

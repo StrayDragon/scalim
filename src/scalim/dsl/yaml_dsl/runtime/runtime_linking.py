@@ -54,7 +54,7 @@ def _resolve_callable_ref(ref: CallableRefIr, *, resolver: SecurePythonReference
     return resolver.resolve(reference)
 
 
-def _eval_call_by_value(  # pyright: ignore[reportUnusedFunction]  # used by internal tests
+def _eval_call_by_value(  # 供内部测试使用
     value: CallByValueIr,
     *,
     field_id: str,

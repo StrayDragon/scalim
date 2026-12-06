@@ -100,8 +100,6 @@ def _is_tech_directive(comment_body: str) -> bool:
     # 常见工具指令(保持原样)
     if "noqa" in lower:
         return True
-    if "pyright:" in lower:
-        return True
     if lower.startswith("ty:"):
         return True
     if "pylint:" in lower:

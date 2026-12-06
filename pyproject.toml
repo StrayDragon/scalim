@@ -58,7 +58,6 @@ dev = [
     "rich",
     "pymdown-extensions",
     "pandas-stubs",
-    "basedpyright",
     "ty>=1.2.0",
     "marimo[recommended]",
     "memray>=1.19.2",
@@ -170,7 +169,6 @@ ignore = [
     "PERF401", # 推荐列表推导式
     "SIM108",  # 推荐用ifelse表达式
     "ERA001",
-    "ARG002",  # pyright也会检查
     "ANN401",
 ]
 
@@ -202,6 +200,10 @@ max-args = 16
 "packages/scalim-misc/src/scalim_misc/demo_big_data_report/verification.py" = [
     "C901",
     "PLR0912",
+]
+# 示例适配器: 对齐外部接口签名(参数由调用方传入, 不参与本地计算), 保留未用参数.
+"packages/scalim-misc/src/scalim_misc/example_report_ir/__init__.py" = [
+    "ARG002",
 ]
 "src/scalim/ob/presets/run_stats.py" = [
     "ANN",
@@ -270,125 +272,17 @@ precision = 2
 show_missing = true
 skip_covered = true
 
-[tool.basedpyright]
-# include = ["src/scalim", "tests", "notebooks"]
-exclude = ["**/node_modules", "**/__pycache__", "src/scalim/typestubs"]
-ignore = [
-    "scripts",
-    "agentdev/skills/scalim-yaml-dsl/scripts/**",
-    "packages/scalim-misc/src/scalim_misc/agent_skill_gen.py",
-    "*.gen.py",
-    ".tmp/**/*.py",
-]
-defineConstant = { DEBUG = true }
-pythonVersion = "3.10"
-pythonPlatform = "Linux"
-
-# 逐步收紧 `Any`/unknown 边界: 先覆盖核心 IR + `LoadRef` 执行链路.
-strict = [
-    "src/scalim/dsl/yaml_dsl/_internal/config_parsing/loader.py",
-    "src/scalim/dsl/yaml_dsl/_internal/config_parsing/parsers",
-    "src/scalim/dsl/yaml_dsl/_internal/config_parsing/validator.py",
-    "src/scalim/dsl/yaml_dsl/_internal/config_parsing/validators",
-    "src/scalim/dsl/yaml_dsl/runtime/_internal/conversion_bindings.py",
-    "src/scalim/dsl/yaml_dsl/runtime/_internal/conversion_lookup.py",
-    "src/scalim/dsl/yaml_dsl/runtime/_internal/conversion_relations.py",
-    "src/scalim/dsl/yaml_dsl/runtime/_internal/conversion_sources.py",
-    "src/scalim/dsl/yaml_dsl/runtime/conversion.py",
-    "src/scalim/dsl/yaml_dsl/schema_dsl",
-    "src/scalim/execution/adaptive",
-    "src/scalim/execution/executor/batch/executor.py",
-    "src/scalim/execution/executor/operators/load.py",
-    "src/scalim/execution/executor/operators/load_ref",
-    "src/scalim/hooks",
-    "src/scalim/spec/ir",
-    "src/scalim/_internal/utils/converters.py",
-    "src/scalim/utils/relation_signature.py",
-]
-
-# executionEnvironments = [
-#   { root = "tests", reportPrivateUsage = false ]},
-#   { root = "src/scalim", extraPaths = [".."] }
-# ]
-
-reportExplicitAny = false
-reportUnnecessaryIsInstance = false
-reportAny = false
-reportPrivateLocalImportUsage = false
-# basedpyright>=1.39.9 treats empty-`__all__` reexports as private; many internal
-# modules intentionally use `__all__ = ()` while still allowing in-package imports.
-reportPrivateImportUsage = false
-reportDeprecated = false
-
-# 默认将 `src/scalim` 视为 `strict-core`; 只有显式边界目录才允许放宽.
-[[tool.basedpyright.executionEnvironments]]
-root = "src/scalim"
-reportArgumentType = true
-reportReturnType = true
-reportUnknownMemberType = true
-reportMissingParameterType = true
-reportUnknownParameterType = true
-reportUnknownArgumentType = true
-reportUnknownVariableType = true
-reportMissingTypeArgument = true
-reportIncompatibleMethodOverride = true
-reportIncompatibleVariableOverride = true
-reportUnnecessaryTypeIgnoreComment = true
-
-# `notebooks` 属于 `compatible-dynamic` 边界: 动态探索脚本允许定向放宽.
-[[tool.basedpyright.executionEnvironments]]
-root = "notebooks"
-reportImplicitRelativeImport = false       # marimo 脚本通过 sys.path 动态导入 _shared 模块
-reportUntypedFunctionDecorator = false     # 不报告未类型化的函数装饰器
-reportArgumentType = false                 # 不报告参数类型错误
-reportCallIssue = false                    # 不报告函数调用问题
-reportGeneralTypeIssues = false            # 不报告泛型相关错误
-reportImplicitAbstractClass = false        # 不报告抽象类问题
-reportImplicitOverride = false             # 不报告隐式方法重写问题
-reportIndexIssue = false                   # 不报告索引访问问题
-reportUnknownLambdaType = false            # 不报告 Lambda 表达式类型错误
-reportUnknownMemberType = false            # 不报告属性/方法访问的类型错误
-reportMissingParameterType = false         # 不报告函数参数类型错误
-reportUnknownParameterType = false         # 不报告未知参数类型
-reportOptionalMemberAccess = false         # 不报告对可选成员的安全访问警告
-reportAttributeAccessIssue = "none"        # 不报告属性访问相关错误
-reportOperatorIssue = false                # 不报告操作符使用问题
-reportReturnType = false                   # 不报告返回值类型错误
-reportMissingTypeArgument = false          # 不报告泛型类型参数缺失
-reportMissingImports = false               # 不报告模块导入缺失
-reportTypedDictNotRequiredAccess = false   # 不报告 TypedDict 访问要求
-reportUnknownArgumentType = false          # 不报告函数调用参数类型错误
-reportUnknownVariableType = false          # 不报告变量类型推断失败
-reportUnusedCallResult = false             # 允许忽略函数返回值
-reportPrivateUsage = false                 # 不报告私有成员使用
-reportUnusedClass = false                  # 允许存在未使用的类定义
-reportUnusedFunction = false               # 允许存在未使用的函数定义
-reportUnusedImport = false                 # 允许存在未使用的导入语句
-reportUnusedParameter = false              # 允许存在未使用的函数参数
-reportUnusedVariable = false               # 允许存在未使用的局部变量
-reportAny = "none"                         # 不报告 Any 类型使用
-reportExplicitAny = "none"                 # 不报告显式声明的 Any 类型
-reportIncompatibleMethodOverride = false   # 不报告子类方法与父类方法不兼容问题
-reportIncompatibleVariableOverride = false # 不报告子类变量与父类变量不兼容问题
-reportUnnecessaryTypeIgnoreComment = false # 不报告 # type: ignore 是否必要
-reportAbstractUsage = false                # 不报告抽象类实例化问题
-reportUndefinedVariable = false            # 不报告未定义的变量
-reportPossiblyUnboundVariable = false      # 不报告可能未绑定的变量
-reportMissingSuperCall = false             # 不报告缺少父类方法调用
-reportInvalidTypeForm = false              # 不报告无效的类型格式
-
 [tool.ty]
-# ty 快速类型门禁(日常/agent 秒级校验; dev 依赖, 版本由 `uv.lock` 锁定).
-# basedpyright 仅保留 `strict` 边界深检(CLI 深检; 编辑器 LSP 已切 ty).
-# 语义对齐: `basedpyright src/scalim/ --level error` ≈ `ty check src/scalim --exit-zero-on-warning`.
+# ty 为唯一类型检查器: dev 依赖(版本由 `uv.lock` 锁定), CLI 门禁与编辑器 LSP 同源.
+# 门禁: `just type-check` -> `ty check src/scalim --exit-zero-on-warning`(仅 error 级阻断).
 
 [tool.ty.environment]
-# 与 `[tool.basedpyright]` 的 `pythonVersion`/`pythonPlatform` 保持一致(CI 为 Linux).
+# 运行时支持窗口下界 3.10(见 `ROADMAP.md`); CI 为 Linux.
 python-version = "3.10"
 python-platform = "linux"
 
 [tool.ty.src]
-# 对齐 `[tool.basedpyright].exclude` / `.ignore`(仅做编辑器/LSP 与全仓扫描的降噪).
+# 全仓扫描/编辑器 LSP 降噪: 排除非门禁范围(脚本/生成物/第三方桩).
 exclude = [
     "**/node_modules",
     "**/__pycache__",
@@ -401,10 +295,16 @@ exclude = [
 ]
 
 [tool.ty.rules]
-# basedpyright 在 `src/scalim` 下把 `reportMissingTypeArgument` 视为 error; ty 默认 ignore, 显式对齐.
+# 泛型缺省参数全量视为 error(核心路径类型边界收紧).
 missing-type-argument = "error"
+# 抑制注释卫生: 未使用的 `# ty: ignore` / `# type: ignore` 视为 error, 防止抑制腐化.
+unused-ignore-comment = "error"
+unused-type-ignore-comment = "error"
+# 禁止 blanket 抑制(必须写明规则名), 保证每条抑制可审计/可收敛.
+blanket-ignore-comment = "error"
 
-# 严格边界: 对齐 `[tool.basedpyright].strict` 列表(ty 无 `strict` 模式, 用官方近似规则集).
+# 严格边界近似: 核心路径启用 ty 官方 strict 近似规则集(ty 无 `strict` 模式).
+# 覆盖 `Any`/`Unknown` 外溢的主要可执行信号: 装饰器返回值、泛型缺省、未解析引用、unsound 返回/赋值/产出.
 [[tool.ty.overrides]]
 include = [
     "src/scalim/dsl/yaml_dsl/_internal/config_parsing/loader.py",
@@ -426,14 +326,14 @@ include = [
     "src/scalim/_internal/utils/converters.py",
     "src/scalim/utils/relation_signature.py",
 ]
-rules = { dynamic-function-decorator-return = "error", missing-type-argument = "error", possibly-unresolved-reference = "warn", unsound-return = "error" }
+rules = { dynamic-function-decorator-return = "error", missing-type-argument = "error", possibly-unresolved-reference = "warn", unsound-return = "error", unsound-assignment = "error", unsound-yield = "error" }
 
-# `tests` 动态夹具边界: ty 的严格推断在 pytest 夹具/动态构造上误报较多; 与 basedpyright 未把 tests 纳入 strict 一致.
+# `tests` 动态夹具边界: 严格推断在 pytest 夹具/动态构造上误报较多; 不纳入严格边界.
 [[tool.ty.overrides]]
 include = ["tests/**"]
 rules = { invalid-argument-type = "ignore", missing-type-argument = "ignore", missing-attribute = "ignore", invalid-assignment = "ignore", not-subscriptable = "ignore", missing-union-attribute = "ignore", lost-keyword-for-regular-parameter = "ignore", invalid-parameter-default = "ignore", unsupported-operator = "ignore", no-matching-overload = "ignore", incompatible-method-override = "ignore", invalid-explicit-return = "ignore", unknown-argument = "ignore", not-iterable = "ignore", invalid-generator-return-type = "ignore", incompatible-attribute-override = "ignore", deprecated = "ignore", redundant-condition = "ignore", possibly-missing-submodule = "ignore", not-callable = "ignore", missing-module-member = "ignore", missing-argument = "ignore", invalid-context-manager = "ignore", abstract-class-instantiation = "ignore" }
 
-# `notebooks` marimo 动态脚本边界: 对齐 basedpyright notebooks executionEnvironment 的放宽.
+# `notebooks` marimo 动态脚本边界: 放宽动态探索脚本的类型推断.
 [[tool.ty.overrides]]
 include = ["notebooks/**"]
 rules = { unresolved-reference = "ignore", missing-type-argument = "ignore", missing-attribute = "ignore", invalid-assignment = "ignore" }

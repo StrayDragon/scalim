@@ -100,7 +100,7 @@ def _format_value(value: Any, output_format: str) -> str:
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="读取任意 TOML 文件中的 key 路径值")
     parser.add_argument("--file", default="pyproject.toml", help="TOML 文件路径，默认 `pyproject.toml`")
-    parser.add_argument("--key", required=True, help="点分 key 路径，例如 `tool.basedpyright.strict`")
+    parser.add_argument("--key", required=True, help="点分 key 路径，例如 `tool.ty.rules.missing-type-argument`")
     parser.add_argument(
         "--format",
         dest="output_format",

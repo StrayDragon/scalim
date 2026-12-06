@@ -81,7 +81,7 @@ def must_to_int(value: RuntimeValue) -> int | None:
     if value is None:
         return None
     try:
-        return int(value)  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
+        return int(value)  # ty: ignore[invalid-argument-type]
     except (ValueError, TypeError):
         return None
 

@@ -15,3 +15,4 @@
 专题治理(非默认 `qa` 阻断,见各自文档):
 
 - [`object` 类型标注治理](object-type-governance.md)
+- [类型检查(ty)](type-checking.md)

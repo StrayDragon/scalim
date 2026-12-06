@@ -193,7 +193,7 @@ def _make_yaml_rt(text: str) -> YAML:
     newline = "\r\n" if "\r\n" in text else "\n"
 
     yaml_rt = YAML(typ="rt")
-    yaml_rt.line_break = newline  # pyright: ignore[reportAttributeAccessIssue]  # pragma: allow-dynattr third-party: ruamel YAML config
+    yaml_rt.line_break = newline  # pragma: allow-dynattr third-party: ruamel YAML config
     yaml_rt.preserve_quotes = True
     yaml_rt.width = 4096
     yaml_rt.indent(mapping=2, sequence=4, offset=2)

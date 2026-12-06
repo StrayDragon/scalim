@@ -3593,7 +3593,7 @@ def _update_scalim_yaml_text(  # noqa: C901, PLR0911, PLR0912, PLR0915
 ) -> str | None:
     yaml_rt = _yaml_rt()
     try:
-        loaded_obj: Any = yaml_rt.load(str(raw_text or "")) or {}  # pyright: ignore[reportUnknownMemberType]  # pragma: allow-dynattr third-party: ruamel
+        loaded_obj: Any = yaml_rt.load(str(raw_text or "")) or {}  # pragma: allow-dynattr third-party: ruamel
     except Exception:  # noqa: BLE001
         return None
     if not isinstance(loaded_obj, dict):
@@ -3680,7 +3680,7 @@ def _update_scalim_yaml_text(  # noqa: C901, PLR0911, PLR0912, PLR0915
         _extend_unique(python_roots, python_roots_to_add)
 
     buf = StringIO()
-    yaml_rt.dump(loaded, buf)  # pyright: ignore[reportUnknownMemberType]  # pragma: allow-dynattr third-party: ruamel
+    yaml_rt.dump(loaded, buf)  # pragma: allow-dynattr third-party: ruamel
     text = buf.getvalue()
     if not text.endswith("\n"):
         text += "\n"

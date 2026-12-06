@@ -7,8 +7,8 @@ from tests.support.pathing import repo_root as _repo_root
 
 def _load_script_module():
     repo_root = _repo_root()
-    script_path = repo_root / "scripts" / "check-top-level-pyright-pragmas.py"
-    module_name = "check_top_level_pyright_pragmas_for_tests"
+    script_path = repo_root / "scripts" / "check-top-level-type-pragmas.py"
+    module_name = "check_top_level_ty_pragmas_for_tests"
     spec = importlib.util.spec_from_file_location(module_name, script_path)
     assert spec is not None
     assert spec.loader is not None
@@ -23,35 +23,35 @@ def _write_file(path: Path, content: str) -> None:
     path.write_text(content, encoding="utf-8")
 
 
-def test_scan_top_level_pyright_pragmas_uses_real_file_header_and_tracks_misplaced(tmp_path) -> None:
+def test_scan_top_level_ty_pragmas_uses_real_file_header_and_tracks_misplaced(tmp_path) -> None:
     module = _load_script_module()
 
     _write_file(
         tmp_path / "src/scalim/ok_simple.py",
-        "# pyright: strict\nx = 1\n",
+        "# ty: ignore[invalid-argument-type]\nx = 1\n",
     )
     _write_file(
         tmp_path / "src/scalim/ok_deep_header.py",
-        "#!/usr/bin/env python3\n# -*- coding: utf-8 -*-\n\n# generated file\n# another comment\n\n# pyright: strict\nx = 1\n",
+        "#!/usr/bin/env python3\n# -*- coding: utf-8 -*-\n\n# generated file\n# another comment\n\n# ty: ignore[invalid-argument-type]\nx = 1\n",
     )
     _write_file(
         tmp_path / "src/scalim/bad_after_docstring.py",
-        '"""module docstring"""\n# pyright: strict\nx = 1\n',
+        '"""module docstring"""\n# ty: ignore[invalid-argument-type]\nx = 1\n',
     )
     _write_file(
         tmp_path / "src/scalim/bad_after_import.py",
-        "from __future__ import annotations\n# pyright: strict\nx = 1\n",
+        "from __future__ import annotations\n# ty: ignore[invalid-argument-type]\nx = 1\n",
     )
     _write_file(
         tmp_path / "src/scalim/bad_indented.py",
-        "    # pyright: strict\nx = 1\n",
+        "    # ty: ignore[invalid-argument-type]\nx = 1\n",
     )
     _write_file(
         tmp_path / "src/scalim/inline_ignore_only.py",
-        "from typing import Any  # pyright: ignore[reportUnusedImport]\nx = 1\n",
+        "from typing import Any  # ty: ignore[invalid-argument-type]\nx = 1\n",
     )
 
-    found, misplaced = module._scan_top_level_pyright_files(tmp_path)
+    found, misplaced = module._scan_top_level_ty_files(tmp_path)
 
     assert found == {
         "src/scalim/ok_deep_header.py",
@@ -69,16 +69,16 @@ def test_main_strict_top_level_mode_rejects_misplaced_pragmas(tmp_path, capsys) 
 
     _write_file(
         tmp_path / "src/scalim/bad_after_docstring.py",
-        '"""module docstring"""\n# pyright: strict\nx = 1\n',
+        '"""module docstring"""\n# ty: ignore[invalid-argument-type]\nx = 1\n',
     )
     _write_file(
-        tmp_path / "scripts/top-level-pyright-pragmas.txt",
-        "# 当前允许保留顶层 `# pyright:` pragma 的文件清单\n\n",
+        tmp_path / "scripts/top-level-type-pragmas.txt",
+        "# 当前允许保留顶层 `# ty:` pragma 的文件清单\n\n",
     )
 
     original_file = module.__file__
     try:
-        module.__file__ = str(tmp_path / "scripts" / "check-top-level-pyright-pragmas.py")
+        module.__file__ = str(tmp_path / "scripts" / "check-top-level-type-pragmas.py")
         return_code = module.main(["--strict-top-level"])
     finally:
         module.__file__ = original_file
@@ -127,13 +127,13 @@ def test_main_rejects_conditional_methods_inside_classes(tmp_path, capsys) -> No
         "from typing import TYPE_CHECKING\n\nclass Bad:\n    if TYPE_CHECKING:\n        def x(self) -> None:\n            ...\n",
     )
     _write_file(
-        tmp_path / "scripts/top-level-pyright-pragmas.txt",
-        "# 当前允许保留顶层 `# pyright:` pragma 的文件清单\n\n",
+        tmp_path / "scripts/top-level-type-pragmas.txt",
+        "# 当前允许保留顶层 `# ty:` pragma 的文件清单\n\n",
     )
 
     original_file = module.__file__
     try:
-        module.__file__ = str(tmp_path / "scripts" / "check-top-level-pyright-pragmas.py")
+        module.__file__ = str(tmp_path / "scripts" / "check-top-level-type-pragmas.py")
         return_code = module.main(["--strict-top-level"])
     finally:
         module.__file__ = original_file

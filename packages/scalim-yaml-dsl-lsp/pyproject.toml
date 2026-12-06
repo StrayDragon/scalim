@@ -32,15 +32,3 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build]
 sources = ["src"]
-
-[tool.basedpyright]
-pythonVersion = "3.10"
-pythonPlatform = "Linux"
-
-# Keep warnings focused on actionable issues for this package (align with repo-root policy).
-reportDeprecated = false
-reportAny = false
-reportExplicitAny = false
-reportUnusedCallResult = false
-reportUnusedFunction = false
-reportUnknownVariableType = false

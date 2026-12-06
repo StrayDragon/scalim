@@ -13,7 +13,7 @@ def extract_field(data: Any, field_key: str) -> FieldValue:
         return cast("FieldValue", mapping.get(field_key))  # pragma: allow-cast dict field value typed narrowing
 
     if isinstance(data, Mapping):
-        # 注意:在 `basedpyright` 中,`isinstance(data, Mapping)` 会把类型收窄为 `Mapping[Unknown, Unknown]`,
+        # 注意: `isinstance(data, Mapping)` 会收窄为 `Mapping[Unknown, Unknown]`(静态检查器一致行为),
         # 从而使 `get()` 的返回值变成“部分未知”.这里我们有意将映射的键按字符串处理.
         mapping = cast("Mapping[str, Any]", data)  # pragma: allow-cast mapping keys typed narrowing
         return cast("FieldValue", mapping.get(field_key))  # pragma: allow-cast field value typed narrowing

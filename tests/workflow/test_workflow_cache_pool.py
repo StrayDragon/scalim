@@ -290,7 +290,7 @@ def test_workflow_cache_pool_close_waits_for_loading_entry_lock() -> None:
 
 
 def test_pipeline_preload_uses_preloaded_cache_get_or_load() -> None:
-    class _PreloadedCache(dict):  # pyright: ignore[reportMissingTypeArgument]
+    class _PreloadedCache(dict):
         def __init__(self) -> None:
             super(_PreloadedCache, self).__init__()
             self.calls = []
@@ -337,7 +337,7 @@ def test_pipeline_preload_uses_preloaded_cache_get_or_load() -> None:
 
 
 def test_pipeline_preload_passes_signature_digest_when_guardrail_enabled() -> None:
-    class _PreloadedCache(dict):  # pyright: ignore[reportMissingTypeArgument]
+    class _PreloadedCache(dict):
         signature_guardrail_enabled = True
 
         def __init__(self) -> None:
@@ -388,7 +388,7 @@ def test_pipeline_preload_passes_signature_digest_when_guardrail_enabled() -> No
 
 
 def test_pipeline_preload_skips_non_callable_get_or_load() -> None:
-    class _BrokenCache(dict):  # pyright: ignore[reportMissingTypeArgument]
+    class _BrokenCache(dict):
         get_or_load = 1
 
     cache = _BrokenCache()

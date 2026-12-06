@@ -49,7 +49,7 @@ def dump_effective_demand_yaml(mapping: Mapping[str, Any]) -> str:
 
     yaml_safe = YAML(typ="safe")
     yaml_safe.default_flow_style = False
-    yaml_safe.sort_base_mapping_type_on_output = False  # pyright: ignore[reportAttributeAccessIssue]  # pragma: allow-dynattr third-party: ruamel YAML config
+    yaml_safe.sort_base_mapping_type_on_output = False  # pragma: allow-dynattr third-party: ruamel YAML config
 
     def _ignore_aliases(_data: Any) -> bool:
         return True
@@ -57,5 +57,5 @@ def dump_effective_demand_yaml(mapping: Mapping[str, Any]) -> str:
     yaml_safe.representer.ignore_aliases = _ignore_aliases  # type: ignore[assignment]  # pragma: allow-dynattr ruamel config
 
     buf = StringIO()
-    yaml_safe.dump(data, buf)  # pyright: ignore[reportUnknownMemberType]  # pragma: allow-dynattr third-party: ruamel YAML dump
+    yaml_safe.dump(data, buf)  # pragma: allow-dynattr third-party: ruamel YAML dump
     return buf.getvalue()

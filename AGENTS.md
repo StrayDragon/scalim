@@ -57,6 +57,7 @@
 ## Pointers (keep this file small)
 - Project/code reading map: `docs/doc/getting-started/reading-guide.md`
 - Docs governance workflow: `docs/doc/dev/doc-governance.md`
+- Type checking policy (ty-only, strict approximation, residual gaps): `docs/doc/dev/type-checking.md`
 - Complexity QA harness (cognitive/cyclomatic): `docs/doc/dev/complexity-qa-harness.md`
 - Pre-release calibration (last tag → HEAD, docs/API/breaking): `docs/doc/dev/pre-release-checklist.md`
 - Docs site config + content root: `docs/zensical.toml`, `docs/doc/`

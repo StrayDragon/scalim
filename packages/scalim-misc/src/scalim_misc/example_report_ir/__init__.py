@@ -92,16 +92,16 @@ class PandasDataLoader:
         self.data_dir: Path = data_dir
 
         # 加载所有数据到 `DataFrame`
-        self.orders_df: pd.DataFrame = pd.read_csv(data_dir / "orders.csv")  # pyright: ignore[reportUnknownMemberType]
-        self.customers_df: pd.DataFrame = pd.read_csv(data_dir / "customers.csv")  # pyright: ignore[reportUnknownMemberType]
-        self.pays_df: pd.DataFrame = pd.read_csv(data_dir / "pays.csv")  # pyright: ignore[reportUnknownMemberType]
-        self.countries_df: pd.DataFrame = pd.read_csv(data_dir / "countries.csv")  # pyright: ignore[reportUnknownMemberType]
-        self.region_institution_mapping_df: pd.DataFrame = pd.read_csv(data_dir / "region_institution_mapping.csv")  # pyright: ignore[reportUnknownMemberType]
+        self.orders_df: pd.DataFrame = pd.read_csv(data_dir / "orders.csv")
+        self.customers_df: pd.DataFrame = pd.read_csv(data_dir / "customers.csv")
+        self.pays_df: pd.DataFrame = pd.read_csv(data_dir / "pays.csv")
+        self.countries_df: pd.DataFrame = pd.read_csv(data_dir / "countries.csv")
+        self.region_institution_mapping_df: pd.DataFrame = pd.read_csv(data_dir / "region_institution_mapping.csv")
         # FR003: 订单类型表 - 小数据集,适合预加载缓存
-        self.order_types_df: pd.DataFrame = pd.read_csv(data_dir / "order_types.csv")  # pyright: ignore[reportUnknownMemberType]
+        self.order_types_df: pd.DataFrame = pd.read_csv(data_dir / "order_types.csv")
         # FR013: 小组表 - 用于多级关联 + CSV 多值字段示例
-        self.small_groups_df: pd.DataFrame = pd.read_csv(data_dir / "small_groups.csv")  # pyright: ignore[reportUnknownMemberType]
-        self.big_groups_df: pd.DataFrame = pd.read_csv(data_dir / "big_groups.csv")  # pyright: ignore[reportUnknownMemberType]
+        self.small_groups_df: pd.DataFrame = pd.read_csv(data_dir / "small_groups.csv")
+        self.big_groups_df: pd.DataFrame = pd.read_csv(data_dir / "big_groups.csv")
 
     def _add_delay(self) -> None:
         """添加随机延迟以模拟网络请求."""
@@ -135,8 +135,8 @@ class PandasDataLoader:
 
     def get_orders(
         self,
-        begin_time: str,  # pyright: ignore[reportUnusedParameter]
-        end_time: str,  # pyright: ignore[reportUnusedParameter]
+        begin_time: str,
+        end_time: str,
         page: int = 0,
         page_size: int = 10,
         order_ids: list[int] | None = None,
@@ -164,7 +164,7 @@ class PandasDataLoader:
 
         return self._df_to_rows(df)
 
-    def get_customers(self, customer_ids_set: set[int] | None = None, **extra_params: Any) -> dict[int, dict[str, Any]]:  # pyright: ignore[reportUnusedParameter]
+    def get_customers(self, customer_ids_set: set[int] | None = None, **extra_params: Any) -> dict[int, dict[str, Any]]:
         """获取客户数据.
 
         参数:
@@ -261,10 +261,10 @@ class PandasDataLoader:
                     (self.region_institution_mapping_df["region_id"] == region_id)
                     & (self.region_institution_mapping_df["institution_id"] == institution_id)
                 ]
-                matches.append(matched)  # pyright: ignore[reportUnknownMemberType]
+                matches.append(matched)
 
             if matches:
-                df = pd.concat(matches, ignore_index=True)  # pyright: ignore[reportUnknownArgumentType, reportUnknownMemberType]
+                df = pd.concat(matches, ignore_index=True)
             else:
                 df = pd.DataFrame()
         else:

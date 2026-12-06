@@ -45,7 +45,7 @@ try:
     jsonschema = import_module("jsonschema")
 except ImportError:
     jsonschema = None  # type: ignore[assignment]
-    _HAS_JSONSCHEMA = False  # pyright: ignore[reportConstantRedefinition]
+    _HAS_JSONSCHEMA = False
 else:
     _HAS_JSONSCHEMA = True
 

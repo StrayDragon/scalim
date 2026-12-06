@@ -15,7 +15,7 @@ from enum import Enum
 from typing_extensions import Self, override
 
 if sys.version_info >= (3, 11):  # pragma: no cover  # pragma: allow-no-cover floor>=3.11 时整模块删除
-    from enum import StrEnum  # pyright: ignore[reportUnreachable]
+    from enum import StrEnum
 else:  # pragma: no cover  # pragma: allow-no-cover floor<3.11 时兜底实现
     # 从上游源码复制: `https://github.com/python/cpython/blob/1ae900424b3c888d2b2cc97e6ef780717813d658/Lib/enum.py#L1365`
     class ReprEnum(Enum):
@@ -56,7 +56,7 @@ else:  # pragma: no cover  # pragma: allow-no-cover floor<3.11 时兜底实现
 
         @staticmethod
         @override
-        def _generate_next_value_(name: str, start: int, count: int, last_values: list[str]) -> str:  # pyright: ignore[reportIncompatibleMethodOverride]
+        def _generate_next_value_(name: str, start: int, count: int, last_values: list[str]) -> str:
             """
             返回成员名的小写版本.
             """

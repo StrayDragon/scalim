@@ -227,7 +227,7 @@ def _looks_like_call_by_argument_mismatch(exc: TypeError) -> bool:
 # ---------------------------------------------------------------------------
 
 
-class IndexByKeyNormalizedMapping(dict):  # pyright: ignore[reportMissingTypeArgument]  # ty: ignore[missing-type-argument]
+class IndexByKeyNormalizedMapping(dict):  # ty: ignore[missing-type-argument]
     skipped_none_rows: int
 
 

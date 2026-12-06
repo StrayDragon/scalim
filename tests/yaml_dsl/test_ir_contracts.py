@@ -36,7 +36,7 @@ def test_key_ir_and_loader_context_fields() -> None:
 
 def test_key_ir_rejects_composite_key_string() -> None:
     with pytest.raises(ValueError, match="Composite key"):
-        KeyIr(key="(region_id, institution_id)")  # pyright: ignore[reportUnusedCallResult]
+        KeyIr(key="(region_id, institution_id)")
 
 
 def test_field_ir_data_key_defaults_to_field_id() -> None:
@@ -188,10 +188,10 @@ def test_field_and_derived_field_value_ops_and_call_by_contracts() -> None:
     assert field.value_ops[0].kind == "cast"
 
     with pytest.raises(ValueError, match="requires non-empty to"):
-        ValueOpIr(kind="cast")  # pyright: ignore[reportUnusedCallResult]
+        ValueOpIr(kind="cast")
 
     with pytest.raises(ValueError, match="requires callable_ref"):
-        ValueOpIr(kind="transform")  # pyright: ignore[reportUnusedCallResult]
+        ValueOpIr(kind="transform")
 
     with pytest.raises(ValueError, match="必须声明 compute_expr 或 call_by"):
         DerivedFieldIr(field_id="bad", name="Bad", dependencies=("amount",))

@@ -249,7 +249,7 @@ def _is_directive_comment(comment: str) -> bool:
         return True
     if "noqa" in stripped:
         return True
-    if stripped.startswith(("type:", "ty:", "pyright:", "pragma:", "ruff:", "fmt:", "isort:", "pylint:")):
+    if stripped.startswith(("type:", "ty:", "pragma:", "ruff:", "fmt:", "isort:", "pylint:")):
         return True
     if stripped.startswith("-*-") or stripped.startswith("coding:"):
         return True
