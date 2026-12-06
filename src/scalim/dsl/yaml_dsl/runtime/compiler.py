@@ -209,7 +209,7 @@ def _finalize_retry_policy(
         ref = repr(should_retry)
         try:
             module = should_retry.__module__
-            name = should_retry.__name__
+            name = should_retry.__name__  # ty: ignore[missing-attribute]
         except AttributeError:
             pass
         else:

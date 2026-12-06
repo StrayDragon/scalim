@@ -912,8 +912,7 @@ class Template:
                 else:
                     return self.undefined(var_expr)
             elif hasattr(value, part):
-                obj = cast("object", value)
-                value = getattr(obj, part)
+                value = getattr(value, part)
             else:
                 return self.undefined(var_expr)
 

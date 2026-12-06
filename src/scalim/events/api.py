@@ -8,7 +8,7 @@
 
 from dataclasses import asdict, dataclass, field, is_dataclass
 from enum import Enum
-from typing import Any, cast
+from typing import Any
 
 from typing_extensions import override
 
@@ -155,7 +155,7 @@ class Event:
     def to_dict(self) -> dict[str, Any]:
         payload = self.payload
         if is_dataclass(payload):
-            payload = asdict(cast("Any", payload))  # pragma: allow-cast stdlib asdict 精确签名 vs EventPayload 宽类型
+            payload = asdict(payload)
         result: dict[str, Any] = {
             "event_type": self.event_type.value,
             "timestamp": self.timestamp,

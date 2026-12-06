@@ -10,7 +10,7 @@
 #
 # 用法 (shebang 配方内):
 #   source "{{ justfile_directory() }}/scripts/qa-step.sh"
-#   qa_step "type-check" uv run basedpyright src/scalim/ --level error
+#   qa_step "type-check" uv run ty check src/scalim --exit-zero-on-warning
 #   qa_step "test-gate" bash -o pipefail -c 'uv run pytest ... | sed ...'
 
 # 输出档位: 0 / 1 / 2

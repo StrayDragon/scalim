@@ -7,6 +7,18 @@
   "settings": {
     "scalim.yamlDsl.envMode": "workspaceVenv",
     "scalim.yamlDsl.workspaceVenvPath": ".venv",
-    "scalim.yamlDsl.autoSchemaBinding": false
+    "scalim.yamlDsl.autoSchemaBinding": false,
+    "python.languageServer": "None",
+    "ty.importStrategy": "fromEnvironment",
+    "ty.diagnosticMode": "openFilesOnly"
+  },
+  "extensions": {
+    "recommendations": [
+      "astral-sh.ty",
+      "charliermarsh.ruff"
+    ],
+    "unwantedRecommendations": [
+      "detachhead.basedpyright"
+    ]
   }
 }

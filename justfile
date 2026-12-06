@@ -438,15 +438,15 @@ check-notebooks-coverage:
 check-notebooks-coverage-threshold threshold:
     uv {{ UV_OPTIONS }} run python scripts/report-notebooks-coverage.py --min-pct {{ threshold }} --quiet
 
-# 检查: 类型检查
+# 检查: 类型检查(ty 快速门禁; 语义对齐 basedpyright `--level error`: 仅 error 级阻断)
 type-check:
     #!/usr/bin/env bash
     set -euo pipefail
     source "{{ justfile_directory() }}/scripts/qa-step.sh"
     export QA_VERBOSE="{{ QA_VERBOSE }}"
-    qa_step "type-check" uv {{ UV_OPTIONS }} run basedpyright src/scalim/ --level error
+    qa_step "type-check" uv {{ UV_OPTIONS }} run ty check src/scalim --output-format concise --no-progress --exit-zero-on-warning
 
-# 检查: 核心链路更严格的类型边界(以 `pyproject.toml` 的 `tool.basedpyright.strict` 为准)
+# 检查: 核心链路更严格的类型边界(basedpyright `strict`; ty 无 Unknown/strict 等价规则, 故保留 basedpyright 深检)
 type-check-core-tight:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -460,7 +460,7 @@ type-check-packages-yaml-dsl-lsp:
     set -euo pipefail
     source "{{ justfile_directory() }}/scripts/qa-step.sh"
     export QA_VERBOSE="{{ QA_VERBOSE }}"
-    qa_step "type-check-packages-yaml-dsl-lsp" uv {{ UV_OPTIONS }} run basedpyright -p packages/scalim-yaml-dsl-lsp packages/scalim-yaml-dsl-lsp/src
+    qa_step "type-check-packages-yaml-dsl-lsp" uv {{ UV_OPTIONS }} run ty check packages/scalim-yaml-dsl-lsp/src --python .venv --output-format concise --no-progress --exit-zero-on-warning
 
 # 检查: 格式化&Lint (只检查;不改文件)
 lint: type-check type-check-core-tight

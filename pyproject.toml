@@ -20,6 +20,11 @@ dependencies = [
     "typing-extensions>=4.4",
 ]
 
+[tool.uv]
+# 上游 `sqlglotc` 已不再发布 `cp310` wheel, 且其 sdist 在 `3.10` 用 `mypyc` 构建失败;
+# `sqlglot[c]` 的 C 加速在 `3.10` 上按可选处理(纯 Python 回退), 仅 `>=3.11` 安装 `sqlglotc`.
+override-dependencies = ["sqlglotc; python_version >= '3.11'"]
+
 [tool.uv.workspace]
 members = ["packages/*"]
 
@@ -54,6 +59,7 @@ dev = [
     "pymdown-extensions",
     "pandas-stubs",
     "basedpyright",
+    "ty>=1.2.0",
     "marimo[recommended]",
     "memray>=1.19.2",
     "matplotlib>=3.10.8",
@@ -72,7 +78,7 @@ dev = [
 ]
 
 [build-system]
-requires = ["uv_build>=0.10.7,<0.13"]
+requires = ["uv_build>=0.13.13,<0.14"]
 build-backend = "uv_build"
 
 [tool.scalim.identity]
@@ -370,6 +376,33 @@ reportUndefinedVariable = false            # 不报告未定义的变量
 reportPossiblyUnboundVariable = false      # 不报告可能未绑定的变量
 reportMissingSuperCall = false             # 不报告缺少父类方法调用
 reportInvalidTypeForm = false              # 不报告无效的类型格式
+
+[tool.ty]
+# ty 快速类型门禁(日常/agent 秒级校验; dev 依赖, 版本由 `uv.lock` 锁定).
+# basedpyright 仅保留 `strict` 边界深检(CLI 深检; 编辑器 LSP 已切 ty).
+# 语义对齐: `basedpyright src/scalim/ --level error` ≈ `ty check src/scalim --exit-zero-on-warning`.
+
+[tool.ty.environment]
+# 与 `[tool.basedpyright]` 的 `pythonVersion`/`pythonPlatform` 保持一致(CI 为 Linux).
+python-version = "3.10"
+python-platform = "linux"
+
+[tool.ty.src]
+# 对齐 `[tool.basedpyright].exclude` / `.ignore`(仅做编辑器/LSP 与全仓扫描的降噪).
+exclude = [
+    "**/node_modules",
+    "**/__pycache__",
+    "src/scalim/typestubs",
+    "scripts",
+    "agentdev/skills/scalim-yaml-dsl/scripts/**",
+    "packages/scalim-misc/src/scalim_misc/agent_skill_gen.py",
+    "*.gen.py",
+    ".tmp/**/*.py",
+]
+
+[tool.ty.rules]
+# basedpyright 在 `src/scalim` 下把 `reportMissingTypeArgument` 视为 error; ty 默认 ignore, 显式对齐.
+missing-type-argument = "error"
 
 [tool.vulture]
 exclude = []

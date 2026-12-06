@@ -13,7 +13,7 @@ import logging
 import os
 import sys
 import threading
-from collections.abc import Iterator, Mapping
+from collections.abc import Generator, Mapping
 from contextlib import contextmanager
 from typing import Any, Literal, cast
 
@@ -272,7 +272,7 @@ def get_log_context() -> dict[str, Any]:
 
 
 @contextmanager
-def log_context(**ctx: Any) -> Iterator[None]:
+def log_context(**ctx: Any) -> Generator[None, None, None]:
     stack = _state().stack
     stack.append(dict(ctx))
     try:

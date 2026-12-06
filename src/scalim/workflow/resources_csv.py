@@ -130,14 +130,13 @@ class _WorkflowCsvResourceMixin(WorkflowResourceManagerBase, ABC):
                 path=str(plan.path),
             )
 
-        plan = self._get_or_create_plan(
+        return self._get_or_create_plan(
             resource_type="csv",
             resource_id=key,
             plans=self._csvs,
             create_fn=_create,
             on_create=_on_create,
         )
-        return cast("_CsvPlan", plan)  # pragma: allow-cast csv plan typed narrowing
 
     def apply_csv_append(
         self,

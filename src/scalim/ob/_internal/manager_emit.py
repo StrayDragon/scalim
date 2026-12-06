@@ -102,7 +102,7 @@ class ObserverManagerEmitMixin(ABC):
             _logger.warning(
                 OBSERVER_RAISED_EXCEPTION_WARNING,
                 type(observer).__name__,
-                method.__name__,
+                method.__name__,  # ty: ignore[missing-attribute]
                 exc_info=True,
             )
 

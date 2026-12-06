@@ -48,7 +48,7 @@ class HookManagerEventMixin(HookManagerBase, ABC):
             _logger.warning(
                 HOOK_RAISED_EXCEPTION_WARNING,
                 type(hook).__name__,
-                method.__name__,
+                method.__name__,  # ty: ignore[missing-attribute]
                 exc_info=True,
             )
 

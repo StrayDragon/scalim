@@ -102,6 +102,8 @@ def _is_tech_directive(comment_body: str) -> bool:
         return True
     if "pyright:" in lower:
         return True
+    if lower.startswith("ty:"):
+        return True
     if "pylint:" in lower:
         return True
     if "ruff:" in lower:

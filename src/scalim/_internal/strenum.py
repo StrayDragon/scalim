@@ -56,7 +56,7 @@ else:  # pragma: no cover  # pragma: allow-no-cover floor<3.11 时兜底实现
 
         @staticmethod
         @override
-        def _generate_next_value_(name: str, _start: int, _count: int, _last_values: list[str]) -> str:  # pyright: ignore[reportIncompatibleMethodOverride]
+        def _generate_next_value_(name: str, start: int, count: int, last_values: list[str]) -> str:  # pyright: ignore[reportIncompatibleMethodOverride]
             """
             返回成员名的小写版本.
             """

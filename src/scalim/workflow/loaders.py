@@ -1,6 +1,6 @@
 import contextlib
 import threading
-from collections.abc import Iterator, Mapping
+from collections.abc import Generator, Iterator, Mapping
 from dataclasses import dataclass
 from typing import Any, TypeGuard
 
@@ -32,7 +32,7 @@ def workflow_loader_context(
     workflow_node_id: str,
     visible_producer_node_ids: frozenset[str],
     resource_manager: WorkflowResourceManager,
-) -> Iterator[None]:
+) -> Generator[None, None, None]:
     """在执行一个 `workflow` 的 `demand` 节点时,注入内置 `workflow loader` 所需上下文(`thread-local`)."""
     try:
         prev = _TLS.ctx

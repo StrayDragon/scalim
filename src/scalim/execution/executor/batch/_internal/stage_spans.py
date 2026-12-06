@@ -1,4 +1,4 @@
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Generator
 from contextlib import contextmanager
 from typing import cast
 
@@ -71,7 +71,7 @@ class StageWriteClock:
         return 0.0
 
     @contextmanager
-    def time_write(self) -> Iterator[None]:
+    def time_write(self) -> Generator[None, None, None]:
         if not self.enabled:
             yield
             return

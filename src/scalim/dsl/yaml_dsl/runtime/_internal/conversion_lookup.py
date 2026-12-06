@@ -22,7 +22,7 @@ def cast_int(value: RuntimeValue) -> int | None:
     if value is None:
         return None
     try:
-        return int(value)  # pyright: ignore[reportArgumentType]
+        return int(value)  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
     except ValueError:
         raise
     except TypeError as exc:

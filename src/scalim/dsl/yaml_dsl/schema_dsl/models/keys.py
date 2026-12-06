@@ -58,7 +58,7 @@ def _schema_name_for_field(dc_field: "Field[Any]") -> str:
     return dc_field.name
 
 
-def _build_key_map(cls: type, *, include_omitted: bool = False) -> _KeyMap:
+def _build_key_map(cls: type[Any], *, include_omitted: bool = False) -> _KeyMap:
     keys: dict[str, str] = {}
     for dc_field in dataclass_fields(cls):
         if not include_omitted and dc_field.metadata.get(SCHEMA_OMIT_KEY):

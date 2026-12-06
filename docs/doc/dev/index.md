@@ -28,6 +28,8 @@ just prompt-eval
 just prompt-eval-agent
 ```
 
+类型检查为双轨: `just type-check` 使用 `ty`(秒级快速门禁, 仅 error 级阻断); `just type-check-core-tight` 保留 `basedpyright` 的 `strict` 边界深检(覆盖 `Unknown`/`Any` 等 `ty` 暂无等价规则的检查).
+
 public API 治理/工具链（生成物写入 `.tmp/`，不要提交）：
 
 ```bash

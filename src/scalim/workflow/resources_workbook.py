@@ -171,14 +171,13 @@ class _WorkflowWorkbookResourceMixin(WorkflowResourceManagerBase, ABC):
                 path=str(p.path),
             )
 
-        plan = self._get_or_create_plan(
+        return self._get_or_create_plan(
             resource_type="workbook",
             resource_id=key,
             plans=self._workbooks,
             create_fn=_create,
             on_create=_on_create,
         )
-        return cast("_WorkbookPlan", plan)  # pragma: allow-cast joinable plan typed narrowing
 
     def apply_workbook_sheet(
         self,

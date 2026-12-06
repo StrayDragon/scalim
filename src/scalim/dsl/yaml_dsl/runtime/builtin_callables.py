@@ -89,7 +89,7 @@ def list_public_builtin_callable_python_references() -> dict[str, str]:
     refs: dict[str, str] = {}
     for builtin_id in list_public_builtin_callable_ids():
         fn = _DEFAULT_BUILTIN_CALLABLES_BY_ID[builtin_id]
-        refs[builtin_id] = f"{fn.__module__}:{fn.__name__}"
+        refs[builtin_id] = f"{fn.__module__}:{fn.__name__}"  # ty: ignore[missing-attribute]
     return refs
 
 
