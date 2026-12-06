@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import IO, Any, cast
 
 from ....._internal.loggingx import get_logger, prefix
-from .....typedefs import FailurePolicy
+from .....typedefs import FailurePolicy, RuntimeValue
 from ...init_var_nodes import OptionalPathNode, parse_init_var_ref
 from ...schema_dsl.constants import DEFAULT_BATCH_SIZE, UTF8_ENCODING
 from ...schema_dsl.models import (
@@ -457,7 +457,7 @@ class YamlDemandLoader(
         encoding = str(csv_branch.get(FILE_CSV_FILE_KEYS["encoding"]) or "").strip() or UTF8_ENCODING
         return FileConfig(kind="csv_file", path=path, encoding=encoding)
 
-    def _parse_path_or_init_var(self, raw: Any, *, path: str) -> OptionalPathNode:
+    def _parse_path_or_init_var(self, raw: RuntimeValue, *, path: str) -> OptionalPathNode:
         if isinstance(raw, dict):
             return parse_init_var_ref(
                 cast("dict[str, Any]", raw),  # pragma: allow-cast init_var mapping typed narrowing

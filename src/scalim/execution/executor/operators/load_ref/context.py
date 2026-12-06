@@ -8,7 +8,6 @@ from ....context import BatchContext
 from ...helpers.batch_data import build_row
 from ...helpers.field_access import contains_float
 from ...runtime.runtime import ExecutionRuntime
-from .._internal.sentinels import MISSING
 
 
 class LoadRefExecutionContext:
@@ -94,19 +93,20 @@ class LoadRefExecutionContext:
         # `NOTE:` `key_normalize_cache` 在 `parallel_mode="adaptive"` 下会被多个工作线程共享读写,但当前未做显式锁保护.
         # `NOTE:` 并发下的 `check-then-act` 可能导致重复工作(例如多次 `normalize`),但在 `CPython`+`GIL` 下通常不会导致崩溃.
         # `WARN:` `free-threaded`/`no-GIL` 的 `Python` 不在支持范围内;若要支持,必须为这些共享 `dict` 引入锁或线程安全容器.
-        relation_cache = self.runtime.key_normalize_cache.get(self.relation_signature)
+        relation_cache: dict[tuple[str, ...], dict[Hashable, LookupKey | None]] | None = self.runtime.key_normalize_cache.get(
+            self.relation_signature
+        )
         if relation_cache is None:
             relation_cache = {}
             self.runtime.key_normalize_cache[self.relation_signature] = relation_cache
 
-        fields_cache = relation_cache.get(from_fields)
+        fields_cache: dict[Hashable, LookupKey | None] | None = relation_cache.get(from_fields)
         if fields_cache is None:
             fields_cache = {}
             relation_cache[from_fields] = fields_cache
 
-        cached = fields_cache.get(row_id, MISSING)
-        if cached is not MISSING:
-            return cached
+        if row_id in fields_cache:
+            return fields_cache[row_id]
 
         self.maybe_warn_float_lookup_key(row_id, raw_key, step)
         normalized, status, error_message = self.runtime.normalize_lookup_key_with_status(raw_key, step)

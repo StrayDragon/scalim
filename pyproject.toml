@@ -404,6 +404,50 @@ exclude = [
 # basedpyright 在 `src/scalim` 下把 `reportMissingTypeArgument` 视为 error; ty 默认 ignore, 显式对齐.
 missing-type-argument = "error"
 
+# 严格边界: 对齐 `[tool.basedpyright].strict` 列表(ty 无 `strict` 模式, 用官方近似规则集).
+[[tool.ty.overrides]]
+include = [
+    "src/scalim/dsl/yaml_dsl/_internal/config_parsing/loader.py",
+    "src/scalim/dsl/yaml_dsl/_internal/config_parsing/parsers",
+    "src/scalim/dsl/yaml_dsl/_internal/config_parsing/validator.py",
+    "src/scalim/dsl/yaml_dsl/_internal/config_parsing/validators",
+    "src/scalim/dsl/yaml_dsl/runtime/_internal/conversion_bindings.py",
+    "src/scalim/dsl/yaml_dsl/runtime/_internal/conversion_lookup.py",
+    "src/scalim/dsl/yaml_dsl/runtime/_internal/conversion_relations.py",
+    "src/scalim/dsl/yaml_dsl/runtime/_internal/conversion_sources.py",
+    "src/scalim/dsl/yaml_dsl/runtime/conversion.py",
+    "src/scalim/dsl/yaml_dsl/schema_dsl",
+    "src/scalim/execution/adaptive",
+    "src/scalim/execution/executor/batch/executor.py",
+    "src/scalim/execution/executor/operators/load.py",
+    "src/scalim/execution/executor/operators/load_ref",
+    "src/scalim/hooks",
+    "src/scalim/spec/ir",
+    "src/scalim/_internal/utils/converters.py",
+    "src/scalim/utils/relation_signature.py",
+]
+rules = { dynamic-function-decorator-return = "error", missing-type-argument = "error", possibly-unresolved-reference = "warn", unsound-return = "error" }
+
+# `tests` 动态夹具边界: ty 的严格推断在 pytest 夹具/动态构造上误报较多; 与 basedpyright 未把 tests 纳入 strict 一致.
+[[tool.ty.overrides]]
+include = ["tests/**"]
+rules = { invalid-argument-type = "ignore", missing-type-argument = "ignore", missing-attribute = "ignore", invalid-assignment = "ignore", not-subscriptable = "ignore", missing-union-attribute = "ignore", lost-keyword-for-regular-parameter = "ignore", invalid-parameter-default = "ignore", unsupported-operator = "ignore", no-matching-overload = "ignore", incompatible-method-override = "ignore", invalid-explicit-return = "ignore", unknown-argument = "ignore", not-iterable = "ignore", invalid-generator-return-type = "ignore", incompatible-attribute-override = "ignore", deprecated = "ignore", redundant-condition = "ignore", possibly-missing-submodule = "ignore", not-callable = "ignore", missing-module-member = "ignore", missing-argument = "ignore", invalid-context-manager = "ignore", abstract-class-instantiation = "ignore" }
+
+# `notebooks` marimo 动态脚本边界: 对齐 basedpyright notebooks executionEnvironment 的放宽.
+[[tool.ty.overrides]]
+include = ["notebooks/**"]
+rules = { unresolved-reference = "ignore", missing-type-argument = "ignore", missing-attribute = "ignore", invalid-assignment = "ignore" }
+
+# `docs` 复现脚本: 动态实验代码, 不纳入类型门禁.
+[[tool.ty.overrides]]
+include = ["docs/**"]
+rules = { invalid-argument-type = "ignore", missing-type-argument = "ignore", too-many-positional-arguments = "ignore", missing-attribute = "ignore" }
+
+# `.agents` 技能脚本: 动态示例代码.
+[[tool.ty.overrides]]
+include = [".agents/**"]
+rules = { not-subscriptable = "ignore" }
+
 [tool.vulture]
 exclude = []
 ignore_decorators = []

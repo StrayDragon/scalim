@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from ......typedefs import RuntimeValue
 from ..parsers.utils import list_or_none, mapping_or_none
 from .constants import F
 from .issues import ValidationIssue
@@ -265,7 +266,7 @@ class ValidatorRelationsMixin(ValidatorSourcesMixin):
                 path=f"{field_path}.{_F.RELATION}",
             )
 
-    def _parse_source_field_expr(self, expr: Any) -> tuple[str, str] | None:
+    def _parse_source_field_expr(self, expr: RuntimeValue) -> tuple[str, str] | None:
         if not isinstance(expr, str):
             return None
         if "." not in expr:

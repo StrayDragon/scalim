@@ -3,6 +3,7 @@
 import re
 from typing import Any
 
+from ......typedefs import RuntimeValue
 from ....params_template import ScalimParamsTemplateCompileError, compile_params_template
 from ....reference_syntax import REFERENCE_FORMAT_EXAMPLES, is_valid_callable_reference
 from ....schema_dsl.constants import (
@@ -617,7 +618,7 @@ class ValidatorSourcesMixin(ValidatorMixinBase):
 
     def _validate_normalize_call_by(
         self,
-        norm_dict: dict[str, Any],
+        norm_dict: dict[str, RuntimeValue],
         errors: list[ValidationIssue],
         *,
         norm_path: str,
@@ -705,7 +706,7 @@ class ValidatorSourcesMixin(ValidatorMixinBase):
 
     def _normalize_index_by_key_key_field(
         self,
-        norm_dict: dict[str, Any],
+        norm_dict: dict[str, RuntimeValue],
         errors: list[ValidationIssue],
         *,
         norm_path: str,

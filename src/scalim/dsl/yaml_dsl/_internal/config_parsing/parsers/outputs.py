@@ -5,6 +5,7 @@ from typing import Any, cast
 
 from ......_internal.utils import graph as graph_utils
 from ......_internal.utils.iterables import ordered_unique_str
+from ......typedefs import RuntimeValue
 from ....schema_dsl.models import (
     DEMAND_KEYS,
     OUTPUT_AGGREGATE_KEYS,
@@ -161,7 +162,7 @@ class ParserOutputsMixin:
 
     def _resolve_field_ref(
         self,
-        item: Any,
+        item: RuntimeValue,
         *,
         path: str,
         field_def_index: FieldDefIndex,
@@ -760,7 +761,7 @@ class ParserOutputsMixin:
             "top_k_mode": top_k_mode,
         }
 
-    def _parse_output_aggregate_field_call_by(self, raw: Any, *, base_path: str) -> str:
+    def _parse_output_aggregate_field_call_by(self, raw: RuntimeValue, *, base_path: str) -> str:
         if not isinstance(raw, str):
             msg = f"{base_path}.call_by must be a string"
             raise TypeError(msg)

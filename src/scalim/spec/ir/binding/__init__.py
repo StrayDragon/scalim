@@ -233,7 +233,7 @@ class LoaderIr:
             object.__setattr__(self, "bindings", MappingProxyType(_clone_bindings(self.bindings)))
 
     def __getstate__(self) -> dict[str, RuntimeValue]:
-        state = dict(self.__dict__)
+        state: dict[str, RuntimeValue] = dict(self.__dict__)
         bindings = state.get("bindings")
         if isinstance(bindings, MappingProxyType):
             state["bindings"] = _clone_bindings(
