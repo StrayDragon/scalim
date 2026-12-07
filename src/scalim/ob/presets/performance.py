@@ -5,7 +5,7 @@ import time
 import warnings
 from collections.abc import Callable, Sized
 from dataclasses import dataclass, field
-from typing import Any, Optional
+from typing import Any, Optional, cast
 
 from ..._internal.loggingx import format_kv, get_logger, prefix
 from ..._internal.utils.importlibx import import_module
@@ -171,7 +171,7 @@ class PerformanceObserver(EventDispatchObserver):
         if not self._has_psutil or self._process is None:
             return None
         try:
-            rss = self._process.memory_info().rss
+            rss = cast("int", self._process.memory_info().rss)  # pragma: allow-cast psutil optional dependency dynamic import boundary
             return rss / 1024 / 1024
         except (OSError, AttributeError):
             return None
@@ -180,7 +180,7 @@ class PerformanceObserver(EventDispatchObserver):
         if not self._has_psutil or self._process is None:
             return None
         try:
-            return self._process.cpu_percent()
+            return cast("float", self._process.cpu_percent())  # pragma: allow-cast psutil optional dependency dynamic import boundary
         except (OSError, AttributeError):
             return None
 

@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, cast
 
 from .....spec.ir import LookupStepIr
 from ...guardrails import build_guardrail_once_key, fail_guardrail, record_guardrail
@@ -14,10 +14,11 @@ class _RelationGuardrailStats:
 
 def _stats_for_step(runtime: Any, step: LookupStepIr) -> tuple[int, _RelationGuardrailStats]:
     step_key = id(step)
-    stats = runtime.relation_guardrail_stats.get(step_key)
+    stats_by_step = cast("dict[int, _RelationGuardrailStats]", runtime.relation_guardrail_stats)  # pragma: allow-cast runtime stats
+    stats = stats_by_step.get(step_key)
     if stats is None:
         stats = _RelationGuardrailStats()
-        runtime.relation_guardrail_stats[step_key] = stats
+        stats_by_step[step_key] = stats
     return step_key, stats
 
 

@@ -5,7 +5,7 @@ import json
 import os
 import warnings
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, TypedDict
 
 from ..._internal.utils.importlibx import import_module
 from ...events import Event, EventType
@@ -16,6 +16,18 @@ from ..observer import EventDispatchObserver
 SCHEMA_RUN_STATS = "scalim_run_stats/v1"
 _STAGES = ("stream", "loader", "compute", "write")
 BATCH_PERSIST_WARN_THRESHOLD = 500
+
+
+class _BatchEntry(TypedDict):
+    """单批次累计条目(`run_stats` 内部 `SSOT`)."""
+
+    n: int
+    duration_s: float
+    rows_in: int
+    stages: dict[str, float]
+    rss_mb: float | None
+    loaders: list[dict[str, Any]]
+
 
 HIGH_IMPACT_OBS_WARNING = (
     "scalim observability: enabling high-impact collection ({kind}) increases observation tax; "
@@ -66,8 +78,8 @@ class WorkflowStatsAccumulator(EventDispatchObserver):
     nodes: list[dict[str, Any]]
     _batch_persist_warned: bool
     _pipeline_start_rss: float | None
-    _batches: list[dict[str, Any]]
-    _batch_index: dict[int, dict[str, Any]]
+    _batches: list[_BatchEntry]
+    _batch_index: dict[int, _BatchEntry]
     _loaders: dict[str, dict[str, Any]]
     _outputs: list[dict[str, Any]]
     _total_rows_in: int
@@ -124,7 +136,7 @@ class WorkflowStatsAccumulator(EventDispatchObserver):
         except TypeError:
             n_rows = 0
         self._total_rows_in += n_rows
-        entry: dict[str, Any] = {
+        entry: _BatchEntry = {
             "n": int(payload.batch_num),
             "duration_s": 0.0,
             "rows_in": n_rows,
@@ -233,7 +245,7 @@ class WorkflowStatsAccumulator(EventDispatchObserver):
             item["cache_hit_rate"] = (int(item["cache_hits"]) / float(denom)) if denom else 0.0
             item["total_s"] = round(float(item["total_s"]), 4)
             loaders.append(item)
-        peak_vals = [float(b["rss_mb"]) for b in self._batches if b.get("rss_mb") is not None]
+        peak_vals = [float(rss) for batch in self._batches if (rss := batch.get("rss_mb")) is not None]
         if end_rss is not None:
             peak_vals.append(float(end_rss))
         if self._pipeline_start_rss is not None:

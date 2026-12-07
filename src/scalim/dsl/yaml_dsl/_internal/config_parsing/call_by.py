@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from .....exceptions import ScalimYamlError
+from .....typedefs import RuntimeValue
 from ...reference_syntax import REFERENCE_FORMAT_EXAMPLES, is_valid_callable_reference
 
 _CTX_TOKEN = "$ctx"  # noqa: S105
@@ -47,7 +48,7 @@ def parse_call_by(call_by: Any) -> ParsedCallBy:
     return ParsedCallBy(reference=reference, args=args, kwargs=kwargs, field_names=field_names)
 
 
-def _normalize_call_by(call_by: Any) -> str:
+def _normalize_call_by(call_by: RuntimeValue) -> str:
     if not isinstance(call_by, str):
         msg = "call_by must be a string"
         raise ScalimCallByParseError(msg)

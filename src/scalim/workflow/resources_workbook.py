@@ -35,7 +35,7 @@ if TYPE_CHECKING:
 
 def _get_openpyxl_workbook_class() -> "type[Workbook]":
     openpyxl_mod = require_optional_dependency("openpyxl", context="scalim.workflow.resources")
-    return cast("Any", openpyxl_mod).Workbook  # pragma: allow-cast openpyxl module runtime boundary
+    return cast("type[Workbook]", openpyxl_mod.Workbook)  # pragma: allow-cast openpyxl module runtime boundary
 
 
 def _save_openpyxl_workbook_atomic(workbook: "Workbook", *, output_path: str) -> None:

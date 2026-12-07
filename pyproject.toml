@@ -302,9 +302,13 @@ unused-ignore-comment = "error"
 unused-type-ignore-comment = "error"
 # 禁止 blanket 抑制(必须写明规则名), 保证每条抑制可审计/可收敛.
 blanket-ignore-comment = "error"
+# `Any`/`Unknown` 外溢全量视为 error(存量已清零; 回归即阻断).
+unsound-return = "error"
+unsound-assignment = "error"
+unsound-yield = "error"
 
 # 严格边界近似: 核心路径启用 ty 官方 strict 近似规则集(ty 无 `strict` 模式).
-# 覆盖 `Any`/`Unknown` 外溢的主要可执行信号: 装饰器返回值、泛型缺省、未解析引用、unsound 返回/赋值/产出.
+# `unsound-*` 已提升为全局 error; 此 override 仅补充核心路径独有的装饰器返回值与未解析引用信号.
 [[tool.ty.overrides]]
 include = [
     "src/scalim/dsl/yaml_dsl/_internal/config_parsing/loader.py",
@@ -326,27 +330,32 @@ include = [
     "src/scalim/_internal/utils/converters.py",
     "src/scalim/utils/relation_signature.py",
 ]
-rules = { dynamic-function-decorator-return = "error", missing-type-argument = "error", possibly-unresolved-reference = "warn", unsound-return = "error", unsound-assignment = "error", unsound-yield = "error" }
+rules = { dynamic-function-decorator-return = "error", missing-type-argument = "error", possibly-unresolved-reference = "warn" }
 
 # `tests` 动态夹具边界: 严格推断在 pytest 夹具/动态构造上误报较多; 不纳入严格边界.
 [[tool.ty.overrides]]
 include = ["tests/**"]
-rules = { invalid-argument-type = "ignore", missing-type-argument = "ignore", missing-attribute = "ignore", invalid-assignment = "ignore", not-subscriptable = "ignore", missing-union-attribute = "ignore", lost-keyword-for-regular-parameter = "ignore", invalid-parameter-default = "ignore", unsupported-operator = "ignore", no-matching-overload = "ignore", incompatible-method-override = "ignore", invalid-explicit-return = "ignore", unknown-argument = "ignore", not-iterable = "ignore", invalid-generator-return-type = "ignore", incompatible-attribute-override = "ignore", deprecated = "ignore", redundant-condition = "ignore", possibly-missing-submodule = "ignore", not-callable = "ignore", missing-module-member = "ignore", missing-argument = "ignore", invalid-context-manager = "ignore", abstract-class-instantiation = "ignore" }
+rules = { invalid-argument-type = "ignore", missing-type-argument = "ignore", missing-attribute = "ignore", invalid-assignment = "ignore", not-subscriptable = "ignore", missing-union-attribute = "ignore", lost-keyword-for-regular-parameter = "ignore", invalid-parameter-default = "ignore", unsupported-operator = "ignore", no-matching-overload = "ignore", incompatible-method-override = "ignore", invalid-explicit-return = "ignore", unknown-argument = "ignore", not-iterable = "ignore", invalid-generator-return-type = "ignore", incompatible-attribute-override = "ignore", deprecated = "ignore", redundant-condition = "ignore", possibly-missing-submodule = "ignore", not-callable = "ignore", missing-module-member = "ignore", missing-argument = "ignore", invalid-context-manager = "ignore", abstract-class-instantiation = "ignore", unsound-return = "ignore", unsound-assignment = "ignore", unsound-yield = "ignore" }
 
 # `notebooks` marimo 动态脚本边界: 放宽动态探索脚本的类型推断.
 [[tool.ty.overrides]]
 include = ["notebooks/**"]
-rules = { unresolved-reference = "ignore", missing-type-argument = "ignore", missing-attribute = "ignore", invalid-assignment = "ignore" }
+rules = { unresolved-reference = "ignore", missing-type-argument = "ignore", missing-attribute = "ignore", invalid-assignment = "ignore", unsound-return = "ignore", unsound-assignment = "ignore", unsound-yield = "ignore" }
 
 # `docs` 复现脚本: 动态实验代码, 不纳入类型门禁.
 [[tool.ty.overrides]]
 include = ["docs/**"]
-rules = { invalid-argument-type = "ignore", missing-type-argument = "ignore", too-many-positional-arguments = "ignore", missing-attribute = "ignore" }
+rules = { invalid-argument-type = "ignore", missing-type-argument = "ignore", too-many-positional-arguments = "ignore", missing-attribute = "ignore", unsound-return = "ignore", unsound-assignment = "ignore", unsound-yield = "ignore" }
 
 # `.agents` 技能脚本: 动态示例代码.
 [[tool.ty.overrides]]
 include = [".agents/**"]
-rules = { not-subscriptable = "ignore" }
+rules = { not-subscriptable = "ignore", unsound-return = "ignore", unsound-assignment = "ignore", unsound-yield = "ignore" }
+
+# `agentdev` 夹具/断言脚本: 动态示例代码.
+[[tool.ty.overrides]]
+include = ["agentdev/**"]
+rules = { unsound-return = "ignore", unsound-assignment = "ignore", unsound-yield = "ignore" }
 
 [tool.vulture]
 exclude = []

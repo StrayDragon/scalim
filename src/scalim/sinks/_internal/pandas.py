@@ -1,7 +1,7 @@
 # region imports
 
 from collections.abc import Hashable, Mapping, Sequence
-from typing import TYPE_CHECKING, Any, Optional
+from typing import TYPE_CHECKING, Any, Optional, cast
 
 from ..._internal.utils.importlibx import require_optional_dependency
 
@@ -66,8 +66,10 @@ class PandasRowSink(IRowSink):
     def to_dataframe(self) -> "pd.DataFrame":
         pd_module = _get_pandas_module()
         if self.field_names:
-            return pd_module.DataFrame(self._rows, columns=self.field_names)
-        return pd_module.DataFrame(self._rows)
+            frame = pd_module.DataFrame(self._rows, columns=self.field_names)
+        else:
+            frame = pd_module.DataFrame(self._rows)
+        return cast("pd.DataFrame", frame)  # pragma: allow-cast pandas optional dependency dynamic import boundary
 
     def get_rows(self) -> list[RowData]:
         return self._rows
@@ -153,7 +155,8 @@ class PandasColumnSink(IColumnSink):
     def to_dataframe(self) -> "pd.DataFrame":
         pd_module = _get_pandas_module()
         if not self._row_ids:
-            return pd_module.DataFrame(columns=self.field_names or [])
+            frame = pd_module.DataFrame(columns=self.field_names or [])
+            return cast("pd.DataFrame", frame)  # pragma: allow-cast pandas optional dependency dynamic import boundary
 
         fields = self.field_names or list(self._columns.keys())
         data: dict[str, list[CellValue | None]] = {}
@@ -162,7 +165,8 @@ class PandasColumnSink(IColumnSink):
             col_data = self._columns.get(field_key, {})
             data[field_key] = [col_data.get(pk) for pk in self._row_ids]
 
-        return pd_module.DataFrame(data, columns=fields)
+        frame = pd_module.DataFrame(data, columns=fields)
+        return cast("pd.DataFrame", frame)  # pragma: allow-cast pandas optional dependency dynamic import boundary
 
     def get_columns(self) -> dict[str, dict[Hashable, CellValue]]:
         return self._columns

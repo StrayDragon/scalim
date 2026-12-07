@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import argparse
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, cast
 
 from scalim_cli import yaml_dsl as yaml_dsl_cli
 
@@ -49,7 +49,7 @@ class RecordingSubparsers:
         self.prefix = prefix
 
     def add_parser(self, name: str, *args: Any, **kwargs: Any) -> argparse.ArgumentParser:
-        parser = self.action.add_parser(name, *args, **kwargs)
+        parser = cast("argparse.ArgumentParser", self.action.add_parser(name, *args, **kwargs))  # pragma: allow-cast wrapper boundary
         token_path: TokenPath = (*self.prefix, name)
 
         # Ensure nested `add_subparsers()` calls continue recording.

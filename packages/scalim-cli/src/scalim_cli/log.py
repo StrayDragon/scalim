@@ -50,7 +50,7 @@ def _add_input_arg(parser: argparse.ArgumentParser) -> None:
 def _iter_input_lines(path: str) -> Iterator[str]:
     if path == "-" or not path:
         for line in sys.stdin:
-            yield line
+            yield str(line)
         return
     with Path(path).open("r", encoding="utf-8", errors="replace") as f:
         for line in f:

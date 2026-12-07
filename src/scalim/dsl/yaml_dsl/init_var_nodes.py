@@ -1,3 +1,4 @@
+from collections.abc import Mapping
 from dataclasses import dataclass
 from dataclasses import field as dataclass_field
 from typing import Any
@@ -5,6 +6,7 @@ from typing import Any
 from typing_extensions import override
 
 from ...exceptions import ScalimYamlError
+from ...typedefs import RuntimeValue
 
 
 class ScalimInitVarNodeValueError(ScalimYamlError):
@@ -50,7 +52,7 @@ PathNode = str | InitVarRef
 OptionalPathNode = PathNode | None
 
 
-def parse_init_var_mapping_node(raw: dict[str, Any], *, path: str) -> str:
+def parse_init_var_mapping_node(raw: Mapping[str, RuntimeValue], *, path: str) -> str:
     """校验并解析 `{$init_var: <name>}` 指令节点,返回归一化后的变量名.
 
     说明:

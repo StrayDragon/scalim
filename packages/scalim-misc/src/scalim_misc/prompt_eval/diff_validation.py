@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Sequence
@@ -102,8 +102,8 @@ def parse_patch(text: str) -> tuple[FilePatch, ...]:
         file_m = _DIFF_FILE_RE.match(line)
         if file_m:
             _flush_file()
-            current_old = file_m.group(1)
-            current_new = file_m.group(2)
+            current_old = cast("str", file_m.group(1))  # pragma: allow-cast regex group boundary
+            current_new = cast("str", file_m.group(2))  # pragma: allow-cast regex group boundary
             continue
 
         hunk_m = _DIFF_HUNK_RE.match(line)

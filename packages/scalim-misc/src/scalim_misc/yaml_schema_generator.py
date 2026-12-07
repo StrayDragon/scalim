@@ -462,7 +462,7 @@ class SchemaBuilder:
             return
 
     def schemas_equivalent(self, left: Any, right: Any) -> bool:
-        return self.normalize_schema(left) == self.normalize_schema(right)
+        return bool(self.normalize_schema(left) == self.normalize_schema(right))
 
     def normalize_schema(self, value: Any, key: str = "") -> Any:
         if isinstance(value, dict):

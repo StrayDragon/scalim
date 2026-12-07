@@ -38,7 +38,7 @@ def _path_to_posix(path: Any) -> str:
 def _render_spec_requirement_map(title: str, spec_summaries: Sequence[dict[str, Any]]) -> list[str]:
     if not spec_summaries:
         return []
-    lines = ["", title]
+    lines: list[str] = ["", title]
     for summary in spec_summaries:
         lines.extend(
             [

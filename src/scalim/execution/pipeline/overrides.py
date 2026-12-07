@@ -2,19 +2,25 @@
 
 import itertools
 from collections.abc import Callable, Iterable, Iterator
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Executor, ThreadPoolExecutor
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Protocol, TypeVar
 
 from ..adaptive.policy import AdaptivePolicy
 from ..adaptive.tuning import AdaptiveTuning
 
 # endregion
 
-ChunkIterableFn = Callable[[Iterable[Any], int], Iterator[list[Any]]]
+_T = TypeVar("_T")
 
 
-def chunk_iterable(iterable: Iterable[Any], chunk_size: int) -> Iterator[list[Any]]:
+class ChunkIterableFn(Protocol):
+    """按 `chunk_size` 切分输入的函数(保持元素类型)."""
+
+    def __call__(self, iterable: Iterable[_T], chunk_size: int) -> Iterator[list[_T]]: ...
+
+
+def chunk_iterable(iterable: Iterable[_T], chunk_size: int) -> Iterator[list[_T]]:
     it = iter(iterable)
     return iter(lambda: list(itertools.islice(it, chunk_size)), [])
 
@@ -24,7 +30,7 @@ class PipelineOverrides:
     chunk_iterable: ChunkIterableFn = chunk_iterable
     """将输入可迭代对象按 `chunk_size` 切分为块的函数."""
 
-    adaptive_executor_cls: type[Any] = ThreadPoolExecutor
+    adaptive_executor_cls: Callable[..., Executor] = ThreadPoolExecutor
     """自适应并发默认使用的执行器类型(线程池)."""
 
     adaptive_min_parallel_tasks: int = 2

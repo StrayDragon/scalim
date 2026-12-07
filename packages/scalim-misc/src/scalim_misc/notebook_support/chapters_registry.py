@@ -5,7 +5,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 from re import Pattern
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 from scalim_misc.examples._types import EXAMPLE_KIND_ORACLE, ExampleResult
 
@@ -53,6 +53,11 @@ def _marimo_app_projection(mod: object) -> Callable[[], Any] | None:
         return chapter_result
 
     return _run
+
+
+def _as_example_runner(fn: Any) -> Callable[[], ExampleResult]:
+    """把动态解析出的章节入口窄化为统一执行器签名."""
+    return cast("Callable[[], ExampleResult]", fn)  # pragma: allow-cast chapter entry dynamic resolution
 
 
 @dataclass(frozen=True)
@@ -129,15 +134,15 @@ class ChapterRegistry:
         run_fn_name = f"run_{chapter_id}"
         run = getattr(mod, run_fn_name, None)
         if callable(run):
-            return run
+            return _as_example_runner(run)
 
         run = getattr(mod, "run_chapter", None)
         if callable(run):
-            return run
+            return _as_example_runner(run)
 
         run = getattr(mod, "run", None)
         if callable(run):
-            return run
+            return _as_example_runner(run)
 
         unique_hint = ""
         if self._run_resolver == _RUN_RESOLVER_ALLOW_UNIQUE:
@@ -149,12 +154,12 @@ class ChapterRegistry:
                 if callable(fn):
                     candidates.append(fn)
             if len(candidates) == 1:
-                return candidates[0]
+                return _as_example_runner(candidates[0])
             unique_hint = "/single `run_*()`"
 
         projected = _marimo_app_projection(mod)
         if projected is not None:
-            return projected
+            return _as_example_runner(projected)
 
         msg = "missing callable `{}` (or `run_chapter()`/`run()`{}) in chapter module: {}".format(
             run_fn_name, unique_hint, getattr(mod, "__name__", mod)

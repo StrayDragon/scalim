@@ -11,6 +11,7 @@
 
 import sys
 from enum import Enum
+from typing import cast
 
 from typing_extensions import Self, override
 
@@ -31,7 +32,7 @@ else:  # pragma: no cover  # pragma: allow-no-cover floor<3.11 时兜底实现
         @override
         def __str__(self) -> str:
             # 对齐 `Python 3.11+` 的 `enum.StrEnum` 行为: `str(member)` 返回 `value` 而不是 `EnumClass.MEMBER`.
-            return self.value
+            return cast("str", self.value)  # pragma: allow-cast `Enum.value` 在类型层为 `Any`,运行时恒为 `str`
 
         def __new__(cls, *values: str) -> Self:
             "参数 `values` 必须已经是 `str` 类型"

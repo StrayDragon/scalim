@@ -1,4 +1,5 @@
 import argparse
+from typing import cast
 
 from . import log as log_cmd
 from . import yaml_dsl
@@ -21,7 +22,11 @@ def _build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     parser = _build_parser()
     args = parser.parse_args(argv)
-    return args.func(args)  # type: ignore[attr-defined]
+    func = getattr(args, "func", None)
+    if func is None:
+        parser.print_help()
+        return 2
+    return cast("int", func(args))  # pragma: allow-cast argparse dispatch boundary
 
 
 if __name__ == "__main__":

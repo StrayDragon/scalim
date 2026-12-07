@@ -3,10 +3,10 @@
 
 import logging
 import zipfile
-from collections.abc import Sequence
+from collections.abc import Hashable, Sequence
 from contextlib import suppress
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Optional
+from typing import TYPE_CHECKING, Any, Optional, cast
 
 from typing_extensions import Self, override
 
@@ -55,7 +55,7 @@ def _excel_atomic_save_errors() -> tuple[type[BaseException], ...]:
         install_name="openpyxl",
     )
 
-    return (
+    exceptions = (
         OSError,
         TypeError,
         zipfile.BadZipFile,
@@ -67,6 +67,7 @@ def _excel_atomic_save_errors() -> tuple[type[BaseException], ...]:
         openpyxl_utils_exceptions.SheetTitleException,
         openpyxl_utils_exceptions.WorkbookAlreadySaved,
     )
+    return cast("tuple[type[BaseException], ...]", exceptions)  # pragma: allow-cast openpyxl exceptions module runtime boundary
 
 
 def _excel_sink_outer_close_errors() -> tuple[type[BaseException], ...]:
@@ -534,7 +535,7 @@ class ColumnExcelSink(IColumnSink):
     def _maybe_precheck_column(self, field_key: str, values: ColumnValues) -> ColumnValues:
         if self._type_precheck is SinkTypePrecheck.OFF:
             return values
-        checked: dict[Any, Any] = {}
+        checked: dict[Hashable, CellValue] = {}
         for pk, value in values.items():
             checked[pk] = ensure_sink_accepted_cell(
                 value,

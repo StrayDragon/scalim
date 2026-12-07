@@ -20,7 +20,7 @@ from ..events._events import (
     WorkflowNodeStartEvent,
     WorkflowResourceCommitEvent,
 )
-from ..execution.adaptive.capture import HookRecordedEvent
+from ..execution.adaptive.capture import HookCaptureManager, HookRecordedEvent
 from ..execution.engine import ScalimEngine
 from ..execution.run_ir import ExecutionRequest, ExecutionResult, run_ir, run_ir_capture_events
 from ..execution.workflow_cache_pool import ScalimWorkflowCachePoolError, WorkflowCachePool
@@ -650,13 +650,14 @@ class WorkflowRunController:
         capture = workflow_instrumentation
         workflow_hook_events: list[HookRecordedEvent] = []
         with contextlib.suppress(Exception):
-            workflow_hook_events = cast("Any", capture.hook_manager).drain_events()  # pragma: allow-cast capture hook manager drain
+            hook_capture = cast("HookCaptureManager", capture.hook_manager)  # pragma: allow-cast capture hook manager drain
+            workflow_hook_events = hook_capture.drain_events()
         for event in workflow_hook_events:
             replay.hook_manager.emit_typed(_coerce_event_type(event.event_type), event.event)
 
         workflow_events: list[Event] = []
         with contextlib.suppress(Exception):
-            workflow_events = cast("Any", capture.observer_manager).drain_events()  # pragma: allow-cast capture observer manager drain
+            workflow_events = capture.observer_manager.drain_events()
 
         known_node_ids: set[str] = {node.node_id for node in workflow_ir.nodes}
         buckets = _classify_workflow_events_for_replay(workflow_events, known_node_ids=known_node_ids)

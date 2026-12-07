@@ -4,7 +4,7 @@ import json
 import logging
 from collections.abc import Hashable, Mapping, MutableMapping
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any, Optional
+from typing import TYPE_CHECKING, Any, Optional, cast
 
 from ...._internal.loggingx import prefix
 from ...._internal.utils.converters import auto_str_normalize_key
@@ -373,7 +373,7 @@ class ExecutionRuntime:
                 none_message="key.cast returned None",
             )
         else:
-            candidate, status, error_message = raw_key, "ok", None
+            candidate, status, error_message = cast("LookupKey | None", raw_key), "ok", None  # pragma: allow-cast lookup key boundary
 
         if status != "ok" or candidate is None:
             return candidate, status, error_message

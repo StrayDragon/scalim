@@ -15,7 +15,7 @@ def init_stage_span_tracking(
         return False, {}, {}
 
     stage_durations = {"loader": 0.0, "compute": 0.0, "write": 0.0}
-    stage_map = {
+    stage_map: dict[str, str] = {
         OperatorType.LOAD.value: "loader",
         OperatorType.LOAD_REF.value: "loader",
         OperatorType.COMPUTE.value: "compute",

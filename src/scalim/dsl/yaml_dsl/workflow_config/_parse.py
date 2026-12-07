@@ -5,6 +5,7 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any, cast
 
+from ....typedefs import RuntimeValue
 from ....workflow.errors import ScalimWorkflowConfigError
 from .._internal.config_parsing.book_branch_parse import parse_book_config_mapping
 from ..init_var_nodes import OptionalPathNode, parse_init_var_ref
@@ -186,7 +187,7 @@ def _load_workflow_runs(wf: Mapping[str, Any]) -> tuple[list[WorkflowRun], dict[
     return runs, seen_ids
 
 
-def _parse_path_or_init_var(raw: Any, *, path: str) -> OptionalPathNode:
+def _parse_path_or_init_var(raw: RuntimeValue, *, path: str) -> OptionalPathNode:
     if isinstance(raw, dict):
         return parse_init_var_ref(cast("dict[str, Any]", raw), path=path)  # pragma: allow-cast yaml dict
     if raw is None:

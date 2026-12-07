@@ -815,8 +815,9 @@ class DemandRunResult:
             msg = "to_dataframe() requires capture enabled: DemandRunOptions(outputs=DemandRunOutputOptions(capture=CaptureRows()))"
             raise ValueError(msg)
         try:
-            pd = import_module("pandas")
-            return pd.DataFrame(list(captured_rows.iter_row_data()))  # type: ignore[no-any-return]
+            pd_module = import_module("pandas")
+            frame = pd_module.DataFrame(list(captured_rows.iter_row_data()))
+            return cast("pd.DataFrame", frame)  # pragma: allow-cast pandas optional dependency dynamic import boundary
         except ImportError as e:
             msg = "pandas is required for to_dataframe()"
             raise ImportError(msg) from e

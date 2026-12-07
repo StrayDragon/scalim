@@ -9,17 +9,20 @@
 import logging
 from collections.abc import Callable, Collection, Hashable, Sequence
 from collections.abc import Set as AbstractSet
-from typing import Any, Protocol
+from typing import TYPE_CHECKING, Any
 
 from .....events import EventType
 from .....planning.builder_helpers.fusion_groups import ComputeFusionGroup
 from .....sinks import IColumnSink
 from .....spec.ir import DerivedFieldIr
-from .....typedefs import FieldValue
 from ....context import BatchContext, DenseBatchContext
 from ...runtime.runtime import ExecutionRuntime
 from .errors import handle_compute_error
 from .payloads import build_field_compute_dependencies_payload
+
+if TYPE_CHECKING:
+    from .....typedefs import FieldValue
+    from ...._dense_storage import DenseStorageView as _DenseStorageView
 
 # endregion
 
@@ -32,14 +35,6 @@ _EXPECTED_COMPUTE_ERRORS = (
 
 _DEPS_LEN_ONE = 1
 _DEPS_LEN_TWO = 2
-
-
-class _DenseStorageView(Protocol):
-    """稠密字段存储的只读/写出视图(避免跨模块依赖私有 `_DenseFieldStorage`)."""
-
-    values: list[FieldValue]
-    present: bytearray
-    present_count: int
 
 
 def fusion_disabled_reason(
@@ -113,8 +108,8 @@ def _execute_fused_dense(  # noqa: C901, PLR0912, PLR0915  # pragma: allow-c901 
         out_storages: list[_DenseStorageView] = []
         on_sets: list[Callable[[str, Hashable], None] | None] = []
         for field_key, _, _ in field_plans:
-            # `dense_*` 返回私有存储类型;经 `Any` 桥接到本地 `Protocol` 视图.
-            storage_any: Any = context.dense_prepare_write_storage(field_key)
+            # `dense_*` 返回私有存储类型;按结构化 `Protocol` 视图消费,不依赖实现类.
+            storage_any = context.dense_prepare_write_storage(field_key)
             if storage_any is None:
                 return False
             storage: _DenseStorageView = storage_any
@@ -123,7 +118,7 @@ def _execute_fused_dense(  # noqa: C901, PLR0912, PLR0915  # pragma: allow-c901 
 
         dep_storages: list[_DenseStorageView | None] = []
         for dep_key in deps:
-            dep_any: Any = context.dense_get_storage_for_read(dep_key)
+            dep_any = context.dense_get_storage_for_read(dep_key)
             dep_storages.append(None if dep_any is None else dep_any)
 
         deps_len = len(deps)

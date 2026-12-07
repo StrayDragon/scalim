@@ -26,7 +26,7 @@
 - `[tool.ty.environment]`: 目标 Python 版本/平台(与 `ROADMAP.md` 支持窗口下界一致; CI 为 Linux).
 - `[tool.ty.src].exclude`: 全仓扫描与编辑器 LSP 的降噪边界(脚本/生成物/第三方桩).
 - `[tool.ty.rules]`: 全局规则(见下).
-- `[[tool.ty.overrides]]`: 按路径覆盖 —— 严格边界 / `tests` / `notebooks` / `docs` / `.agents`.
+- `[[tool.ty.overrides]]`: 按路径覆盖 —— 严格边界 / `tests` / `notebooks` / `docs` / `.agents` / `agentdev`.
 
 ## 全局规则
 
@@ -36,6 +36,9 @@
 | `unused-ignore-comment` | error | 未使用的 `# ty: ignore`(防抑制腐化) |
 | `unused-type-ignore-comment` | error | 未使用的 `# type: ignore` |
 | `blanket-ignore-comment` | error | 禁止无规则名的 blanket 抑制 |
+| `unsound-return` | error | 返回值 `Any`/`Unknown` 外溢到具体类型 |
+| `unsound-assignment` | error | 赋值 `Any`/`Unknown` 外溢到具体类型 |
+| `unsound-yield` | error | 产出 `Any`/`Unknown` 外溢到具体类型 |
 
 ## 严格边界(strict 近似)
 
@@ -46,9 +49,8 @@
 | `dynamic-function-decorator-return` | error | 装饰器返回值含 `Unknown` |
 | `missing-type-argument` | error | 泛型缺省参数 |
 | `possibly-unresolved-reference` | warn | 可能未解析引用 |
-| `unsound-return` | error | 返回值 `Any`/`Unknown` 外溢到具体类型 |
-| `unsound-assignment` | error | 赋值 `Any`/`Unknown` 外溢到具体类型 |
-| `unsound-yield` | error | 产出 `Any`/`Unknown` 外溢到具体类型 |
+
+`unsound-return` / `unsound-assignment` / `unsound-yield` 已提升为**全局 error**, 不再需要在严格名单里按路径重复声明.
 
 **新增严格路径**: 在对应 `[[tool.ty.overrides]].include` 追加路径, 本地 `ty check` 验证 0 诊断后再提交. 严格名单应"按风险分配"——优先核心 IR、解析、LoadRef 执行链路.
 
@@ -78,10 +80,11 @@
 
 `just type-check` 门禁 `src/scalim`; `just type-check-packages` 门禁 `packages/`(已清零, 全仓 `ty check .` 亦为 0).
 
-仍有以下存量**不阻断**, 属后续收紧候选:
+`src/scalim` 的 **46 条** `unsound-*` 存量与 `packages/` 的 **15 条**已按"注解/`Protocol` → 边界 `cast` → 容器类型化"三批全部清零, 三类规则已在 `[tool.ty.rules]` 提升为全局 **error**.
 
-- `src/scalim` 非严格路径仍有 **34 条** `unsound-return` 与 **12 条** `unsound-assignment` / `unsound-yield` 存量(全局默认 `ignore`).
-- 收紧顺序建议: 先把存量清零再提升为 `error`, 或按文件逐步纳入 `[[tool.ty.overrides]]` 严格名单.
+非门禁动态范围(`tests/**` / `notebooks/**` / `docs/**` / `.agents/**` / `agentdev/**`)按既有 override 放宽 `unsound-*` 为 `ignore`: 这些是夹具、动态脚本与复现实验代码, 不属于运行时契约.
+
+新增代码若触发 `unsound-*`, 应优先用注解 / `Protocol` / `TypedDict` / `RuntimeValue` 收窄; 确属动态边界时用带原因的 `# pragma: allow-cast`.
 
 ## 抑制写法
 
@@ -98,6 +101,7 @@
 ## 迁移历史
 
 - 2026-12: 从 `basedpyright` 双轨切到 `ty` 单轨; 删除 dev 依赖、`[tool.basedpyright]` 配置、`just type-check-core-tight` 门禁, 以及 `src/` `packages/` `tests/` 内全部 `# pyright:` 抑制注释.
+- 2026-12: `src/scalim` 46 条与 `packages/` 15 条 `unsound-*` 存量清零; `unsound-return` / `unsound-assignment` / `unsound-yield` 提升为全局 `error`, 严格路径 override 仅保留装饰器返回值与未解析引用信号.
 - 编辑器: `extras/vscode-scalim/scalim-dev.code-workspace` 已切 `ty` LSP(`python.languageServer: "None"`, `ty.importStrategy: "fromEnvironment"`), 并把 `detachhead.basedpyright` 列入 `unwantedRecommendations`.
 
 ## 常用命令

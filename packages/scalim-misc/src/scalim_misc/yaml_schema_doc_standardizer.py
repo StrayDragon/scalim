@@ -37,7 +37,9 @@ def _first_non_empty_lines(text: str, *, max_lines: int = 3) -> str:
 
 
 def _yaml_dump(value: Any) -> str:
-    dumped = yaml.safe_dump(value, allow_unicode=True, default_flow_style=False, sort_keys=True)
+    dumped = cast(
+        "str", yaml.safe_dump(value, allow_unicode=True, default_flow_style=False, sort_keys=True)
+    )  # pragma: allow-cast yaml untyped
     # NOTE: 标量 YAML 序列化可能带 `...` 结束标记;对片段示例无意义,且会引入悬停提示噪音.
     stripped = dumped.rstrip()
     stripped = stripped.removesuffix("\n...")
@@ -99,7 +101,7 @@ def _has_enum(node: Mapping[str, Any]) -> bool:
 def _extract_ref_target(node: Mapping[str, Any]) -> str | None:
     ref = node.get("$ref")
     if isinstance(ref, str) and ref.startswith("#/definitions/"):
-        return ref.split("/")[-1]
+        return cast("str", ref.split("/")[-1])  # pragma: allow-cast ref name boundary
     all_of = node.get("allOf")
     all_of_list = _as_list(all_of)
     if all_of_list is not None and len(all_of_list) == 1:

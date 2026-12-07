@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import math
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple, cast
 
 ASSET_DIR_REL = Path("docs") / "assets" / "readme"
 ASSET_COMPARE = ASSET_DIR_REL / "memory-compare.svg"
@@ -460,12 +460,13 @@ def _bar_pair_svg(*, title: str, subtitle: str, naive_rel: float, scalim_rel: fl
 
 
 def _knob_subtitle(knobs: Dict[str, Any]) -> str:
-    return "N_ROWS={N_ROWS} N_FIELDS={N_FIELDS} BATCH_SIZE={BATCH_SIZE} PAYLOAD_CHARS={PAYLOAD_CHARS}".format(
+    rendered = "N_ROWS={N_ROWS} N_FIELDS={N_FIELDS} BATCH_SIZE={BATCH_SIZE} PAYLOAD_CHARS={PAYLOAD_CHARS}".format(
         N_ROWS=knobs.get("N_ROWS", "?"),
         N_FIELDS=knobs.get("N_FIELDS", "?"),
         BATCH_SIZE=knobs.get("BATCH_SIZE", "?"),
         PAYLOAD_CHARS=knobs.get("PAYLOAD_CHARS", "?"),
     )
+    return cast("str", rendered)  # pragma: allow-cast format kwargs dynamic boundary
 
 
 def render_compare_svg(snapshot: Dict[str, Any]) -> str:

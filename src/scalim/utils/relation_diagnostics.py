@@ -19,6 +19,13 @@ def _is_tuple(value: RuntimeValue) -> TypeGuard[tuple[Any, ...]]:
     return isinstance(value, tuple)
 
 
+def _type_name(value: Any) -> str:
+    """返回值的类型名(`None` 归一为字符串)."""
+    if value is None:
+        return "None"
+    return cast("str", type(value).__name__)  # pragma: allow-cast `type.__name__` 在类型层为 `Any`
+
+
 class TypeMismatchWarning:
     source_a: str
     field_a: str
@@ -69,8 +76,8 @@ class RelationDiagnostics:
     @staticmethod
     def _format_value_type(value: Any) -> str | tuple[str, ...]:
         if _is_tuple(value):
-            return tuple(type(item).__name__ if item is not None else "None" for item in value)
-        return type(value).__name__ if value is not None else "None"
+            return tuple(_type_name(item) for item in value)
+        return _type_name(value)
 
     @staticmethod
     def _format_field_ref(field_ref: FieldRefIr) -> tuple[str, str]:

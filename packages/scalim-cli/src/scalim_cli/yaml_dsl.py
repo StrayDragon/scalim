@@ -4,7 +4,7 @@ import re
 import sys
 from collections.abc import Iterable
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from scalim._internal.utils.importlibx import import_module
 from scalim.dsl.yaml_dsl._internal.config_parsing.error_envelope import ErrorEnvelope, ScalimYamlValidationError
@@ -911,7 +911,7 @@ def _run_schema_validate(args: argparse.Namespace) -> int:
         return exit_code
 
     try:
-        yaml_text = yaml_path.read_text(encoding="utf-8")
+        yaml_text = cast("str", yaml_path.read_text(encoding="utf-8"))  # pragma: allow-cast yaml path runtime boundary
     except Exception:  # noqa: BLE001
         _emit_error(
             f"YAML 文件读取失败: {yaml_path}",

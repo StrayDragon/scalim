@@ -255,7 +255,7 @@ _log_context_local = threading.local()
 
 def _state() -> _LogContextState:
     try:
-        state = _log_context_local.state
+        state = cast("_LogContextState | None", _log_context_local.state)  # pragma: allow-cast thread-local context state
     except AttributeError:
         state = None
     if state is None:

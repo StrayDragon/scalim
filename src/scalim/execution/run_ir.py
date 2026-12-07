@@ -4,7 +4,7 @@ import warnings as py_warnings
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Optional
+from typing import TYPE_CHECKING, Any, Optional, cast
 
 from typing_extensions import override
 
@@ -992,7 +992,7 @@ def run_ir_capture_events(
             engine_factory=engine_factory,
         )
         hook_events = hook_manager.drain_events()
-        events = observer_manager.drain_events()
+        events = cast("list[Event]", observer_manager.drain_events())  # pragma: allow-cast capture observer manager drain
         return result, hook_events, events, viz_observer
 
 

@@ -40,7 +40,7 @@ __all__ = ()
 
 
 def format_loader_result_policy(policy: LoaderResultPolicy) -> LoaderResultPolicyValue:
-    return policy.value
+    return cast("LoaderResultPolicyValue", policy.value)
 
 
 def parse_loader_result_policy(policy: RuntimeValue) -> LoaderResultPolicyValue:

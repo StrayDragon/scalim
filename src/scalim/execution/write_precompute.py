@@ -16,11 +16,14 @@ from typing import Any
 from ..events import EventType
 from ..spec.ir import DerivedFieldIr
 from ..typedefs import FieldValue
+from ._dense_storage import DenseStorageView
 from .compute_phase import COMPUTE_PHASE_META_KEY, COMPUTE_PHASE_WRITE_PRECOMPUTE
 from .context import BatchContext, DenseBatchContext
 from .executor.operators.compute.errors import handle_compute_error
 from .executor.operators.compute.payloads import build_field_compute_dependencies_payload
+from .executor.runtime._internal.call_by_memoization import CallByMemoizationFieldCache
 from .executor.runtime.runtime import ExecutionRuntime
+from .runtime_bindings import DerivedCalculatorFn, ValueTransformFn
 
 # endregion
 
@@ -49,9 +52,9 @@ class _LateFieldPlan:
 
     field_key: str
     deps: tuple[str, ...]
-    calculator: Any
-    value_transform: Any
-    memo_cache: Any
+    calculator: DerivedCalculatorFn
+    value_transform: ValueTransformFn | None
+    memo_cache: CallByMemoizationFieldCache | None
     dep_cardinality: Any
 
     def __init__(
@@ -59,9 +62,9 @@ class _LateFieldPlan:
         *,
         field_key: str,
         deps: tuple[str, ...],
-        calculator: Any,
-        value_transform: Any,
-        memo_cache: Any,
+        calculator: DerivedCalculatorFn,
+        value_transform: ValueTransformFn | None,
+        memo_cache: CallByMemoizationFieldCache | None,
         dep_cardinality: Any,
     ) -> None:
         self.field_key = field_key
@@ -391,7 +394,7 @@ class LateFieldMaterializer:
         )
 
 
-def _make_dense_reader(storage: Any, base_row_id: int, row_count: int) -> Callable[[Hashable], FieldValue]:
+def _make_dense_reader(storage: DenseStorageView, base_row_id: int, row_count: int) -> Callable[[Hashable], FieldValue]:
     """把稠密存储的 `values`/`present` 提到逐行循环之外(避免逐行字段查找)."""
     values: list[FieldValue] = storage.values
     present: bytearray = storage.present

@@ -310,7 +310,7 @@ def _values_equal(expected: Any, actual: Any, tolerance: float = 0.01) -> bool:
             return abs(float(expected) - float(actual)) < tolerance
         except (TypeError, ValueError):
             return False
-    return expected == actual
+    return bool(expected == actual)
 
 
 def verify_scalim_output(
@@ -796,7 +796,7 @@ class _ReverseSortValue:
         self.value = value
 
     def __lt__(self, other: "_ReverseSortValue") -> bool:
-        return other.value < self.value
+        return bool(other.value < self.value)
 
 
 @dataclass

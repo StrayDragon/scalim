@@ -1,9 +1,9 @@
-from typing import Any
+from ...typedefs import RuntimeValue
 
 _FORMULA_PREFIXES = ("=", "+", "-", "@")
 
 
-def escape_excel_formula(value: Any, *, allow_formulas: bool) -> Any:
+def escape_excel_formula(value: RuntimeValue, *, allow_formulas: bool) -> RuntimeValue:
     """对 `Excel` 公式前缀做转义(通过在原始字符串前追加 `'`).
 
     规则:

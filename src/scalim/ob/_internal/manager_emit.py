@@ -135,7 +135,7 @@ class ObserverManagerEmitMixin(ABC):
             if not self._has_observers:
                 return
             if event_type in CATALOG_EVENT_TYPES_SET:
-                observers_by_event_type = self._observers_by_event_type
+                observers_by_event_type: dict[EventType, tuple[Observer, ...]] | None = self._observers_by_event_type
                 if observers_by_event_type is None:
                     observers_by_event_type = {}
                     self._observers_by_event_type = observers_by_event_type

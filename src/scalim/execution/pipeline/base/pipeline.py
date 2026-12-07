@@ -57,7 +57,7 @@ class _ReverseSortValue:
         self.value: Any = value
 
     def __lt__(self, other: "_ReverseSortValue") -> bool:
-        return other.value < self.value
+        return bool(other.value < self.value)
 
 
 def _make_noarg_loader_call(callable_ref: LoaderResultMapCallable, call_kwargs: LoaderCallKwargs) -> Callable[[], LoaderResultMapping]:

@@ -4,7 +4,7 @@ import logging
 import time
 import warnings
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, cast
 
 from typing_extensions import override
 
@@ -105,7 +105,7 @@ class StageMemoryObserver(EventDispatchObserver):
         if not self._enabled or self._process is None:
             return None
         try:
-            rss = self._process.memory_info().rss
+            rss = cast("int", self._process.memory_info().rss)  # pragma: allow-cast psutil optional dependency dynamic import boundary
             return rss / 1024 / 1024
         except (OSError, AttributeError):
             return None

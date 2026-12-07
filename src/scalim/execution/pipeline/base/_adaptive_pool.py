@@ -1,13 +1,16 @@
 from concurrent.futures import Executor, ThreadPoolExecutor
 from contextlib import ExitStack
 from types import TracebackType
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from ....planning.plan import ExecutionPlan
 from ...adaptive.config import resolve_adaptive_policy_tuning_and_workers
 from ...adaptive.policy import ADAPTIVE_BACKEND_THREAD
 from ...executor.runtime.runtime import ExecutionRuntime
 from ..overrides import PipelineOverrides
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 
 def maybe_create_adaptive_pool(
@@ -35,7 +38,7 @@ def maybe_create_adaptive_pool(
 
     runtime.adaptive_backend = backend
     runtime.adaptive_process_failure_mode = None
-    executor_cls = overrides.adaptive_executor_cls or ThreadPoolExecutor
+    executor_cls: Callable[..., Executor] = overrides.adaptive_executor_cls or ThreadPoolExecutor
 
     executor = executor_cls(max_workers=resolved_workers)
 
