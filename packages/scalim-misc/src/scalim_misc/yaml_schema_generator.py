@@ -389,7 +389,7 @@ class SchemaBuilder:
             "allOf": copy.deepcopy(types_mod.FIELD_DERIVED_CONDITIONS),
         }
 
-    def _build_class_properties(self, cls: type, *, allow_import: bool) -> dict[str, Any]:
+    def _build_class_properties(self, cls: type[Any], *, allow_import: bool) -> dict[str, Any]:
         types_mod = self._types
         properties: dict[str, Any] = {}
         for dc_field in dataclass_fields(cls):
@@ -442,7 +442,7 @@ class SchemaBuilder:
         msg = "Invalid schema: numeric constraints {} require explicit numeric type for {}; got type={}".format(
             ",".join(sorted(constraint_keys)),
             context,
-            repr(cast("object", raw_type)),  # pragma: allow-cast repr accepts any object
+            repr(raw_type),
         )
         raise ValueError(msg)
 

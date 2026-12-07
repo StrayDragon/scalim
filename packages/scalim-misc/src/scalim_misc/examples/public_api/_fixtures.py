@@ -64,7 +64,7 @@ def load_orders_lookup_chunk_demo() -> list[dict[str, object]]:
 
 
 def load_customers_by_ids(
-    ids: Iterable[object] | None = None,
+    ids: Iterable[int | str] | None = None,
     max_batch: int | None = None,
 ) -> dict[int, dict[str, object]]:
     """keys 模式维表: 按 `$keys` 注入的 `ids` 返回客户行.
@@ -102,7 +102,7 @@ def load_orders_catalog_beta() -> list[dict[str, object]]:
     return [{"order_id": order_id, "customer_id": order_id} for order_id in range(1, WORKFLOW_CATALOG_BETA_ORDER_COUNT + 1)]
 
 
-def load_customers_catalog_alpha_by_ids(ids: Iterable[object] | None = None) -> dict[int, dict[str, object]]:
+def load_customers_catalog_alpha_by_ids(ids: Iterable[int | str] | None = None) -> dict[int, dict[str, object]]:
     """alpha 维表: 名称前缀 `Alpha-`;与 beta 共用 `source_id=customers` 时必须仍走本 loader."""
 
     return {
@@ -111,7 +111,7 @@ def load_customers_catalog_alpha_by_ids(ids: Iterable[object] | None = None) -> 
     }
 
 
-def load_customers_catalog_beta_by_ids(ids: Iterable[object] | None = None) -> dict[int, dict[str, object]]:
+def load_customers_catalog_beta_by_ids(ids: Iterable[int | str] | None = None) -> dict[int, dict[str, object]]:
     """beta 维表: 名称前缀 `Beta-`;键与 alpha 重叠时若串目录会拿到 `Alpha-*`."""
 
     return {
@@ -163,7 +163,7 @@ def build_minimal_public_api_runtime_bindings() -> RuntimeBindings:
     bindings.main_source_loaders["items"] = load_items
 
     def _value_plus_one(item_id: object) -> int:
-        return int(item_id or 0) + 1
+        return int(item_id or 0) + 1  # ty: ignore[invalid-argument-type]  # 入参来自 IR 值域(int/str), 演示用
 
     bindings.derived_calculators["value_plus_one"] = _value_plus_one
     return bindings

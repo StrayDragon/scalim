@@ -71,7 +71,7 @@ class RecordingArgumentParser(argparse.ArgumentParser):
         self.recording = CommandRecording()
         self.recording_prefix: TokenPath = ()
 
-    def add_subparsers(self, **kwargs: Any) -> RecordingSubparsers:
+    def add_subparsers(self, **kwargs: Any) -> RecordingSubparsers:  # ty: ignore[incompatible-method-override]  # 记录型 wrapper: 故意返回 RecordingSubparsers
         # Ensure all child parsers are also RecordingArgumentParser.
         if "parser_class" not in kwargs:
             kwargs["parser_class"] = RecordingArgumentParser

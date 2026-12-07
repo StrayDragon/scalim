@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from collections.abc import Iterable, Sequence
     from pathlib import Path
+    from typing import NoReturn
 
 
 class CoverageError(RuntimeError):
@@ -64,7 +65,7 @@ def iter_public_api_chapters(repo_root: Path) -> Iterable[Path]:
         yield path
 
 
-def _raise_literal_str_seq_error(*, label: str, path: Path) -> None:
+def _raise_literal_str_seq_error(*, label: str, path: Path) -> NoReturn:
     msg = f"{label} 必须是字符串字面量组成的 list/tuple: {path}"
     raise CoverageError(msg)
 

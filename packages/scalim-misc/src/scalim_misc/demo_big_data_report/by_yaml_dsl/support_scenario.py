@@ -27,7 +27,7 @@ def calc_risky_score(*, ticket_id: object) -> float:
     - ticket_id=1001 时触发除零异常,用于验证 guardrails 信号与兜底行为.
     """
     # 故意让非 int 输入暴露为可观测错误(例如: 上游把 id 解析成了字符串/小数).
-    tid = int(ticket_id)
+    tid = int(ticket_id)  # ty: ignore[invalid-argument-type]  # 故意让非 int 输入暴露为可观测错误
     return 100 / (tid - 1001)
 
 

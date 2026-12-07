@@ -55,7 +55,7 @@ from .loaders import (
     load_regions,
     load_warehouses,
 )
-from .shared import build_ecommerce_model
+from .shared import build_ecommerce_model, build_ecommerce_runtime_bindings
 
 
 @dataclass
@@ -871,7 +871,7 @@ def run_parallel_comparison(target_fields: list[str], output_dir: str | None = N
     # 1. Scalim 框架执行
     model = build_ecommerce_model()
     plan = PlanBuilder(model).build(targets=target_fields)
-    engine = ScalimEngine(demand=model, plan=plan, batch_size=100)
+    engine = ScalimEngine(demand=model, plan=plan, runtime_bindings=build_ecommerce_runtime_bindings(), batch_size=100)
 
     with InMemoryColumnSink(field_names=target_fields) as sink:
         _ = engine.run(main_rows=load_orders(), sink=sink)

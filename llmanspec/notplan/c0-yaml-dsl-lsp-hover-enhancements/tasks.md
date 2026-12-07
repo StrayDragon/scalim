@@ -25,4 +25,4 @@
 
 - [ ] 4.1 更新/新增 VSCode fixture：`extras/vscode-scalim/fixtures/scalim.yaml` 增加 `yaml_dsl.lsp.hover` 示例（用于文档与手动回归）
 - [ ] 4.2 为关键 hover renderer 增加最小回归测试（若现有 packages 无测试基建，则在项目既有 pytest 结构内新增覆盖点）
-- [ ] 4.3 运行质量门禁：`just type-check-packages-yaml-dsl-lsp` + `just check-only-py`（必要时再跑 `just qa`）
+- [ ] 4.3 运行质量门禁：`just type-check-packages` + `just check-only-py`（必要时再跑 `just qa`）

@@ -186,7 +186,7 @@ def _read_sheet_rows_as_dicts(path: str, sheet_name: str) -> list[dict[str, Any]
 
 
 def _expected_distinct_by_payment(detail_rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    groups: dict[str, set] = {}
+    groups: dict[str, set[object]] = {}
     for row in detail_rows:
         payment = str(row.get("payment_method_name") or "")
         customer_name = row.get("customer_name")

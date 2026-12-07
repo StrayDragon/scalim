@@ -446,13 +446,13 @@ type-check:
     export QA_VERBOSE="{{ QA_VERBOSE }}"
     qa_step "type-check" uv {{ UV_OPTIONS }} run ty check src/scalim --output-format concise --no-progress --exit-zero-on-warning
 
-# 检查: packages/scalim-yaml-dsl-lsp 类型检查 (Python 3.10+)
-type-check-packages-yaml-dsl-lsp:
+# 检查: packages/ 全部 workspace 子包类型检查(与 src/scalim 门禁同语义)
+type-check-packages:
     #!/usr/bin/env bash
     set -euo pipefail
     source "{{ justfile_directory() }}/scripts/qa-step.sh"
     export QA_VERBOSE="{{ QA_VERBOSE }}"
-    qa_step "type-check-packages-yaml-dsl-lsp" uv {{ UV_OPTIONS }} run ty check packages/scalim-yaml-dsl-lsp/src --python .venv --output-format concise --no-progress --exit-zero-on-warning
+    qa_step "type-check-packages" uv {{ UV_OPTIONS }} run ty check packages --python .venv --output-format concise --no-progress --exit-zero-on-warning
 
 # 检查: 格式化&Lint (只检查;不改文件)
 lint: type-check
@@ -813,18 +813,6 @@ check-no-print:
     fi
     qa_step "check-no-print" uv {{ UV_OPTIONS }} run python scripts/check-no-print.py --check $quiet_flag
 
-# 门禁: 类型检查单轨收敛 ty, 禁止旧类型检查器重新进入构建/门禁/源码面
-check-no-basedpyright:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    source "{{ justfile_directory() }}/scripts/qa-step.sh"
-    export QA_VERBOSE="{{ QA_VERBOSE }}"
-    quiet_flag=""
-    if [ "$(qa_level)" != "2" ]; then
-        quiet_flag="--quiet"
-    fi
-    qa_step "check-no-basedpyright" uv {{ UV_OPTIONS }} run python scripts/check-no-basedpyright.py $quiet_flag
-
 # 检查: tests/ 禁止 time.sleep 轮询 (allowlist 除外)
 check-no-test-sleep:
     #!/usr/bin/env bash
@@ -991,7 +979,7 @@ check-object-type:
     qa_step "check-object-type" uv {{ UV_OPTIONS }} run python scripts/check-object-type.py --check $quiet_flag
 
 # QA: 仅py轻量的检查(不含 tests gate; 便于组合复用)
-quick-check-only-py-no-test-gate: uv-lock-check lint type-check-packages-yaml-dsl-lsp check-cast-usage check-no-cover check-no-branch check-dynattr check-object-type check-complexity check-module-size check-dispatch-map-completeness check-no-print check-no-basedpyright check-no-test-sleep check-noqa-c901 check-api-surface-governance check-public-api-curated-entrypoints check-public-api-suite-coverage check-export-api-must-tuple check-user-material-import-boundaries check-import-graph check-workflow-layering check-tests-domain-suites check-monkeypatch-policy check-notebook-cells-native check-spec-bindings check-spec-bindings-incremental py-doc-language-check top-level-type-pragmas-check comments-cn-check py-output-language-check generated-artifacts-drift-check doc-governance-check md-ssot-check stdlib-collisions-check llmanspec-check
+quick-check-only-py-no-test-gate: uv-lock-check lint type-check-packages check-cast-usage check-no-cover check-no-branch check-dynattr check-object-type check-complexity check-module-size check-dispatch-map-completeness check-no-print check-no-test-sleep check-noqa-c901 check-api-surface-governance check-public-api-curated-entrypoints check-public-api-suite-coverage check-export-api-must-tuple check-user-material-import-boundaries check-import-graph check-workflow-layering check-tests-domain-suites check-monkeypatch-policy check-notebook-cells-native check-spec-bindings check-spec-bindings-incremental py-doc-language-check top-level-type-pragmas-check comments-cn-check py-output-language-check generated-artifacts-drift-check doc-governance-check md-ssot-check stdlib-collisions-check llmanspec-check
 
 # QA: 仅py轻量的检查
 quick-check-only-py: quick-check-only-py-no-test-gate test-gate

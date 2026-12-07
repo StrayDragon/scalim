@@ -30,4 +30,4 @@
 - [ ] 4.2 评估并落地本地 QA 稳定性策略：确保生成的 `.scalim/` 不会导致 `just qa`（ruff check .）不稳定（例如加入 ruff exclude 或保证生成物 ruff-clean）
 - [ ] 4.3 为扫描器/索引/一致性检查新增最小单测（pytest；覆盖 call_by head、多行 block scalar、增量更新回收旧引用）
 - [ ] 4.4 更新 docs 或 fixtures：给出 `scalim.yaml yaml_dsl.lsp.reference_sync` 示例与排障指引（若涉及注入块，按 doc-governance 走 `just gen-docs`）
-- [ ] 4.5 运行质量门禁：`just type-check-packages-yaml-dsl-lsp` + `just check-only-py`（必要时再跑 `just qa`）
+- [ ] 4.5 运行质量门禁：`just type-check-packages` + `just check-only-py`（必要时再跑 `just qa`）

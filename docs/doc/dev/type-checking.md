@@ -13,7 +13,7 @@
 | 命令 | 范围 | 语义 |
 | --- | --- | --- |
 | `just type-check` | `src/scalim` | 秒级全量, 仅 error 级阻断(`--exit-zero-on-warning`) |
-| `just type-check-packages-yaml-dsl-lsp` | `packages/scalim-yaml-dsl-lsp/src` | 同上 |
+| `just type-check-packages` | `packages/`(全部 workspace 子包) | 同上 |
 | `just lint` | 上述两者 + `ruff format --check` + `ruff check` | 日常质量门禁 |
 | `just quick-check` / `just qa` | 全部轻量/完整门禁 | 已包含上述类型检查 |
 
@@ -76,9 +76,10 @@
 
 ## 存量与非门禁面
 
-`just type-check` 只门禁 `src/scalim`; 以下存量**不阻断**, 属后续收紧候选:
+`just type-check` 门禁 `src/scalim`; `just type-check-packages` 门禁 `packages/`(已清零, 全仓 `ty check .` 亦为 0).
 
-- 全仓 `ty check .` 另有 **15 条**诊断, 全部集中在 `packages/`(示例 / 基准 / 生成器代码), 不在门禁面.
+仍有以下存量**不阻断**, 属后续收紧候选:
+
 - `src/scalim` 非严格路径仍有 **34 条** `unsound-return` 与 **12 条** `unsound-assignment` / `unsound-yield` 存量(全局默认 `ignore`).
 - 收紧顺序建议: 先把存量清零再提升为 `error`, 或按文件逐步纳入 `[[tool.ty.overrides]]` 严格名单.
 
@@ -90,9 +91,9 @@
 - 未使用的抑制会被 `unused-ignore-comment` / `unused-type-ignore-comment` 阻断.
 - 抑制必须写明**原因**(中文), 与 `# pragma: allow-*` 的"豁免即债务"纪律一致.
 
-## 防回归
+## 约束与回归防护
 
-`scripts/check-no-basedpyright.py` 在 `just quick-check` 中断言: 配置 / 门禁 / CI / 脚本 / 源码中不得重新出现 `basedpyright` 依赖或门禁入口. 编辑器配置中的 `unwantedRecommendations` 提示不受此门禁约束.
+当前**不设**独立脚本门禁来扫描 `basedpyright` 字样, 避免为"历史工具名"长期维护扫描器. 依赖面由 `uv.lock` + `uv-lock-check` 保证, 门禁面由 `justfile` 评审保证, 源码侧由 ty 的抑制卫生规则兜底(`unknown-rule-in-ignore-comment` 会提示写错规则名的 `# ty: ignore[...]`). 编辑器配置保留 `unwantedRecommendations` 劝退提示.
 
 ## 迁移历史
 

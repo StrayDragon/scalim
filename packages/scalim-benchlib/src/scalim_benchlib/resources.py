@@ -20,8 +20,8 @@ class ResourceSampler:
         self._interval = interval
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
-        self._rss_samples: list = []
-        self._cpu_samples: list = []
+        self._rss_samples: list[float] = []
+        self._cpu_samples: list[float] = []
         self._proc = None
 
     def start(self) -> None:
@@ -48,7 +48,7 @@ class ResourceSampler:
         if self._thread is not None:
             self._thread.join(timeout=1.0)
 
-    def summary(self) -> dict[str, float | None]:
+    def summary(self) -> dict[str, object]:
         rss_peak = max(self._rss_samples) if self._rss_samples else None
         rss_avg = statistics.mean(self._rss_samples) if self._rss_samples else None
         cpu_avg = statistics.mean(self._cpu_samples) if self._cpu_samples else None
@@ -81,7 +81,7 @@ class BenchmarkRunner:
 def run_benchmark(benchmark: _BenchmarkFixture, func: Callable[..., object], *args: object, **kwargs: object) -> object:
     """Run benchmark with resource sampling."""
     runner = BenchmarkRunner(benchmark)
-    return runner.run(func, *args, **kwargs)
+    return runner.run(func, *args, **kwargs)  # ty: ignore[invalid-argument-type]  # `**kwargs` 动态转发, ty 无法排除落入 `extra_info`
 
 
 def _bytes_to_mb(value: float | None) -> float | None:
