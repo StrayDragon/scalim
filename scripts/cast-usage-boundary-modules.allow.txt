@@ -1,0 +1,40 @@
+# `src/scalim` cast 边界模块白名单(位置治理).
+#
+# 规则:
+# - 只有本文件列出的模块允许出现 `typing.cast(...)`;
+# - 其它 `src/scalim` 模块出现 cast 即被 `scripts/check-cast-usage.py --check` 阻断;
+# - 新增条目需在模块 docstring 说明「为什么这里必须 cast」, 且不得把业务逻辑搬进来;
+# - `cast("Any", ...)` 在本文件列出的模块内同样被阻断(主动致盲不可豁免).
+#
+# 每行一个相对仓库根的 POSIX 路径; `#` 开头为注释.
+
+# 可选依赖动态导入 facade: 每个依赖只保留一处 cast.
+src/scalim/_internal/utils/pandas_view.py
+src/scalim/_internal/utils/psutil_view.py
+src/scalim/_internal/utils/openpyxl_view.py
+
+# DSL 编译入口: 协议对象 -> 具体编译产物.
+src/scalim/dsl/yaml_dsl/workflow_entrypoints.py
+
+# 操作符分派: 由 `operator_type` 契约保证具体 IR 类型.
+src/scalim/execution/executor/batch/executor.py
+src/scalim/execution/executor/operators/compute/executor.py
+src/scalim/execution/executor/operators/release.py
+src/scalim/execution/executor/operators/write.py
+
+# 字段读取热路径: 行字典值 -> `FieldValue` 的运行时窄化.
+src/scalim/execution/executor/helpers/field_access.py
+
+# 管道边界: loader 结果映射与 sink 行键序列.
+src/scalim/execution/pipeline/base/pipeline.py
+
+# loader 结果形状收口: 调用方已校验 `Mapping`, 此处只做类型收口.
+src/scalim/spec/ir/_helpers.py
+
+# JSON 形状边界: 磁盘/缓存读回的形状归一化.
+src/scalim/execution/versioned_outputs.py
+src/scalim/execution/workflow_cache_pool.py
+
+# 模板变量命名空间是真动态边界: 上下文可注入任意 Python 对象(`User` 等),
+# `VariableValue` 仅是常见值域的近似, 故取值处需 `cast` 而非窄化.
+src/scalim/dsl/yaml_dsl/_internal/litejinja2/__init__.py

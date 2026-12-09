@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from difflib import get_close_matches
-from typing import Any, cast
+from typing import Any
 
 
 @dataclass(frozen=True)
@@ -27,12 +27,12 @@ def _resolve_json_pointer(root: dict[str, Any], pointer: str) -> dict[str, Any] 
         part = _unescape_json_pointer(raw_part)
         if not isinstance(current, dict):
             return None
-        current_dict = cast("dict[str, Any]", current)  # pragma: allow-cast json pointer mapping typed narrowing
+        current_dict = current
         if part not in current_dict:
             return None
         current = current_dict[part]
 
-    return cast("dict[str, Any]", current) if isinstance(current, dict) else None  # pragma: allow-cast json pointer mapping typed narrowing
+    return current if isinstance(current, dict) else None
 
 
 def _deref_schema(schema: dict[str, Any], root_schema: dict[str, Any]) -> dict[str, Any]:
@@ -60,11 +60,11 @@ def _iter_effective_schemas(schema: dict[str, Any], root_schema: dict[str, Any],
 
     all_of = current.get("allOf")
     if isinstance(all_of, list):
-        for item in cast("list[Any]", all_of):  # pragma: allow-cast jsonschema list typed narrowing
+        for item in all_of:
             if isinstance(item, dict):
                 schemas.extend(
                     _iter_effective_schemas(
-                        cast("dict[str, Any]", item),  # pragma: allow-cast jsonschema schema typed narrowing
+                        item,
                         root_schema,
                         seen=seen,
                     )
@@ -98,7 +98,7 @@ def _schema_type_set(schema: dict[str, Any]) -> frozenset[str] | None:
     if isinstance(typ, str) and typ:
         return frozenset({typ})
     if isinstance(typ, list):
-        typ_list = cast("list[Any]", typ)  # pragma: allow-cast jsonschema list typed narrowing
+        typ_list = typ
         normalized = [str(t) for t in typ_list if isinstance(t, str) and t]
         if normalized:
             return frozenset(normalized)
@@ -121,11 +121,11 @@ def _extract_variant_candidates(schema: dict[str, Any]) -> list[dict[str, Any]]:
         raw_variants = schema.get("anyOf")
     if not isinstance(raw_variants, list):
         return []
-    variants = cast("list[Any]", raw_variants)  # pragma: allow-cast jsonschema variants list typed narrowing
+    variants = raw_variants
     candidates: list[dict[str, Any]] = []
     for item in variants:
         if isinstance(item, dict):
-            candidates.append(cast("dict[str, Any]", item))  # pragma: allow-cast jsonschema variant schema typed narrowing
+            candidates.append(item)
     return candidates
 
 
@@ -182,7 +182,7 @@ def _maybe_select_variant_branches(schema: dict[str, Any], root_schema: dict[str
     return _select_best_object_variants(
         filtered,
         root_schema=root_schema,
-        value=cast("dict[Any, Any]", value),  # pragma: allow-cast value dict typed narrowing
+        value=value,
     )
 
 
@@ -212,7 +212,7 @@ def _collect_declared_property_keys(schema: dict[str, Any], root_schema: dict[st
     for variant in _iter_effective_schemas(schema, root_schema, seen=set()):
         props = variant.get("properties")
         if isinstance(props, dict):
-            keys.update([str(k) for k in cast("dict[str, Any]", props)])  # pragma: allow-cast jsonschema properties mapping typed narrowing
+            keys.update([str(k) for k in props])
     return frozenset(keys)
 
 
@@ -232,12 +232,10 @@ def _collect_object_property_schema_variants(relevant: list[dict[str, Any]]) -> 
         if not isinstance(props, dict):
             continue
         saw_props = True
-        for key, value in cast("dict[str, Any]", props).items():  # pragma: allow-cast jsonschema properties mapping typed narrowing
+        for key, value in props.items():
             if not isinstance(value, dict):
                 continue
-            property_variants.setdefault(str(key), []).append(
-                cast("dict[str, Any]", value)  # pragma: allow-cast jsonschema property schema typed narrowing
-            )
+            property_variants.setdefault(str(key), []).append(value)
     return saw_props, property_variants
 
 
@@ -246,14 +244,17 @@ def _collect_additional_properties_schemas(relevant: list[dict[str, Any]]) -> li
     for variant in relevant:
         additional = variant.get("additionalProperties")
         if isinstance(additional, dict):
-            additional_schemas.append(cast("dict[str, Any]", additional))  # pragma: allow-cast jsonschema schema typed narrowing
+            additional_schemas.append(additional)
     return additional_schemas
 
 
 def _build_properties_schema_map(property_variants: dict[str, list[dict[str, Any]]]) -> dict[str, dict[str, Any]]:
     properties_schema_map: dict[str, dict[str, Any]] = {}
     for key, schemas in property_variants.items():
-        merged = cast("dict[str, Any]", _merge_schema_variants(schemas))  # pragma: allow-cast non-empty schema merge typed narrowing
+        merged = _merge_schema_variants(schemas)
+        if merged is None:
+            # `property_variants` 的值恒为非空列表; 该分支属防御性兜底, 不把 `None` 写入 `schema` 映射.
+            continue
         properties_schema_map[key] = merged
     return properties_schema_map
 
@@ -297,20 +298,16 @@ def _resolve_array_item_schema(schema: dict[str, Any], root_schema: dict[str, An
     for variant in relevant:
         items_raw: Any = variant.get("items")
         if isinstance(items_raw, dict):
-            items_schemas.append(cast("dict[str, Any]", items_raw))  # pragma: allow-cast jsonschema items schema typed narrowing
+            items_schemas.append(items_raw)
             continue
         if isinstance(items_raw, list):
-            items_list = cast("list[Any]", items_raw)  # pragma: allow-cast jsonschema items list typed narrowing
+            items_list = items_raw
             if 0 <= index < len(items_list) and isinstance(items_list[index], dict):
-                items_schemas.append(
-                    cast("dict[str, Any]", items_list[index])  # pragma: allow-cast jsonschema items schema typed narrowing
-                )
+                items_schemas.append(items_list[index])
                 continue
             additional_items = variant.get("additionalItems")
             if isinstance(additional_items, dict):
-                items_schemas.append(
-                    cast("dict[str, Any]", additional_items)  # pragma: allow-cast jsonschema schema typed narrowing
-                )
+                items_schemas.append(additional_items)
 
     if not items_schemas:
         return None
@@ -384,14 +381,14 @@ def _collect_unknown_fields_node(
 ) -> list[UnknownFieldIssue]:
     if isinstance(value, dict):
         return _collect_unknown_fields_object(
-            cast("dict[Any, Any]", value),  # pragma: allow-cast value dict typed narrowing
+            value,
             schema,
             root_schema=root_schema,
             path=path,
         )
     if isinstance(value, list):
         return _collect_unknown_fields_array(
-            cast("list[Any]", value),  # pragma: allow-cast value list typed narrowing
+            value,
             schema,
             root_schema=root_schema,
             path=path,

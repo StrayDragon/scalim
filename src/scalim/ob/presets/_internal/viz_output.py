@@ -5,7 +5,7 @@ import threading
 import time
 from abc import ABC, abstractmethod
 from pathlib import Path
-from typing import IO, Any, Optional, cast
+from typing import IO, Any, Optional
 
 from ...._internal.loggingx import get_logger, prefix
 from ....events import generate_run_id
@@ -196,11 +196,9 @@ class VizObserverOutputMixin(ABC):
         if not isinstance(meta, dict):
             meta = {}
             snapshot["meta"] = meta
-        meta = cast("dict[str, Any]", meta)  # pragma: allow-cast dict typed narrowing
         viz_meta = meta.get("viz")
         if not isinstance(viz_meta, dict):
             viz_meta = {}
-        viz_meta = cast("dict[str, Any]", viz_meta)  # pragma: allow-cast dict typed narrowing
         trace_enabled = self.config.trace_enabled_effective()
         viz_meta.update(
             {

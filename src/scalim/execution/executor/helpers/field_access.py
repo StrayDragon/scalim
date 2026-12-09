@@ -1,4 +1,4 @@
-from collections.abc import Iterable, Mapping
+from collections.abc import Mapping
 from typing import Any, cast
 
 from ....typedefs import FieldValue
@@ -9,13 +9,13 @@ def extract_field(data: Any, field_key: str) -> FieldValue:
     # - `isinstance(x, dict)` 是 C 层快速路径
     # - `isinstance(x, Mapping)` 需要走 `ABCMeta.__instancecheck__`,在紧密循环里更慢
     if isinstance(data, dict):
-        mapping = cast("dict[str, Any]", data)  # pragma: allow-cast dict keys typed narrowing
+        mapping = data
         return cast("FieldValue", mapping.get(field_key))  # pragma: allow-cast dict field value typed narrowing
 
     if isinstance(data, Mapping):
         # 注意: `isinstance(data, Mapping)` 会收窄为 `Mapping[Unknown, Unknown]`(静态检查器一致行为),
         # 从而使 `get()` 的返回值变成“部分未知”.这里我们有意将映射的键按字符串处理.
-        mapping = cast("Mapping[str, Any]", data)  # pragma: allow-cast mapping keys typed narrowing
+        mapping = data
         return cast("FieldValue", mapping.get(field_key))  # pragma: allow-cast field value typed narrowing
 
     try:
@@ -52,11 +52,11 @@ def extract_field_segments(data: Any, segments: tuple[str | int, ...]) -> FieldV
 def _extract_field_segment(data: Any, segment: str | int) -> Any:
     # 热路径优化: `dict` 是最常见的承载类型,优先走快速路径.
     if isinstance(data, dict):
-        mapping = cast("dict[Any, Any]", data)  # pragma: allow-cast dict typed narrowing
+        mapping = data
         return mapping.get(segment)
 
     if isinstance(data, Mapping):
-        mapping = cast("Mapping[Any, Any]", data)  # pragma: allow-cast mapping typed narrowing
+        mapping = data
         return mapping.get(segment)
 
     if isinstance(segment, str):
@@ -78,7 +78,7 @@ def contains_float(value: Any) -> bool:
     if isinstance(value, float):
         return True
     if isinstance(value, (list, tuple)):
-        for item in cast("Iterable[Any]", value):  # pragma: allow-cast iterable typed narrowing
+        for item in value:
             if isinstance(item, float):
                 return True
     return False

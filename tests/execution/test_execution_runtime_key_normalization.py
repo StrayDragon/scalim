@@ -151,3 +151,21 @@ def test_resolve_lookup_source_missing_catalog_fails_fast() -> None:
 def test_source_ir_from_catalog_rejects_non_source() -> None:
     with pytest.raises(TypeError, match="must be SourceIr"):
         SourceIr.from_catalog({"targets": "not-a-source"}, "targets")
+
+
+def test_execution_runtime_normalize_lookup_key_status_raw_mode_rejects_unhashable() -> None:
+    """`raw` 模式不规范化键值: 不可哈希键必须 fail-fast 为 `type_error`, 不得外泄到下游字典查找."""
+
+    runtime = _make_runtime(key_normalization="raw")
+    step = _make_step()
+
+    key, status, message = runtime.normalize_lookup_key_with_status(["a", "b"], step)
+    assert key is None
+    assert status == "type_error"
+    assert message is not None
+    assert "hashable" in message
+    assert "0x" not in message
+
+    # 可哈希原值在 `raw` 模式下原样返回(不做字符串规范化).
+    key2, status2, message2 = runtime.normalize_lookup_key_with_status(7, step)
+    assert (key2, status2, message2) == (7, "ok", None)

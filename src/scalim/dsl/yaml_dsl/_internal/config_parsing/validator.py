@@ -1,10 +1,9 @@
-# pragma: allow-cast-file yaml validation boundary typed narrowing
 # pragma: allow-c901-file plan: c60
 import json
 from collections.abc import Iterable, Mapping
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from typing import TypeGuard
@@ -138,7 +137,7 @@ class ConfigValidator(ValidatorMigrationsMixin, ValidatorUnknownFieldsMixin, Val
             self._add_error(errors, f"'{outputs_key}' must be a list", path=str(outputs_key))
             return
 
-        outputs_list = cast("list[Any]", outputs_raw)  # pragma: allow-cast yaml list typed narrowing
+        outputs_list = outputs_raw
         for idx, item in enumerate(outputs_list):
             if isinstance(item, dict):
                 continue
@@ -158,7 +157,7 @@ class ConfigValidator(ValidatorMigrationsMixin, ValidatorUnknownFieldsMixin, Val
         for idx, item in enumerate(outputs):
             if not isinstance(item, dict):
                 continue
-            out_dict = cast("dict[str, Any]", item)  # pragma: allow-cast yaml mapping typed narrowing
+            out_dict = item
 
             if "$import" in out_dict and set(out_dict.keys()) == {"$import"}:
                 continue
@@ -168,7 +167,7 @@ class ConfigValidator(ValidatorMigrationsMixin, ValidatorUnknownFieldsMixin, Val
 
             fields_raw = out_dict.get(fields_key)
             from_raw = out_dict.get(from_key)
-            has_fields = isinstance(fields_raw, list) and bool(cast("list[Any]", fields_raw))
+            has_fields = isinstance(fields_raw, list) and bool(fields_raw)
             has_from = isinstance(from_raw, str) and bool(from_raw.strip())
             if has_fields or has_from:
                 continue
@@ -186,7 +185,7 @@ class ConfigValidator(ValidatorMigrationsMixin, ValidatorUnknownFieldsMixin, Val
         for idx, item in enumerate(outputs_raw):
             if not isinstance(item, dict):
                 continue
-            out_dict = cast("dict[str, Any]", item)  # pragma: allow-cast yaml mapping typed narrowing
+            out_dict = item
             if "container" not in out_dict:
                 continue
             msg = (
@@ -210,7 +209,7 @@ class ConfigValidator(ValidatorMigrationsMixin, ValidatorUnknownFieldsMixin, Val
                 continue
             if not isinstance(field_raw, dict):
                 continue
-            field_dict = cast("dict[str, Any]", field_raw)  # pragma: allow-cast yaml mapping typed narrowing
+            field_dict = field_raw
             alias_index[id(field_dict)] = out_field_id
             field_defs.append((out_field_id, field_dict))
         return alias_index, field_defs
@@ -225,7 +224,7 @@ class ConfigValidator(ValidatorMigrationsMixin, ValidatorUnknownFieldsMixin, Val
         if not isinstance(item, dict):
             return "must be field_id string, YAML alias(object), or YAML alias(list)"
 
-        typed = cast("dict[str, Any]", item)  # pragma: allow-cast yaml mapping typed narrowing
+        typed = item
         if agg_field_index is not None:
             alias_index, _ = agg_field_index
             if alias_index.get(id(typed)) is not None:
@@ -288,25 +287,23 @@ class ConfigValidator(ValidatorMigrationsMixin, ValidatorUnknownFieldsMixin, Val
         outputs_raw = raw.data.get(outputs_key)
         if not isinstance(outputs_raw, list):
             return
-        outputs_list = cast("list[Any]", outputs_raw)  # pragma: allow-cast yaml list typed narrowing
+        outputs_list = outputs_raw
 
         fields_key = OUTPUT_TARGET_KEYS["fields"]
 
         for output_idx, output_raw in enumerate(outputs_list):
             if not isinstance(output_raw, dict):
                 continue
-            output_dict = cast("dict[str, Any]", output_raw)  # pragma: allow-cast yaml mapping typed narrowing
+            output_dict = output_raw
             fields_raw = output_dict.get(fields_key)
             if not isinstance(fields_raw, list):
                 continue
-            fields_list = cast("list[Any]", fields_raw)  # pragma: allow-cast yaml list typed narrowing
+            fields_list = fields_raw
 
             agg_field_index = None
             agg_raw = output_dict.get("aggregate")
             if isinstance(agg_raw, dict):
-                agg_field_index = self._build_aggregate_field_index(
-                    cast("dict[str, Any]", agg_raw)  # pragma: allow-cast yaml mapping typed narrowing
-                )
+                agg_field_index = self._build_aggregate_field_index(agg_raw)
 
             base_path = f"{outputs_key}.{output_idx}.{fields_key}"
             self._validate_outputs_fields_list_object_refs(
@@ -322,13 +319,13 @@ class ConfigValidator(ValidatorMigrationsMixin, ValidatorUnknownFieldsMixin, Val
         if not isinstance(resources_raw, dict):
             return
 
-        files_raw = cast("Any", resources_raw).get(RESOURCES_KEYS["files"])
+        files_raw = resources_raw.get(RESOURCES_KEYS["files"])
         if isinstance(files_raw, dict):
-            for raw_file_id, raw_file_cfg in cast("dict[Any, Any]", files_raw).items():  # pragma: allow-cast yaml mapping typed narrowing
+            for raw_file_id, raw_file_cfg in files_raw.items():
                 file_id = str(raw_file_id or "").strip()
                 if not file_id or not isinstance(raw_file_cfg, dict):
                     continue
-                file_cfg = cast("dict[str, Any]", raw_file_cfg)  # pragma: allow-cast yaml mapping typed narrowing
+                file_cfg = raw_file_cfg
 
                 if "kind" in file_cfg:
                     kind = str(file_cfg.get("kind") or "").strip()
@@ -351,7 +348,7 @@ class ConfigValidator(ValidatorMigrationsMixin, ValidatorUnknownFieldsMixin, Val
                     self._add_error(errors, msg, path=f"resources.files.{file_id}.csv_file")
                     continue
 
-                csv_cfg = cast("dict[str, Any]", csv_raw)  # pragma: allow-cast yaml mapping typed narrowing
+                csv_cfg = csv_raw
                 path_value = csv_cfg.get(FILE_CSV_FILE_KEYS["path"])
                 if path_value is None or (isinstance(path_value, str) and not path_value.strip()):
                     msg = f"resources.files.{file_id}.csv_file.path is required"
@@ -368,17 +365,17 @@ class ConfigValidator(ValidatorMigrationsMixin, ValidatorUnknownFieldsMixin, Val
                     continue
                 try:
                     _ = parse_init_var_mapping_node(
-                        cast("dict[str, Any]", path_raw),  # pragma: allow-cast yaml mapping typed narrowing
+                        path_raw,
                         path=f"resources.files.{file_id}.csv_file.path",
                     )
                 except (ScalimInitVarNodeValueError, ScalimInitVarNodeTypeError) as exc:
                     self._add_error(errors, exc.reason, path=exc.path)
 
-        books_raw = cast("Any", resources_raw).get(RESOURCES_KEYS["books"])
+        books_raw = resources_raw.get(RESOURCES_KEYS["books"])
         if not isinstance(books_raw, dict):
             return
         self.validate_books_mapping(
-            cast("Mapping[Any, Any]", books_raw),  # pragma: allow-cast yaml mapping typed narrowing
+            books_raw,
             books_root_path="resources.books",
             errors=errors,
         )
@@ -392,11 +389,11 @@ class ConfigValidator(ValidatorMigrationsMixin, ValidatorUnknownFieldsMixin, Val
     ) -> None:
         """静态校验 `books` `mapping`(`demand`: `resources.books`; `workflow`: `workflow.resources.books`)."""
 
-        for raw_book_id, raw_book_cfg in cast("dict[Any, Any]", books_raw).items():  # pragma: allow-cast yaml mapping typed narrowing
+        for raw_book_id, raw_book_cfg in books_raw.items():
             book_id = str(raw_book_id or "").strip()
             if not book_id or not isinstance(raw_book_cfg, dict):
                 continue
-            book_cfg = cast("dict[str, Any]", raw_book_cfg)  # pragma: allow-cast yaml mapping typed narrowing
+            book_cfg = raw_book_cfg
             book_path = f"{books_root_path!s}.{book_id}"
             if "kind" in book_cfg:
                 kind = str(book_cfg.get("kind") or "").strip()
@@ -435,7 +432,7 @@ class ConfigValidator(ValidatorMigrationsMixin, ValidatorUnknownFieldsMixin, Val
                     msg = f"{book_path}.xlsx must be an object"
                     self._add_error(errors, msg, path=f"{book_path}.xlsx")
                 else:
-                    xlsx_cfg = cast("dict[str, Any]", xlsx_raw)  # pragma: allow-cast yaml mapping typed narrowing
+                    xlsx_cfg = xlsx_raw
                     if "export_xlsx" in xlsx_cfg:
                         msg = (
                             f"{book_path}.xlsx.export_xlsx is not allowed; set {book_path}.xlsx.path "
@@ -470,7 +467,7 @@ class ConfigValidator(ValidatorMigrationsMixin, ValidatorUnknownFieldsMixin, Val
                     if isinstance(path_raw, dict):
                         try:
                             _ = parse_init_var_mapping_node(
-                                cast("dict[str, Any]", path_raw),
+                                path_raw,
                                 path=f"{book_path}.xlsx.path",
                             )
                         except (ScalimInitVarNodeValueError, ScalimInitVarNodeTypeError) as exc:

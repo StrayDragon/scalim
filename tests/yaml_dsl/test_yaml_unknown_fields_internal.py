@@ -76,3 +76,13 @@ def test_unknown_fields_internal_dedup_and_schema_union_helpers() -> None:
     root2 = {"allOf": [array_bad, array_2]}
     selected_from_bad = uf._resolve_array_item_schema(root2, root2, 1, [{}, {}])  # noqa: SLF001
     assert selected_from_bad == item_b
+
+
+def test_build_properties_schema_map_skips_empty_variants() -> None:
+    """空变体列表不得把 `None` 写入 schema map(历史实现用 `cast` 静默抹掉了 `None`)."""
+
+    assert uf._build_properties_schema_map({"k": []}) == {}  # noqa: SLF001
+    assert uf._build_properties_schema_map({"k": [{"type": "string"}]}) == {"k": {"type": "string"}}  # noqa: SLF001
+    assert uf._build_properties_schema_map({"k": [{"type": "string"}, {"type": "number"}]}) == {  # noqa: SLF001
+        "k": {"anyOf": [{"type": "string"}, {"type": "number"}]}
+    }

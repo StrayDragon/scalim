@@ -17,7 +17,6 @@ from typing import (
     Any,
     ClassVar,
     Optional,
-    cast,
 )
 
 from typing_extensions import override
@@ -249,7 +248,7 @@ class ExpressionValidator:
     _safe_unary: dict[type[ast.unaryop], Callable[..., Any]]
     _safe_comparators: dict[type[ast.cmpop], Callable[..., bool]]
     _forbidden_names: frozenset[str]
-    _handlers: dict[type[ast.AST], Callable[[ast.AST], None]]
+    _handlers: dict[type[ast.AST], Callable[[Any], None]]
 
     def __init__(
         self,
@@ -294,9 +293,8 @@ class ExpressionValidator:
             raise ScalimSecurityError(msg)
         handler(node)
 
-    def _validate_name_node(self, node: ast.AST) -> None:
-        typed = cast("ast.Name", node)  # pragma: allow-cast ast handler dispatch typed narrowing
-        name = typed.id
+    def _validate_name_node(self, node: ast.Name) -> None:
+        name = node.id
         if name in self._forbidden_names:
             msg = f"Forbidden name '{name}' in expression"
             raise ScalimSecurityError(msg)
@@ -304,56 +302,51 @@ class ExpressionValidator:
             msg = "Unknown name '{}' in expression. Allowed: {}".format(name, ", ".join(sorted(self._allowed_names)))
             raise ScalimSecurityError(msg)
 
-    def _validate_binop_node(self, node: ast.AST) -> None:
-        typed = cast("ast.BinOp", node)  # pragma: allow-cast ast handler dispatch typed narrowing
-        if type(typed.op) not in self._safe_operators:
-            msg = f"Unsupported operator: {type(typed.op).__name__}"
+    def _validate_binop_node(self, node: ast.BinOp) -> None:
+        if type(node.op) not in self._safe_operators:
+            msg = f"Unsupported operator: {type(node.op).__name__}"
             raise ScalimSecurityError(msg)
-        self._visit(typed.left)
-        self._visit(typed.right)
+        self._visit(node.left)
+        self._visit(node.right)
 
-    def _validate_unaryop_node(self, node: ast.AST) -> None:
-        typed = cast("ast.UnaryOp", node)  # pragma: allow-cast ast handler dispatch typed narrowing
-        if type(typed.op) not in self._safe_unary:  # pragma: no cover  # pragma: allow-no-cover invariant: unaryop exhaustively allowlisted
-            msg = f"Unsupported unary operator: {type(typed.op).__name__}"
+    def _validate_unaryop_node(self, node: ast.UnaryOp) -> None:
+        if type(node.op) not in self._safe_unary:  # pragma: no cover  # pragma: allow-no-cover invariant: unaryop exhaustively allowlisted
+            msg = f"Unsupported unary operator: {type(node.op).__name__}"
             raise ScalimSecurityError(msg)
-        self._visit(typed.operand)
+        self._visit(node.operand)
 
-    def _validate_compare_node(self, node: ast.AST) -> None:
-        typed = cast("ast.Compare", node)  # pragma: allow-cast ast handler dispatch typed narrowing
-        self._visit(typed.left)
-        for comp in typed.comparators:
+    def _validate_compare_node(self, node: ast.Compare) -> None:
+        self._visit(node.left)
+        for comp in node.comparators:
             self._visit(comp)
-        for op in typed.ops:
+        for op in node.ops:
             if type(op) not in self._safe_comparators:
                 msg = f"Unsupported comparator: {type(op).__name__}"
                 raise ScalimSecurityError(msg)
 
-    def _validate_ifexp_node(self, node: ast.AST) -> None:
-        typed = cast("ast.IfExp", node)  # pragma: allow-cast ast handler dispatch typed narrowing
-        self._visit(typed.test)
-        self._visit(typed.body)
-        self._visit(typed.orelse)
+    def _validate_ifexp_node(self, node: ast.IfExp) -> None:
+        self._visit(node.test)
+        self._visit(node.body)
+        self._visit(node.orelse)
 
-    def _validate_call_node(self, node: ast.AST) -> None:
-        typed = cast("ast.Call", node)  # pragma: allow-cast ast handler dispatch typed narrowing
-        if isinstance(typed.func, ast.Attribute):
+    def _validate_call_node(self, node: ast.Call) -> None:
+        if isinstance(node.func, ast.Attribute):
             msg = (
                 "Method calls (attribute calls) are not allowed in compute expressions "
                 "(e.g. obj.get(...), s.strip(...)); move this logic to call_by "
                 '(allowlisted), e.g. call_by: "myapp.module:fn(value=value, ctx=$ctx)"'
             )
             raise ScalimSecurityError(msg)
-        if not isinstance(typed.func, ast.Name):
+        if not isinstance(node.func, ast.Name):
             msg = "Only simple function calls are allowed (use call_by for complex logic)"
             raise ScalimSecurityError(msg)
-        func_name = typed.func.id
+        func_name = node.func.id
         if func_name not in self._allowed_functions:
             msg = f"Function '{func_name}' is not in the allowed list"
             raise ScalimSecurityError(msg)
-        for arg in typed.args:
+        for arg in node.args:
             self._visit(arg)
-        if typed.keywords:
+        if node.keywords:
             msg = "Keyword arguments are not allowed in expressions"
             raise ScalimSecurityError(msg)
 
@@ -366,7 +359,7 @@ class ExpressionValidator:
         except (TypeError, ValueError):
             return
         placeholder = object()
-        argc = len(typed.args)
+        argc = len(node.args)
         try:
             _ = sig.bind(*([placeholder] * argc))
         except TypeError as exc:
@@ -380,22 +373,19 @@ class ExpressionValidator:
             )
             raise ScalimComputeExpressionError(msg) from exc
 
-    def _validate_attribute_node(self, node: ast.AST) -> None:
-        typed = cast("ast.Attribute", node)  # pragma: allow-cast ast handler dispatch typed narrowing
+    def _validate_attribute_node(self, node: ast.Attribute) -> None:
         msg = (
-            f"Attribute access is not allowed in compute expressions (got attribute={str(typed.attr)!r}); "
+            f"Attribute access is not allowed in compute expressions (got attribute={str(node.attr)!r}); "
             'move this logic to call_by (allowlisted), e.g. call_by: "myapp.module:fn(value=value, ctx=$ctx)"'
         )
         raise ScalimSecurityError(msg)
 
-    def _validate_boolop_node(self, node: ast.AST) -> None:
-        typed = cast("ast.BoolOp", node)  # pragma: allow-cast ast handler dispatch typed narrowing
-        for value in typed.values:
+    def _validate_boolop_node(self, node: ast.BoolOp) -> None:
+        for value in node.values:
             self._visit(value)
 
-    def _validate_sequence_node(self, node: ast.AST) -> None:
-        typed = cast("ast.List | ast.Tuple", node)  # pragma: allow-cast ast handler dispatch typed narrowing
-        for elt in typed.elts:
+    def _validate_sequence_node(self, node: ast.List | ast.Tuple) -> None:
+        for elt in node.elts:
             self._visit(elt)
 
 
@@ -406,10 +396,10 @@ class SecureComputeEngine:
         ast.Sub: operator.sub,
         ast.Mult: operator.mul,
         # `typeshed`(兼容 `Python 3.6` 下界): `operator.truediv`/`floordiv`/`pow` 签名含 `Unknown`, 显式收窄.
-        ast.Div: cast("Callable[..., Any]", operator.truediv),  # pragma: allow-cast stubs Unknown callable
-        ast.FloorDiv: cast("Callable[..., Any]", operator.floordiv),  # pragma: allow-cast stubs Unknown callable
+        ast.Div: operator.truediv,
+        ast.FloorDiv: operator.floordiv,
         ast.Mod: operator.mod,
-        ast.Pow: cast("Callable[..., Any]", operator.pow),  # pragma: allow-cast stubs Unknown callable
+        ast.Pow: operator.pow,
     }
 
     # 一元运算符: -, +, ~, `not`
@@ -728,7 +718,14 @@ class SecureComputeEngine:
             return
 
         try:
-            range_len = len(range(*cast("tuple[int, ...]", tuple(args))))  # pragma: allow-cast args not-none guard typed narrowing
+            range_args = [arg for arg in args if arg is not None]
+            if len(range_args) == 1:
+                range_obj = range(range_args[0])
+            elif len(range_args) == 2:  # noqa: PLR2004
+                range_obj = range(range_args[0], range_args[1])
+            else:
+                range_obj = range(range_args[0], range_args[1], range_args[2])
+            range_len = len(range_obj)
         except (OverflowError, TypeError, ValueError):
             return
 

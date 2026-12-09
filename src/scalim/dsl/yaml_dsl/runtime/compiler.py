@@ -10,7 +10,7 @@
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import replace
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Optional, cast
+from typing import TYPE_CHECKING, Any, Optional
 
 from ....events import generate_run_id
 from ....execution.guardrails import GuardrailsPolicy
@@ -316,7 +316,7 @@ def _compile_builtin_callable_vocab_value(
     trusted_resolver: SecurePythonReferenceResolver,
 ) -> Callable[..., Any]:
     if callable(value_raw):
-        return cast("Callable[..., Any]", value_raw)  # pragma: allow-cast callable() typed narrowing
+        return value_raw
 
     if isinstance(value_raw, str):
         reference = value_raw.strip()
@@ -473,19 +473,16 @@ def _compile_output_composition_for_outputs(
         _validate_unique_effective_field_display_names(demand_ir)
 
     config_for_outputs = config if effective_outputs == tuple(config.outputs) else replace(config, outputs=effective_outputs)
-    return cast(  # pragma: allow-cast output composition typed narrowing
-        "OutputCompositionSpec",
-        compile_output_composition_from_yaml(
-            config_for_outputs,
-            demand_ir,
-            version_id=str(version_id),
-            resolver=resolver,
-            init_vars=options.template.init_vars,
-            yaml_base_dir=str(yaml_base_dir),
-            workflow_managed_output_ids=options.outputs.workflow_managed_output_ids,
-            outputs_path=outputs_path,
-            skip_extra_sheets_without_workbook=(options.outputs.overrides is not None and options.outputs.overrides.outputs is not None),
-        ),
+    return compile_output_composition_from_yaml(
+        config_for_outputs,
+        demand_ir,
+        version_id=str(version_id),
+        resolver=resolver,
+        init_vars=options.template.init_vars,
+        yaml_base_dir=str(yaml_base_dir),
+        workflow_managed_output_ids=options.outputs.workflow_managed_output_ids,
+        outputs_path=outputs_path,
+        skip_extra_sheets_without_workbook=(options.outputs.overrides is not None and options.outputs.overrides.outputs is not None),
     )
 
 

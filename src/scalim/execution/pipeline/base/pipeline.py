@@ -288,9 +288,7 @@ class Pipeline(ABC):
                     if not is_mapping:
                         msg = f"Loader '{source_id}' result must be a Mapping"
                         raise TypeError(msg)
-                    result_mapping = coerce_loader_result_mapping(
-                        cast("LoaderResultMapping", result_obj)  # pragma: allow-cast Mapping generic params unknown after isinstance
-                    )
+                    result_mapping = coerce_loader_result_mapping(result_obj)
 
                     self.runtime.instrumentation.emit_loader_call(
                         loader_name=source_id,

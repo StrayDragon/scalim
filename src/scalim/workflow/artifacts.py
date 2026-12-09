@@ -1,15 +1,10 @@
 """`workflow` `artifacts` 模块(稳定导入路径)."""
 
 import threading
-from typing import TYPE_CHECKING, cast
 
 from ..spec.ir._workflow import WorkflowIr
 from ..typedefs import RuntimeValue
 from .visibility_index import WorkflowVisibilityIndex
-
-if TYPE_CHECKING:
-    from ..sinks.rows import InMemoryRows
-    from .resources_csv import WorkflowCsvInput
 
 
 class WorkflowArtifactsDirectory:
@@ -86,13 +81,13 @@ class WorkflowArtifactsDirectory:
         mem = by_artifact.get("in_memory_csv_outputs")
         if not isinstance(mem, dict):
             return
-        mem_outputs = cast("dict[str, WorkflowCsvInput]", mem)  # pragma: allow-cast artifacts dict typed narrowing
+        mem_outputs = mem
         _ = mem_outputs.pop(out_id, None)
         if not mem_outputs:
             _ = by_artifact.pop("in_memory_csv_outputs", None)
         export_headers = by_artifact.get("in_memory_csv_export_headers")
         if isinstance(export_headers, dict):
-            typed_export_headers = cast("dict[str, tuple[str, ...]]", export_headers)  # pragma: allow-cast artifacts dict typed narrowing
+            typed_export_headers = export_headers
             _ = typed_export_headers.pop(out_id, None)
             if not typed_export_headers:
                 _ = by_artifact.pop("in_memory_csv_export_headers", None)
@@ -124,7 +119,7 @@ class WorkflowArtifactsDirectory:
         mem = by_artifact.get("in_memory_rows_outputs")
         if not isinstance(mem, dict):
             return
-        mem_outputs = cast("dict[str, InMemoryRows]", mem)  # pragma: allow-cast artifacts dict typed narrowing
+        mem_outputs = mem
         _ = mem_outputs.pop(out_id, None)
         if not mem_outputs:
             _ = by_artifact.pop("in_memory_rows_outputs", None)

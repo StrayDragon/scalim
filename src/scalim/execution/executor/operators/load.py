@@ -1,8 +1,7 @@
-import contextlib
 import time
 from collections.abc import Hashable, Mapping
 from collections.abc import Mapping as TypingMapping
-from typing import Protocol, TypeGuard, cast
+from typing import TypeGuard
 
 from typing_extensions import override
 
@@ -26,10 +25,6 @@ from ._internal.loader_guardrails import (
 )
 from ._internal.sentinels import MISSING
 from .base import OperatorExecutor
-
-
-class _LoaderResultWithNormalizeStats(Protocol):
-    skipped_none_rows: int
 
 
 def _is_mapping(value: RuntimeValue) -> TypeGuard[TypingMapping[RuntimeValue, RuntimeValue]]:
@@ -292,11 +287,8 @@ class LoadOperatorExecutor(OperatorExecutor):
             result_obj = source.normalize.apply(result_raw, source_id=source.source_id, call_by=normalize_call_by)
 
         call_kwargs = self._build_loader_call_kwargs(runtime, binding, loader_context)
-        skipped_none_rows: int | None = None
-        with contextlib.suppress(AttributeError):
-            skipped_none_rows = cast(
-                "_LoaderResultWithNormalizeStats", result_obj
-            ).skipped_none_rows  # pragma: allow-cast normalize stats payload
+        skipped_value = getattr(result_obj, "skipped_none_rows", None)  # pragma: allow-dynattr optional-interface: 归一化结果统计字段
+        skipped_none_rows: int | None = skipped_value if isinstance(skipped_value, int) else None
         runtime.instrumentation.emit_loader_call(
             source.source_id,
             call_kwargs,

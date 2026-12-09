@@ -9,7 +9,7 @@
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, cast
+from typing import Any
 
 from ...exceptions import safe_error_message, safe_error_type
 from ._internal.config_parsing.error_envelope import ErrorEnvelope, ScalimYamlValidationError
@@ -145,11 +145,11 @@ def find_legacy_field_errors(
 
     sources = yaml_data.get("sources", {})
     if isinstance(sources, dict):
-        sources_dict = cast("dict[str, Any]", sources)  # pragma: allow-cast yaml mapping typed narrowing for legacy field scan
+        sources_dict = sources
         for source_id, source_data in sources_dict.items():
             if not isinstance(source_data, dict):
                 continue
-            source_data_dict = cast("dict[str, Any]", source_data)  # pragma: allow-cast yaml mapping typed narrowing for legacy field scan
+            source_data_dict = source_data
             _collect_legacy_fields(
                 errors,
                 source_data_dict,
@@ -160,11 +160,11 @@ def find_legacy_field_errors(
 
     fields = yaml_data.get("fields", {})
     if isinstance(fields, dict):
-        fields_dict = cast("dict[str, Any]", fields)  # pragma: allow-cast yaml mapping typed narrowing for legacy field scan
+        fields_dict = fields
         for field_id, field_data in fields_dict.items():
             if not isinstance(field_data, dict):
                 continue
-            field_data_dict = cast("dict[str, Any]", field_data)  # pragma: allow-cast yaml mapping typed narrowing for legacy field scan
+            field_data_dict = field_data
             _collect_legacy_fields(
                 errors,
                 field_data_dict,
@@ -254,11 +254,11 @@ def extract_demand_book_ids(yaml_data: dict[str, Any] | None) -> set[str]:
     resources_obj = yaml_data.get("resources")
     if not isinstance(resources_obj, dict):
         return set()
-    resources = cast("dict[str, Any]", resources_obj)  # pragma: allow-cast yaml mapping typed narrowing
+    resources = resources_obj
     books_obj = resources.get("books")
     if not isinstance(books_obj, dict):
         return set()
-    books = cast("dict[str, Any]", books_obj)  # pragma: allow-cast yaml mapping typed narrowing
+    books = books_obj
     out: set[str] = set()
     for raw_book_id in books:
         if not isinstance(raw_book_id, str):
@@ -275,11 +275,11 @@ def extract_demand_file_ids(yaml_data: dict[str, Any] | None) -> set[str]:
     resources_obj = yaml_data.get("resources")
     if not isinstance(resources_obj, dict):
         return set()
-    resources = cast("dict[str, Any]", resources_obj)  # pragma: allow-cast yaml mapping typed narrowing
+    resources = resources_obj
     files_obj = resources.get("files")
     if not isinstance(files_obj, dict):
         return set()
-    files = cast("dict[str, Any]", files_obj)  # pragma: allow-cast yaml mapping typed narrowing
+    files = files_obj
     out: set[str] = set()
     for raw_file_id in files:
         if not isinstance(raw_file_id, str):
@@ -293,7 +293,7 @@ def extract_demand_file_ids(yaml_data: dict[str, Any] | None) -> set[str]:
 def _demand_output_destination_spec(item: dict[str, Any], *, idx: int) -> tuple[str, str, str]:
     to_raw_obj = item.get("to")
     if isinstance(to_raw_obj, dict):
-        to_raw = cast("dict[str, Any]", to_raw_obj)  # pragma: allow-cast yaml mapping typed narrowing
+        to_raw = to_raw_obj
         file_id = str(to_raw.get("file") or "").strip()
         book_id = str(to_raw.get("book") or "").strip()
     else:
@@ -390,7 +390,7 @@ def find_demand_output_destination_binding_errors(
     outputs_raw = yaml_data.get("outputs")
     if not isinstance(outputs_raw, list):
         return []
-    outputs_list = cast("list[Any]", outputs_raw)  # pragma: allow-cast yaml outputs typed narrowing
+    outputs_list = outputs_raw
 
     available_books = tuple(sorted(available_book_ids or set()))
     available_files = tuple(sorted(available_file_ids or set()))
@@ -399,7 +399,7 @@ def find_demand_output_destination_binding_errors(
     for idx, item in enumerate(outputs_list):
         if not isinstance(item, dict):
             continue
-        item_dict = cast("dict[str, Any]", item)  # pragma: allow-cast yaml mapping typed narrowing
+        item_dict = item
         if item_dict.get("container") is not None:
             continue
 
@@ -422,7 +422,7 @@ def find_demand_output_destination_binding_errors(
 def _retry_enabled_missing_should_retry(retry_raw: Any) -> bool:
     if not isinstance(retry_raw, dict):
         return False
-    retry_dict = cast("dict[str, Any]", retry_raw)  # pragma: allow-cast yaml retry mapping typed narrowing
+    retry_dict = retry_raw
     if retry_dict.get("enabled") is not True:
         return False
     should_retry_raw = retry_dict.get("should_retry")
@@ -460,16 +460,16 @@ def find_retry_enabled_missing_should_retry_errors(
 
     main_source_raw = yaml_data.get("main_source")
     if isinstance(main_source_raw, dict):
-        main_source_dict = cast("dict[str, Any]", main_source_raw)  # pragma: allow-cast yaml main_source mapping typed narrowing
+        main_source_dict = main_source_raw
         if _retry_enabled_missing_should_retry(main_source_dict.get("retry")):
             errors.append(_add_error("main_source.retry.should_retry"))
 
     sources_raw = yaml_data.get("sources")
     if isinstance(sources_raw, dict):
-        for source_id, source_cfg_raw in cast("dict[str, Any]", sources_raw).items():  # pragma: allow-cast yaml sources typed narrowing
+        for source_id, source_cfg_raw in sources_raw.items():
             if not isinstance(source_cfg_raw, dict):
                 continue
-            source_cfg_dict = cast("dict[str, Any]", source_cfg_raw)  # pragma: allow-cast yaml source config mapping typed narrowing
+            source_cfg_dict = source_cfg_raw
             if _retry_enabled_missing_should_retry(source_cfg_dict.get("retry")):
                 errors.append(_add_error(f"sources.{source_id}.retry.should_retry"))
 

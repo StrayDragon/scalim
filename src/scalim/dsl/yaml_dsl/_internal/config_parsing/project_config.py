@@ -3,7 +3,7 @@ import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, TypeGuard, cast
+from typing import Any, TypeGuard
 
 from .error_envelope import ScalimYamlValidationError
 from .yaml_load import load_yaml_mapping_text
@@ -110,7 +110,7 @@ def _parse_yaml_dsl_dict(raw: Mapping[str, Any], *, scalim_yaml_path: Path) -> d
     if yaml_dsl is None:
         return {}
     if isinstance(yaml_dsl, dict):
-        return cast("dict[str, Any]", yaml_dsl)  # pragma: allow-cast yaml mapping typed narrowing
+        return yaml_dsl
     msg = f"scalim.yaml yaml_dsl must be a mapping: path='{scalim_yaml_path!s}'"
     raise TypeError(msg)
 
@@ -136,7 +136,7 @@ def _parse_import_roots(
         if not isinstance(raw_item, dict):
             msg = f"scalim.yaml {item_path} must be a mapping: path='{scalim_yaml_path!s}'"
             raise TypeError(msg)
-        item = cast("dict[str, Any]", raw_item)  # pragma: allow-cast yaml mapping typed narrowing
+        item = raw_item
         unknown = sorted({str(k) for k in item} - {"path", "alias"})
         if unknown:
             msg = "scalim.yaml {} has unknown keys: {}: path='{}'".format(item_path, ", ".join(unknown), str(scalim_yaml_path))
@@ -221,7 +221,7 @@ def _parse_lsp_kind_overrides(lsp_dict: dict[str, Any], *, scalim_yaml_path: Pat
         if not isinstance(item, dict):
             msg = f"scalim.yaml {item_path} must be a mapping: path='{scalim_yaml_path!s}'"
             raise TypeError(msg)
-        item_dict = cast("dict[str, Any]", item)  # pragma: allow-cast yaml mapping typed narrowing
+        item_dict = item
 
         unknown = sorted({str(k) for k in item_dict} - {"glob", "kind"})
         if unknown:
@@ -254,7 +254,7 @@ def _parse_lsp_config(yaml_dsl_dict: dict[str, Any], *, project_root: Path, scal
         msg = f"scalim.yaml yaml_dsl.lsp must be a mapping: path='{scalim_yaml_path!s}'"
         raise TypeError(msg)
 
-    lsp_dict = cast("dict[str, Any]", raw_lsp)  # pragma: allow-cast yaml mapping typed narrowing
+    lsp_dict = raw_lsp
     unknown = sorted({str(k) for k in lsp_dict} - {"python_roots", "kind_overrides"})
     if unknown:
         msg = "scalim.yaml yaml_dsl.lsp has unknown keys: {}: path='{}'".format(", ".join(unknown), str(scalim_yaml_path))

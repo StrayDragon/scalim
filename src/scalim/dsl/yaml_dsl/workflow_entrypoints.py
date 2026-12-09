@@ -192,7 +192,7 @@ def _validate_patches_by_run_id(  # noqa: C901
             continue
 
         if isinstance(raw_patch, dict):
-            raw_patch_mapping = cast("Mapping[object, object]", raw_patch)  # pragma: allow-cast dict patch introspection boundary
+            raw_patch_mapping = raw_patch
             forbidden_field_names = frozenset(
                 {
                     "allowed_modules",

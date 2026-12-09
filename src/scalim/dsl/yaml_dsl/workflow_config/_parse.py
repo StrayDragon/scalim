@@ -3,7 +3,7 @@ import json
 import os
 from collections.abc import Mapping, Sequence
 from pathlib import Path
-from typing import Any, cast
+from typing import Any
 
 from ....typedefs import RuntimeValue
 from ....workflow.errors import ScalimWorkflowConfigError
@@ -63,7 +63,7 @@ def _parse_run_depends_on(depends_on_raw: Any, *, item_path: str) -> tuple[str, 
         raise ScalimWorkflowConfigError(msg, path=f"{item_path}.depends_on")
 
     depends_on_list: list[str] = []
-    for dep_idx, dep_raw in enumerate(cast("list[Any]", depends_on_raw)):  # pragma: allow-cast yaml list typed narrowing
+    for dep_idx, dep_raw in enumerate(depends_on_raw):
         dep_path = f"{item_path}.depends_on.{dep_idx}"
         dep_id = str(dep_raw or "").strip() if isinstance(dep_raw, str) else ""
         if not dep_id:
@@ -90,7 +90,7 @@ def _parse_run_main_rows_from(main_rows_from_raw: Any, *, item_path: str) -> str
     if not isinstance(main_rows_from_raw, dict):
         msg = "run.main_rows_from must be a mapping"
         raise ScalimWorkflowConfigError(msg, path=f"{item_path}.main_rows_from")
-    main_rows_from = cast("dict[str, Any]", main_rows_from_raw)  # pragma: allow-cast yaml mapping typed narrowing
+    main_rows_from = main_rows_from_raw
     run_raw = main_rows_from.get("run")
     run_id = str(run_raw or "").strip() if isinstance(run_raw, str) else ""
     if not run_id:
@@ -110,7 +110,7 @@ def _parse_run_init_vars(init_vars_raw: Any, *, item_path: str) -> dict[str, Any
     if not isinstance(init_vars_raw, dict):
         msg = "run.init_vars must be a mapping"
         raise ScalimWorkflowConfigError(msg, path=f"{item_path}.init_vars")
-    init_vars = cast("dict[str, Any]", init_vars_raw)  # pragma: allow-cast yaml mapping typed narrowing
+    init_vars = init_vars_raw
     out: dict[str, Any] = {}
     for raw_key, raw_value in init_vars.items():
         key = str(raw_key or "").strip() if isinstance(raw_key, str) else ""
@@ -131,13 +131,13 @@ def _load_workflow_runs(wf: Mapping[str, Any]) -> tuple[list[WorkflowRun], dict[
 
     seen_ids: dict[str, int] = {}
     runs: list[WorkflowRun] = []
-    for idx, item_raw in enumerate(cast("list[Any]", runs_raw)):  # pragma: allow-cast yaml list typed narrowing
+    for idx, item_raw in enumerate(runs_raw):
         item_path = f"workflow.runs.{idx}"
         if not isinstance(item_raw, dict):
             msg = "run entry must be a mapping"
             raise ScalimWorkflowConfigError(msg, path=item_path)
 
-        run_dict = cast("dict[str, Any]", item_raw)  # pragma: allow-cast yaml mapping typed narrowing
+        run_dict = item_raw
 
         if "deps" in run_dict:
             msg = "run.deps was removed; use run.depends_on"
@@ -189,7 +189,7 @@ def _load_workflow_runs(wf: Mapping[str, Any]) -> tuple[list[WorkflowRun], dict[
 
 def _parse_path_or_init_var(raw: RuntimeValue, *, path: str) -> OptionalPathNode:
     if isinstance(raw, dict):
-        return parse_init_var_ref(cast("dict[str, Any]", raw), path=path)  # pragma: allow-cast yaml dict
+        return parse_init_var_ref(raw, path=path)
     if raw is None:
         return None
     if isinstance(raw, os.PathLike):
@@ -206,7 +206,7 @@ def _parse_book_config(raw: Any, *, path: str) -> BookConfig:
         msg = f"{path} must be a mapping"
         raise ScalimWorkflowConfigError(msg, path=path)
 
-    cfg = cast("dict[str, Any]", raw)  # pragma: allow-cast yaml mapping typed narrowing
+    cfg = raw
 
     def _error(message: str, path: str | None = None) -> ScalimWorkflowConfigError:
         return ScalimWorkflowConfigError(message, path=str(path or ""))
@@ -230,7 +230,7 @@ def _load_workflow_resources(wf: Mapping[str, Any]) -> ResourcesConfig:  # noqa:
         msg = "workflow.resources must be a mapping"
         raise ScalimWorkflowConfigError(msg, path="workflow.resources")
 
-    resources = cast("dict[str, Any]", resources_raw)  # pragma: allow-cast yaml mapping typed narrowing
+    resources = resources_raw
     _raise_if_import_present(resources, path="workflow.resources")
     for raw_key in resources:
         if not isinstance(raw_key, str) or not raw_key.strip():
@@ -256,10 +256,10 @@ def _load_workflow_resources(wf: Mapping[str, Any]) -> ResourcesConfig:  # noqa:
         msg = "workflow.resources.books must be a mapping"
         raise ScalimWorkflowConfigError(msg, path="workflow.resources.books")
 
-    books_dict = cast("dict[str, Any]", books_raw)  # pragma: allow-cast yaml mapping typed narrowing
+    books_dict = books_raw
     _raise_if_import_present(books_dict, path="workflow.resources.books")
     books: dict[str, BookConfig] = {}
-    for raw_book_id, raw_book_cfg in cast("dict[Any, Any]", books_raw).items():  # pragma: allow-cast yaml mapping typed narrowing
+    for raw_book_id, raw_book_cfg in books_raw.items():
         book_id = str(raw_book_id or "").strip() if isinstance(raw_book_id, str) else ""
         if not book_id:
             msg = "workflow.resources.books keys must be non-empty strings"
@@ -274,10 +274,10 @@ def _load_workflow_resources(wf: Mapping[str, Any]) -> ResourcesConfig:  # noqa:
         msg = "workflow.resources.files must be a mapping"
         raise ScalimWorkflowConfigError(msg, path="workflow.resources.files")
 
-    files_dict = cast("dict[str, Any]", files_raw)  # pragma: allow-cast yaml mapping typed narrowing
+    files_dict = files_raw
     _raise_if_import_present(files_dict, path="workflow.resources.files")
     files: dict[str, FileConfig] = {}
-    for raw_file_id, raw_file_cfg in cast("dict[Any, Any]", files_raw).items():  # pragma: allow-cast yaml mapping typed narrowing
+    for raw_file_id, raw_file_cfg in files_raw.items():
         file_id = str(raw_file_id or "").strip() if isinstance(raw_file_id, str) else ""
         if not file_id:
             msg = "workflow.resources.files keys must be non-empty strings"
@@ -293,7 +293,7 @@ def _parse_file_config(raw: Any, *, path: str) -> FileConfig:  # noqa: C901
     if not isinstance(raw, dict):
         msg = f"{path} must be a mapping"
         raise ScalimWorkflowConfigError(msg, path=path)
-    typed = cast("dict[str, Any]", raw)  # pragma: allow-cast yaml mapping typed narrowing
+    typed = raw
     _raise_if_import_present(typed, path=path)
     if "write_lock" in typed:
         msg = f"{path}.write_lock was removed; migrate to versioned outputs and locate results via <root>/manifest/latest.json"
@@ -323,7 +323,7 @@ def _parse_file_config(raw: Any, *, path: str) -> FileConfig:  # noqa: C901
     if not isinstance(csv_file_raw, dict):
         msg = f"{path}.csv_file must be a mapping"
         raise ScalimWorkflowConfigError(msg, path=f"{path}.csv_file")
-    csv_file = cast("dict[str, Any]", csv_file_raw)  # pragma: allow-cast yaml mapping typed narrowing
+    csv_file = csv_file_raw
     _raise_if_import_present(csv_file, path=f"{path}.csv_file")
     unknown_branch = sorted({str(k) for k in csv_file} - {"path", "encoding"})
     if unknown_branch:
@@ -358,7 +358,7 @@ def load_workflow_config_from_mapping(root: dict[str, Any]) -> WorkflowConfig:
     if not isinstance(wf_raw, dict):
         msg = "Missing required mapping 'workflow'"
         raise ScalimWorkflowConfigError(msg, path="workflow")
-    wf = cast("dict[str, Any]", wf_raw)  # pragma: allow-cast yaml mapping typed narrowing
+    wf = wf_raw
     _raise_if_import_present(wf, path="workflow")
     _raise_if_workflow_options_present(wf)
 

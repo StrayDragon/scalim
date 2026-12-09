@@ -4,7 +4,7 @@ import json
 import logging
 from collections.abc import Hashable, Mapping, MutableMapping
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any, Optional, cast
+from typing import TYPE_CHECKING, Optional
 
 from ...._internal.loggingx import prefix
 from ...._internal.utils.converters import auto_str_normalize_key
@@ -26,10 +26,12 @@ from ...runtime_bindings import RuntimeBindings
 from ...workflow_cache_pool import WorkflowCachePool
 from ._internal.call_by_dep_cardinality import CallByDepCardinalityCollector, build_call_by_dep_cardinality_collector
 from ._internal.call_by_memoization import CallByMemoizationController, build_call_by_memoization_controller
-from ._internal.relation_guardrails import maybe_enforce_relation_guardrails
+from ._internal.relation_guardrails import RelationGuardrailStats, maybe_enforce_relation_guardrails
 
 if TYPE_CHECKING:
     import threading
+
+    from ..batch._internal.stage_write_clock import StageWriteClock
 
 # endregion
 
@@ -61,7 +63,7 @@ class ExecutionRuntime:
     rows_cache_logged: set[RelationSignature]
     guardrail_logged: set[tuple[str, ...]]
     key_space_mismatch_logged: set[tuple[RelationSignature, str]]
-    relation_guardrail_stats: dict[int, Any]
+    relation_guardrail_stats: dict[int, RelationGuardrailStats]
     hook_manager: HookManager
     observer_manager: ObserverManager
     instrumentation: InstrumentationHub
@@ -94,8 +96,8 @@ class ExecutionRuntime:
     runtime_bindings: RuntimeBindings
     call_by_dep_cardinality: CallByDepCardinalityCollector | None
     call_by_memoization: CallByMemoizationController | None
-    # 由 `batch` `stage_spans` 的 `attach_write_clock` 设置(`StageWriteClock` | `None`);用 `Any` 避免循环导入.
-    write_stage_clock: Any | None
+    # 由 `batch` `stage_spans` 的 `attach_write_clock` 设置;`StageWriteClock` 仅类型层导入以避免循环导入.
+    write_stage_clock: "StageWriteClock | None"
 
     def __init__(
         self,
@@ -373,12 +375,17 @@ class ExecutionRuntime:
                 none_message="key.cast returned None",
             )
         else:
-            candidate, status, error_message = cast("LookupKey | None", raw_key), "ok", None  # pragma: allow-cast lookup key boundary
+            # 未显式 `cast`: 保留运行时原值, 交由后续 `auto_str_normalize_key` 规范化(含复合键).
+            candidate, status, error_message = raw_key, "ok", None
 
         if status != "ok" or candidate is None:
-            return candidate, status, error_message
+            # 失败路径的 `candidate` 来自 `_apply_lookup_cast`(恒为 `LookupKey | None`); 非可哈希值一律归一为 `None`.
+            return candidate if isinstance(candidate, Hashable) else None, status, error_message
 
         if not should_apply_str_key_normalization(self.key_normalization, has_explicit_cast=has_explicit_cast):
+            if not isinstance(candidate, Hashable):
+                msg = f"lookup key must be hashable when key_normalization='raw' (type={type(candidate).__name__})"
+                return None, "type_error", msg
             return candidate, "ok", None
 
         normalized_key, norm_status, norm_error_message = auto_str_normalize_key(candidate)

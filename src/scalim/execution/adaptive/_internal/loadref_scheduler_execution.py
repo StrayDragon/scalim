@@ -1,5 +1,5 @@
 from collections.abc import Callable, Hashable, Sequence
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from concurrent.futures import Future
@@ -22,7 +22,7 @@ class AdaptiveLoadRefSchedulerExecutionMixin(AdaptiveLoadRefSchedulerBase):
     def _build_loadref_executor(self) -> LoadRefOperatorExecutor:
         factory = self._require_overrides().adaptive_loadref_executor_factory
         if factory is not None:
-            return cast("LoadRefOperatorExecutor", factory())  # pragma: allow-cast overrides factory typed narrowing
+            return factory()
         return LoadRefOperatorExecutor()
 
     def _execute_ops_serially(

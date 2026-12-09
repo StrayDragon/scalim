@@ -6,7 +6,7 @@
 """
 
 from collections.abc import Mapping
-from typing import Any, cast
+from typing import Any
 
 from ..workflow import ScalimWorkflowConfigError
 
@@ -27,7 +27,7 @@ def as_opt_mapping(value: Any, *, path: str) -> dict[str, Any] | None:
     if not isinstance(value, dict):
         msg = f"{path} must be a mapping"
         raise ScalimWorkflowConfigError(msg, path=path)
-    return cast("dict[str, Any]", value)  # pragma: allow-cast runtime overrides dict narrowing
+    return value
 
 
 def as_opt_str(value: Any, *, path: str) -> str | None:

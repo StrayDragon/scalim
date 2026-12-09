@@ -1,5 +1,3 @@
-from typing import Any, cast
-
 from ....schema_dsl.constants import FIELD_KIND_SOURCE
 from ..call_by import extract_call_by_dependencies
 from ..models import AliasIndex, FieldDef, RawDemand
@@ -137,7 +135,7 @@ class ValidatorFieldsMixin(ValidatorFieldSourceMixin, ValidatorFieldDerivedMixin
             default_raw = field_def.data.get(F.DEFAULT)
             if default_raw is None or not isinstance(default_raw, list):
                 continue
-            default_cases = cast("list[object]", default_raw)  # pragma: allow-cast yaml scalar list boundary
+            default_cases = default_raw
 
             if (field_def.source_id or "") == str(main_source_id):
                 base_path = f"main_source.fields.{field_def.field_id}"
@@ -147,7 +145,7 @@ class ValidatorFieldsMixin(ValidatorFieldSourceMixin, ValidatorFieldDerivedMixin
             for idx, case_raw in enumerate(default_cases):
                 if not isinstance(case_raw, dict):
                     continue
-                case_dict = cast("dict[str, Any]", case_raw)  # pragma: allow-cast yaml mapping boundary
+                case_dict = case_raw
                 call_by_raw = case_dict.get("call_by")
                 if not isinstance(call_by_raw, str) or not call_by_raw.strip():
                     continue

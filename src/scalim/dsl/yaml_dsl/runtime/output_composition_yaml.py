@@ -2,7 +2,7 @@
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, cast
+from typing import Any
 
 from ....execution.managed_artifacts import MANAGED_ARTIFACT_KIND_CSV, MANAGED_ARTIFACT_KIND_ROWS
 from ....execution.output_composition import (
@@ -59,7 +59,7 @@ def _ensure_field_value(value: Any, *, field_id: str, producer: str) -> FieldVal
     if value is None:
         return None
     if isinstance(value, FIELD_VALUE_TYPES):
-        return cast("FieldValue", value)  # pragma: allow-cast literal typed narrowing
+        return value
     msg = f"aggregate field {field_id!r} produced unsupported value type {type(value).__name__}; expected {format_field_value_expected_types()} from {producer}"  # noqa: E501
     raise TypeError(msg)
 
@@ -160,13 +160,13 @@ def _compile_compute_post_field(
     engine: SecureComputeEngine,
 ) -> PostFieldSpec:
     expr = str(cfg.get("expression") or "").strip()
-    deps = tuple(str(x) for x in cast("tuple[str, ...]", cfg.get("dependencies") or ()))  # pragma: allow-cast yaml tuple typed narrowing
+    deps = tuple(str(x) for x in cfg.get("dependencies") or ())
     if not expr:
         msg = f"aggregate.fields.{out_field_id} has invalid compute config: missing expression"
         raise ValueError(msg)
 
     try:
-        raw_calculator = cast("Callable[..., Any]", engine.compile(expr, deps))  # pragma: allow-cast compute engine compile typed narrowing
+        raw_calculator = engine.compile(expr, deps)
     except (ScalimComputeExpressionError, ScalimSecurityError) as exc:
         msg = f"aggregate.fields.{out_field_id} has invalid compute expression: {exc}"
         raise ValueError(msg) from exc
@@ -283,7 +283,7 @@ def _derived_group_by_spec_from_yaml(
         _metric_spec_from_agg_field(
             out_field_id=metric_id,
             producer_key=str(cfg.fields[metric_id].producer_key),
-            cfg=cast("dict[str, Any]", cfg.fields[metric_id].config),  # pragma: allow-cast yaml mapping typed narrowing
+            cfg=cfg.fields[metric_id].config,
         )
         for metric_id in metric_ids
     )
@@ -292,9 +292,9 @@ def _derived_group_by_spec_from_yaml(
     for out_field_id, field_cfg in cfg.fields.items():
         if str(field_cfg.producer_key) not in _RANK_FUNC_KEYS:
             continue
-        raw = cast("dict[str, Any]", field_cfg.config)  # pragma: allow-cast yaml mapping typed narrowing
-        partition_by_raw = cast("tuple[str, ...]", raw.get("partition_by") or ())  # pragma: allow-cast yaml tuple typed narrowing
-        order_by_raw = cast("tuple[str, ...]", raw.get("order_by") or ())  # pragma: allow-cast yaml tuple typed narrowing
+        raw = field_cfg.config
+        partition_by_raw = raw.get("partition_by") or ()
+        order_by_raw = raw.get("order_by") or ()
         rank_specs.append(
             RankFieldSpec(
                 out_field_id=str(out_field_id),
@@ -323,7 +323,7 @@ def _derived_group_by_spec_from_yaml(
             post_specs.append(
                 _compile_compute_post_field(
                     out_field_id=str(out_field_id),
-                    cfg=cast("dict[str, Any]", field_cfg.config),  # pragma: allow-cast yaml mapping typed narrowing
+                    cfg=field_cfg.config,
                     engine=compute_engine,
                 )
             )

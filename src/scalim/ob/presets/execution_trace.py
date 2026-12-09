@@ -2,9 +2,9 @@
 import json
 import logging
 import time
-from collections.abc import Hashable, Iterable, Sized
+from collections.abc import Hashable, Sized
 from dataclasses import asdict, dataclass, field
-from typing import Any, cast
+from typing import Any
 
 from ...events import Event
 from .._internal.console_report import emit_info, format_seconds
@@ -34,7 +34,7 @@ class LoaderCallStep:
         result: dict[str, str] = {}
         for key, pv in params.items():
             if isinstance(pv, (set, list, tuple)):
-                items = list(cast("Iterable[Any]", pv))  # pragma: allow-cast iterable typed narrowing
+                items = list(pv)
                 result[key] = str(items)
             else:
                 result[key] = str(pv)

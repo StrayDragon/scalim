@@ -1,5 +1,5 @@
 from collections.abc import Callable, Sequence
-from typing import Any, cast
+from typing import Any
 
 from ....execution.runtime_bindings import (
     DerivedCalculatorFn,
@@ -164,9 +164,7 @@ def _preflight_loader_params_signature(
     )
     if not callable(keys_fn):
         return
-    keys = cast(  # pragma: allow-cast template keys contract boundary  # pragma: allow-any template boundary
-        "tuple[str, ...]", keys_fn()
-    )  # type: ignore[misc]
+    keys = keys_fn()  # type: ignore[misc]
     validate_signature_binds_kwargs_keys(
         location=str(location),
         reference=str(reference),

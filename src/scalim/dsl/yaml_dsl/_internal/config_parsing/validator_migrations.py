@@ -1,4 +1,3 @@
-# pragma: allow-cast-file yaml validation boundary typed narrowing
 # pragma: allow-c901-file plan: c60
 """`ConfigValidator` 的遗留字段迁移与剥离逻辑.
 
@@ -6,7 +5,7 @@
 并生成对应的 `ValidationIssue` 条目供校验报告使用.
 """
 
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any
 
 from ....._internal.type_narrowing import as_list, as_mapping
 from ...schema_dsl.models import (
@@ -176,7 +175,7 @@ class ValidatorMigrationsMixin(ValidatorMixinBase):
         if not _is_dict(resources_raw):
             return config
 
-        resources = cast("dict[str, Any]", resources_raw)  # pragma: allow-cast yaml mapping typed narrowing
+        resources = resources_raw
         next_config: dict[str, Any] | None = None
 
         def _ensure_next_config() -> dict[str, Any]:
@@ -187,7 +186,7 @@ class ValidatorMigrationsMixin(ValidatorMixinBase):
 
         def _ensure_next_resources() -> dict[str, Any]:
             c = _ensure_next_config()
-            existing_resources = cast("dict[str, Any]", c.get(DEMAND_KEYS["resources"]) or {})
+            existing_resources = c.get(DEMAND_KEYS["resources"]) or {}
             next_resources = dict(existing_resources)
             c[DEMAND_KEYS["resources"]] = next_resources
             return next_resources
@@ -200,12 +199,12 @@ class ValidatorMigrationsMixin(ValidatorMixinBase):
 
         files_raw: Any = resources.get(RESOURCES_KEYS["files"])
         if _is_dict(files_raw):
-            files = cast("dict[str, Any]", files_raw)  # pragma: allow-cast yaml mapping typed narrowing
+            files = files_raw
             for raw_file_id, raw_file_cfg in files.items():
                 file_id = str(raw_file_id or "").strip()
                 if not file_id or not _is_dict(raw_file_cfg):
                     continue
-                file_cfg = cast("dict[str, Any]", raw_file_cfg)  # pragma: allow-cast yaml mapping typed narrowing
+                file_cfg = raw_file_cfg
                 next_file_cfg: dict[str, Any] | None = None
 
                 if "write_lock" in file_cfg:
@@ -219,7 +218,7 @@ class ValidatorMigrationsMixin(ValidatorMixinBase):
 
                 csv_raw = file_cfg.get(FILE_KEYS["csv_file"])
                 if _is_dict(csv_raw):
-                    csv_cfg = cast("dict[str, Any]", csv_raw)  # pragma: allow-cast yaml mapping typed narrowing
+                    csv_cfg = csv_raw
                     if "write_lock" in csv_cfg:
                         self._add_error(
                             issues,
@@ -234,18 +233,18 @@ class ValidatorMigrationsMixin(ValidatorMixinBase):
 
                 if next_file_cfg is not None:
                     next_resources = _ensure_next_resources()
-                    next_files = dict(cast("dict[str, Any]", next_resources.get(RESOURCES_KEYS["files"]) or files))
+                    next_files = dict(next_resources.get(RESOURCES_KEYS["files"]) or files)
                     next_files[str(raw_file_id)] = next_file_cfg
                     next_resources[RESOURCES_KEYS["files"]] = next_files
 
         books_raw: Any = resources.get(RESOURCES_KEYS["books"])
         if _is_dict(books_raw):
-            books = cast("dict[str, Any]", books_raw)  # pragma: allow-cast yaml mapping typed narrowing
+            books = books_raw
             for raw_book_id, raw_book_cfg in books.items():
                 book_id = str(raw_book_id or "").strip()
                 if not book_id or not _is_dict(raw_book_cfg):
                     continue
-                book_cfg = cast("dict[str, Any]", raw_book_cfg)  # pragma: allow-cast yaml mapping typed narrowing
+                book_cfg = raw_book_cfg
                 next_book_cfg: dict[str, Any] | None = None
 
                 if "write_lock" in book_cfg:
@@ -259,7 +258,7 @@ class ValidatorMigrationsMixin(ValidatorMixinBase):
 
                 export_raw = book_cfg.get("export_xlsx")
                 if _is_dict(export_raw):
-                    export_cfg = cast("dict[str, Any]", export_raw)  # pragma: allow-cast yaml mapping typed narrowing
+                    export_cfg = export_raw
                     if "write_lock" in export_cfg:
                         self._add_error(
                             issues,
@@ -274,7 +273,7 @@ class ValidatorMigrationsMixin(ValidatorMixinBase):
 
                 xlsx_file_raw = book_cfg.get("xlsx_file")
                 if _is_dict(xlsx_file_raw):
-                    xlsx_file_cfg = cast("dict[str, Any]", xlsx_file_raw)  # pragma: allow-cast yaml mapping typed narrowing
+                    xlsx_file_cfg = xlsx_file_raw
                     if "write_lock" in xlsx_file_cfg:
                         self._add_error(
                             issues,
@@ -289,7 +288,7 @@ class ValidatorMigrationsMixin(ValidatorMixinBase):
 
                 xlsx_memory_raw = book_cfg.get("xlsx_memory")
                 if _is_dict(xlsx_memory_raw):
-                    xlsx_memory_cfg = cast("dict[str, Any]", xlsx_memory_raw)  # pragma: allow-cast yaml mapping typed narrowing
+                    xlsx_memory_cfg = xlsx_memory_raw
                     if "write_lock" in xlsx_memory_cfg:
                         self._add_error(
                             issues,
@@ -304,7 +303,7 @@ class ValidatorMigrationsMixin(ValidatorMixinBase):
 
                     export_mem_raw = xlsx_memory_cfg.get("export_xlsx")
                     if _is_dict(export_mem_raw):
-                        export_mem_cfg = cast("dict[str, Any]", export_mem_raw)  # pragma: allow-cast yaml mapping typed narrowing
+                        export_mem_cfg = export_mem_raw
                         if "write_lock" in export_mem_cfg:
                             self._add_error(
                                 issues,
@@ -313,7 +312,7 @@ class ValidatorMigrationsMixin(ValidatorMixinBase):
                             )
                             if next_book_cfg is None:
                                 next_book_cfg = dict(book_cfg)
-                            next_xlsx_memory = dict(cast("dict[str, Any]", next_book_cfg.get("xlsx_memory") or xlsx_memory_cfg))
+                            next_xlsx_memory = dict(next_book_cfg.get("xlsx_memory") or xlsx_memory_cfg)
                             next_export_mem = dict(export_mem_cfg)
                             next_export_mem.pop("write_lock", None)
                             next_xlsx_memory["export_xlsx"] = next_export_mem
@@ -321,7 +320,7 @@ class ValidatorMigrationsMixin(ValidatorMixinBase):
 
                 if next_book_cfg is not None:
                     next_resources = _ensure_next_resources()
-                    next_books = dict(cast("dict[str, Any]", next_resources.get(RESOURCES_KEYS["books"]) or books))
+                    next_books = dict(next_resources.get(RESOURCES_KEYS["books"]) or books)
                     next_books[str(raw_book_id)] = next_book_cfg
                     next_resources[RESOURCES_KEYS["books"]] = next_books
 
@@ -336,11 +335,11 @@ class ValidatorMigrationsMixin(ValidatorMixinBase):
         if not _is_dict(resources_raw):
             return config
 
-        resources = cast("dict[str, Any]", resources_raw)  # pragma: allow-cast yaml mapping typed narrowing
+        resources = resources_raw
         books_raw = resources.get(RESOURCES_KEYS["books"])
         if not _is_dict(books_raw):
             return config
-        books = cast("dict[str, Any]", books_raw)  # pragma: allow-cast yaml mapping typed narrowing
+        books = books_raw
 
         write_hint = (
             "write_defaults was removed from YAML authoring (Python ResourcesPolicy SSOT). "
@@ -359,7 +358,7 @@ class ValidatorMigrationsMixin(ValidatorMixinBase):
             if next_config is None:
                 next_config = dict(config)
                 next_config[DEMAND_KEYS["resources"]] = dict(resources)
-            return cast("dict[str, Any]", next_config[DEMAND_KEYS["resources"]])  # pragma: allow-cast
+            return next_config[DEMAND_KEYS["resources"]]
 
         for raw_book_id, book_raw in books.items():
             book_cfg = as_mapping(book_raw, path=f"resources.books.{raw_book_id}")
@@ -414,13 +413,13 @@ class ValidatorMigrationsMixin(ValidatorMixinBase):
                 )
                 if next_book_cfg is None:
                     next_book_cfg = dict(book_cfg)
-                next_xlsx = dict(cast("dict[str, Any]", next_book_cfg.get(BOOK_KEYS["xlsx"]) or xlsx_cfg))
+                next_xlsx = dict(next_book_cfg.get(BOOK_KEYS["xlsx"]) or xlsx_cfg)
                 next_xlsx.pop("write_defaults", None)
                 next_book_cfg[BOOK_KEYS["xlsx"]] = next_xlsx
 
             if next_book_cfg is not None:
                 next_resources = _ensure_next_resources()
-                next_books = dict(cast("dict[str, Any]", next_resources.get(RESOURCES_KEYS["books"]) or books))
+                next_books = dict(next_resources.get(RESOURCES_KEYS["books"]) or books)
                 next_books[str(raw_book_id)] = next_book_cfg
                 next_resources[RESOURCES_KEYS["books"]] = next_books
 

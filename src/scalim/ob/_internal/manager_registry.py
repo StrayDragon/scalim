@@ -1,6 +1,5 @@
 import threading
 from collections import deque
-from typing import cast
 
 from ...events import Event, EventType
 from ..observer import EventDispatchObserver, Observer
@@ -30,7 +29,7 @@ class ObserverManagerRegistryMixin:
     def _ensure_recorded_events(self) -> deque[Event]:
         recorded_events = self._recorded_events
         if recorded_events is None:
-            recorded_events = cast("deque[Event]", deque())  # pragma: allow-cast deque typed narrowing
+            recorded_events = deque[Event]()
             self._recorded_events = recorded_events
         return recorded_events
 

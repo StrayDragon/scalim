@@ -1,5 +1,5 @@
 from collections.abc import Iterable
-from typing import Any, Protocol, cast
+from typing import Any, Protocol
 
 from .....exceptions import ScalimYamlError
 from .validators.issues import VALIDATION_SEVERITY_ERROR, ValidationIssue
@@ -13,10 +13,6 @@ class _JsonSchemaValidator(Protocol):
     def iter_errors(self, instance: Any) -> Iterable[Any]: ...
 
 
-class _JsonSchemaDraft7ValidatorFactory(Protocol):
-    def __call__(self, schema: dict[str, Any]) -> _JsonSchemaValidator: ...
-
-
 def _build_draft7_validator(schema: dict[str, Any], *, jsonschema_module: Any) -> _JsonSchemaValidator:
     try:
         draft7_validator = jsonschema_module.Draft7Validator
@@ -26,10 +22,7 @@ def _build_draft7_validator(schema: dict[str, Any], *, jsonschema_module: Any) -
         msg = "jsonschema Draft7Validator unavailable"
         raise ScalimJsonSchemaCollectorError(msg)
 
-    validator_factory = cast(
-        "_JsonSchemaDraft7ValidatorFactory",
-        draft7_validator,
-    )  # pragma: allow-cast jsonschema Draft7Validator typed boundary
+    validator_factory = draft7_validator
 
     try:
         return validator_factory(schema)

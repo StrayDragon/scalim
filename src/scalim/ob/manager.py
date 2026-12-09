@@ -5,7 +5,7 @@ import threading
 from collections import deque
 from typing import Any
 
-from .._internal.utils.loader_result import LoaderResultPolicy, LoaderResultPolicyValue
+from .._internal.utils.loader_result import LoaderResultPolicy, LoaderResultPolicyValue, parse_loader_result_policy
 from ..events import Event, EventType, generate_run_id
 from ._internal.common import (
     DEFAULT_MAX_RECORDED_EVENTS,
@@ -14,6 +14,8 @@ from ._internal.common import (
     ObserverManagerMode,
     ObserverManagerModeValue,
     ScalimObserverCaptureOverflowError,
+    parse_capture_overflow_policy,
+    parse_observer_manager_mode,
 )
 from ._internal.common import (
     OBSERVER_CLOSE_RAISED_EXCEPTION_WARNING as _OBSERVER_CLOSE_RAISED_EXCEPTION_WARNING,
@@ -104,6 +106,27 @@ class ObserverManager(
         self._seq = 0
         self._recorded_events = deque()
         self._rebuild_subscription_cache()
+
+    def create_capture_manager(self) -> "ObserverManager":
+        """派生一个仅捕获事件的 `ObserverManager`(不继承观察者注册)."""
+        loader_result_policy_value = parse_loader_result_policy(self.loader_result_policy)
+        capture_overflow_policy_value = parse_capture_overflow_policy(self.capture_overflow_policy)
+        mode_value = parse_observer_manager_mode("capture")
+        capture = type(self)(
+            observers=None,
+            enable_debugging=self.debug_mode,
+            fallback_logger_enabled=self.fallback_logger_enabled,
+            loader_result_policy=LoaderResultPolicy(loader_result_policy_value),
+            loader_result_sample_size=self.loader_result_sample_size,
+            run_id=self.run_id,
+            event_meta_defaults=self._event_meta_defaults,
+            mode=ObserverManagerMode(mode_value),
+            max_recorded_events=self.max_recorded_events,
+            capture_overflow_policy=CaptureOverflowPolicy(capture_overflow_policy_value),
+        )
+        capture._capture_event_types = set(self._supported_event_types or ())  # noqa: SLF001
+        capture._capture_unknown_event_types = bool(self._observers_for_unknown_event_type)  # noqa: SLF001
+        return capture
 
 
 __all__ = (

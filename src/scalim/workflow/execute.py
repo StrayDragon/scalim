@@ -8,7 +8,7 @@ from abc import ABC, abstractmethod
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import Any, TypeGuard, cast
+from typing import Any, TypeGuard
 
 from .._internal.utils.json_like import JsonLike
 from .._internal.utils.json_like import ensure_json_like as _ensure_json_like_ssot
@@ -561,7 +561,7 @@ def _compile_demand_node(
         managed_output_ids=managed_output_ids,
         viz_config=node_viz_config,
     )
-    comp = cast("_CompilationLike", compilation)  # pragma: allow-cast compile_demand typed narrowing
+    comp = compilation
     base_request = comp.request
     overrides = WorkflowNodeRequestOverrides()
     if node_id in main_rows_consumers_remaining_by_run_id:
@@ -723,7 +723,7 @@ def _auto_write_workflow_run_stats_siblings(prepared: _PreparedWorkflowRun) -> N
 def _cleanup_workflow_finally(prepared: _PreparedWorkflowRun, *, resources_finalized: bool) -> None:
     prepared.resource_lifecycle.cleanup_finally(resources_finalized=bool(resources_finalized))
     with contextlib.suppress(Exception):
-        cast("Any", prepared.workflow_observer_manager).close()  # pragma: allow-cast observer manager close boundary
+        prepared.workflow_observer_manager.close()
 
 
 def run_workflow_ir(

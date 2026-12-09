@@ -15,7 +15,7 @@ import sys
 import threading
 from collections.abc import Generator, Mapping
 from contextlib import contextmanager
-from typing import Any, Literal, cast
+from typing import Any, Literal
 
 from typing_extensions import override
 
@@ -54,7 +54,7 @@ def _as_json_dict(value: RuntimeValue) -> dict[str, Any] | None:
     if value is None:
         return None
     if isinstance(value, dict):
-        items = cast("Mapping[object, Any]", value).items()  # pragma: allow-cast narrowing
+        items = value.items()
         return {str(k): v for k, v in items}
     return None
 
@@ -70,7 +70,7 @@ def _format_exception(exc_info: Any) -> dict[str, Any] | None:
         exc_type = type(exc_info)
     elif isinstance(exc_info, tuple):
         try:
-            exc_type, exc, _tb = cast("tuple[Any, Any, Any]", exc_info)  # pragma: allow-cast narrowing
+            exc_type, exc, _tb = exc_info
         except ValueError:
             return None
 
@@ -212,12 +212,12 @@ def normalize_keys_to_full(obj: Any) -> Any:
     """递归地把已知缩写键映射为全称键(尽力而为)."""
     if isinstance(obj, dict):
         out: dict[str, Any] = {}
-        for key, value in cast("Mapping[object, Any]", obj).items():  # pragma: allow-cast narrowing
+        for key, value in obj.items():
             full = abbr_to_full_key(str(key)) or str(key)
             out[full] = normalize_keys_to_full(value)
         return out
     if isinstance(obj, list):
-        return [normalize_keys_to_full(x) for x in cast("list[Any]", obj)]  # pragma: allow-cast narrowing
+        return [normalize_keys_to_full(x) for x in obj]
     return obj
 
 
@@ -227,13 +227,13 @@ def apply_profile(obj: Any, profile: StructuredLogProfile) -> Any:
         return obj
     if isinstance(obj, dict):
         out: dict[str, Any] = {}
-        for key, value in cast("Mapping[object, Any]", obj).items():  # pragma: allow-cast narrowing
+        for key, value in obj.items():
             key_text = str(key)
             abbr = full_to_abbr_key(key_text) or key_text
             out[abbr] = apply_profile(value, profile)
         return out
     if isinstance(obj, list):
-        return [apply_profile(x, profile) for x in cast("list[Any]", obj)]  # pragma: allow-cast narrowing
+        return [apply_profile(x, profile) for x in obj]
     return obj
 
 
@@ -250,14 +250,17 @@ class _LogContextState:
         self.stack: list[dict[str, Any]] = []
 
 
-_log_context_local = threading.local()
+class _LogContextLocal(threading.local):
+    """线程本地归因上下文槽位(`未设置` 时回落到类级默认 `None`)."""
+
+    state: _LogContextState | None = None
+
+
+_log_context_local = _LogContextLocal()
 
 
 def _state() -> _LogContextState:
-    try:
-        state = cast("_LogContextState | None", _log_context_local.state)  # pragma: allow-cast thread-local context state
-    except AttributeError:
-        state = None
+    state = _log_context_local.state
     if state is None:
         state = _LogContextState()
         _log_context_local.state = state

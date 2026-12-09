@@ -28,6 +28,7 @@ def test_try_execute_fused_compute_stage_spans_without_write_clock() -> None:
         runtime_bindings=RuntimeBindings(derived_calculators={"a": (lambda v: int(v) + 1), "b": (lambda v: int(v) + 2)}),
         batch_num=1,
         sink=None,
+        write_stage_clock=None,
         instrumentation=SimpleNamespace(
             emit_operator_span=lambda **_k: None,
             wants=lambda _et: False,

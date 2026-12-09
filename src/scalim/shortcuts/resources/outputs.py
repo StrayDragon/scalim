@@ -11,12 +11,19 @@ import json
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
-from typing import cast
+
+from typing_extensions import TypeIs
 
 from ..._internal.utils.json_like import JsonLike
 from ...typedefs import RuntimeValue
 
 OutputRoot = str | Path
+
+
+def _is_str_keyed_json_mapping(value: RuntimeValue) -> TypeIs[Mapping[str, JsonLike]]:
+    """判断是否为 JSON 对象(`json.load` 产物: 键必为 `str`, 值必为 `JsonLike`)."""
+
+    return isinstance(value, Mapping) and all(isinstance(key, str) for key in value)
 
 
 @dataclass(frozen=True)
@@ -47,10 +54,10 @@ def _read_json_object(path: Path, *, what: str, output_root: Path) -> Mapping[st
         msg = f"Failed to parse {what!s}: path={str(path)!r}, output_root={str(output_root)!r} ({type(exc).__name__}: {exc})"
         raise ValueError(msg) from exc
 
-    if not isinstance(payload, dict):
+    if not _is_str_keyed_json_mapping(payload):
         msg = f"{what!s} must be a JSON object: path={str(path)!r}, output_root={str(output_root)!r}"
         raise TypeError(msg)
-    return cast("Mapping[str, JsonLike]", payload)  # pragma: allow-cast json-load runtime boundary
+    return payload
 
 
 def _require_non_empty_str(value: RuntimeValue, *, field: str, what: str, output_root: Path, path: Path) -> str:
@@ -76,7 +83,7 @@ def _parse_id_to_paths(
         raise TypeError(msg)
 
     out: dict[str, Path] = {}
-    value_dict = cast("Mapping[object, object]", value)  # pragma: allow-cast json-load runtime boundary
+    value_dict = value
     for raw_id, raw_relpath in value_dict.items():
         if not isinstance(raw_id, str):
             msg = (

@@ -9,16 +9,16 @@ from abc import ABC
 from collections.abc import Iterator
 from contextlib import suppress
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any
 
 from typing_extensions import override
 
 from .._internal.utils.excel import escape_excel_formula
-from .._internal.utils.importlibx import require_optional_dependency
 from .._internal.utils.openpyxl_helpers import (
     best_effort_close_write_only_workbook_worksheets as _best_effort_close_write_only_workbook_worksheets,
 )
 from .._internal.utils.openpyxl_helpers import save_openpyxl_workbook_atomic as _save_openpyxl_workbook_atomic_impl
+from .._internal.utils.openpyxl_view import load_openpyxl_module
 from ..events import EventType
 from ..events._events import DiagnosticWarningEvent
 from ..typedefs import CellValue
@@ -34,8 +34,7 @@ if TYPE_CHECKING:
 
 
 def _get_openpyxl_workbook_class() -> "type[Workbook]":
-    openpyxl_mod = require_optional_dependency("openpyxl", context="scalim.workflow.resources")
-    return cast("type[Workbook]", openpyxl_mod.Workbook)  # pragma: allow-cast openpyxl module runtime boundary
+    return load_openpyxl_module(context="scalim.workflow.resources").Workbook
 
 
 def _save_openpyxl_workbook_atomic(workbook: "Workbook", *, output_path: str) -> None:
@@ -107,7 +106,7 @@ def _iter_workbook_sheet_rows(sheet_plan: "_SheetPlan", *, allow_formulas: bool)
 
 
 def _write_workbook_plan_to_openpyxl_workbook(workbook: "Workbook", plan: "_WorkbookPlan") -> None:
-    wb = cast("Any", workbook)  # pragma: allow-cast openpyxl workbook runtime boundary
+    wb = workbook
     for sheet_name in plan.sheet_order:
         sheet_plan = plan.sheets.get(sheet_name)
         if sheet_plan is None:
@@ -378,7 +377,7 @@ class _WorkflowWorkbookResourceMixin(WorkflowResourceManagerBase, ABC):
         sheet_name = str(sheet)
         visible = frozenset(str(x) for x in visible_producer_node_ids)
 
-        plan = cast("_WorkbookPlan | None", self._workbooks.get(wb_id))  # pragma: allow-cast workbook plan typed narrowing
+        plan = self._workbooks.get(wb_id)
         if plan is None:
             msg = f"Unknown workbook resource id: {wb_id!r}"
             raise ValueError(msg)

@@ -1,7 +1,9 @@
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from types import MappingProxyType
-from typing import Protocol, TypeGuard, cast, runtime_checkable
+from typing import Protocol, TypeGuard, runtime_checkable
+
+from typing_extensions import TypeIs
 
 from ....typedefs import LoaderCallKwargs, LoaderCallParams, LookupKey, LookupKeyList, LookupKeySet, RowData, RuntimeValue
 from ..aliases import NormalizedLookupKeySpec
@@ -186,7 +188,7 @@ def _clone_bindings(bindings: Mapping[NormalizedLookupKeySpec, BindingIr]) -> di
     return dict(bindings)
 
 
-def _is_valid_binding_key(value: RuntimeValue) -> bool:
+def _is_valid_binding_key(value: RuntimeValue) -> TypeIs[NormalizedLookupKeySpec]:
     if isinstance(value, str):
         return True
     if _is_tuple(value):
@@ -206,8 +208,7 @@ def _restore_bindings(bindings: RuntimeValue) -> Mapping[NormalizedLookupKeySpec
         if not isinstance(value, BindingIr):
             msg = f"Invalid binding value in state for key {key!r}"
             raise TypeError(msg)
-        typed_key = cast("NormalizedLookupKeySpec", key)  # pragma: allow-cast runtime validated binding key type
-        typed_bindings[typed_key] = value
+        typed_bindings[key] = value
     return MappingProxyType(typed_bindings)
 
 
@@ -236,9 +237,7 @@ class LoaderIr:
         state: dict[str, RuntimeValue] = dict(self.__dict__)
         bindings = state.get("bindings")
         if isinstance(bindings, MappingProxyType):
-            state["bindings"] = _clone_bindings(
-                cast("Mapping[NormalizedLookupKeySpec, BindingIr]", bindings)  # pragma: allow-cast MappingProxyType typed narrowing
-            )
+            state["bindings"] = _clone_bindings(bindings)
         return state
 
     def __setstate__(self, state: dict[str, RuntimeValue]) -> None:

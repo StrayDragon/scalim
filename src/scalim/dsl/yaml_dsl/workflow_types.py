@@ -6,10 +6,10 @@
 - 运行时需兼容 `Python 3.6`
 """
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Mapping
 from dataclasses import dataclass
 from dataclasses import field as dataclass_field
-from typing import TYPE_CHECKING, TypeAlias, cast
+from typing import TYPE_CHECKING, TypeAlias
 
 from .book_resource_policy import ResourcesPolicy
 from .runtime.contracts import UNSET, DemandDiagnosticsOverride, DemandRunOptions, RunOverrides, UnsetType
@@ -46,7 +46,7 @@ class ComponentsReplace:
     def __post_init__(self) -> None:
         items_raw = self.items
         if not isinstance(items_raw, tuple):
-            items_raw = tuple(cast("Iterable[WorkflowComponent]", items_raw))  # pragma: allow-cast components items normalization
+            items_raw = tuple(items_raw)
         object.__setattr__(self, "items", items_raw)
 
 
@@ -59,7 +59,7 @@ class ComponentsExtend:
     def __post_init__(self) -> None:
         items_raw = self.items
         if not isinstance(items_raw, tuple):
-            items_raw = tuple(cast("Iterable[WorkflowComponent]", items_raw))  # pragma: allow-cast components items normalization
+            items_raw = tuple(items_raw)
         object.__setattr__(self, "items", items_raw)
 
 
@@ -217,7 +217,7 @@ class WorkflowRunOptions:
             object.__setattr__(
                 self,
                 "workflow_components",
-                tuple(cast("Iterable[WorkflowComponent]", comps)),  # pragma: allow-cast components normalization boundary
+                tuple(comps),
             )
 
         if self.resources_policy is not None and not isinstance(self.resources_policy, ResourcesPolicy):

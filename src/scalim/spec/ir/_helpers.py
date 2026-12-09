@@ -94,7 +94,9 @@ def call_loader_with_binding(
 
 
 def coerce_loader_result_mapping(result: RuntimeValue) -> LoaderResultMapping:
-    return cast("LoaderResultMapping", result)  # pragma: allow-cast loader result boundary typed narrowing
+    """收口 `loader` 结果映射类型(调用方已完成 `Mapping` 形状校验)."""
+
+    return cast("LoaderResultMapping", result)  # pragma: allow-cast 调用方已校验 `Mapping` 形状
 
 
 __all__ = ()

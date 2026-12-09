@@ -1,29 +1,40 @@
 from dataclasses import dataclass
-from typing import Any, cast
+from typing import Any, Protocol
 
-from .....spec.ir import LookupStepIr
+from .....spec.ir import LookupStepIr, SourceIr
+from ....guardrails import GuardrailsPolicy
 from ...guardrails import build_guardrail_once_key, fail_guardrail, record_guardrail
 
 
+class RelationGuardrailRuntime(Protocol):
+    """关系护栏所需的最小 `runtime` 契约(避免与 `runtime` 模块形成类型层环)."""
+
+    relation_guardrail_stats: dict[int, "RelationGuardrailStats"]
+    guardrails: GuardrailsPolicy
+    batch_num: int
+
+    def resolve_lookup_source(self, step: LookupStepIr) -> SourceIr: ...
+
+
 @dataclass
-class _RelationGuardrailStats:
+class RelationGuardrailStats:
     attempts: int = 0
     null_key: int = 0
     type_error: int = 0
 
 
-def _stats_for_step(runtime: Any, step: LookupStepIr) -> tuple[int, _RelationGuardrailStats]:
+def _stats_for_step(runtime: RelationGuardrailRuntime, step: LookupStepIr) -> tuple[int, RelationGuardrailStats]:
     step_key = id(step)
-    stats_by_step = cast("dict[int, _RelationGuardrailStats]", runtime.relation_guardrail_stats)  # pragma: allow-cast runtime stats
+    stats_by_step = runtime.relation_guardrail_stats
     stats = stats_by_step.get(step_key)
     if stats is None:
-        stats = _RelationGuardrailStats()
+        stats = RelationGuardrailStats()
         stats_by_step[step_key] = stats
     return step_key, stats
 
 
 def _emit_or_raise_relation_guardrail(
-    runtime: Any,
+    runtime: RelationGuardrailRuntime,
     step: LookupStepIr,
     *,
     code: str,
@@ -56,7 +67,7 @@ def _emit_or_raise_relation_guardrail(
 
 
 def maybe_enforce_relation_guardrails(
-    runtime: Any,
+    runtime: RelationGuardrailRuntime,
     step: LookupStepIr,
     *,
     status: str,

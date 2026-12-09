@@ -6,7 +6,7 @@
 
 from contextlib import suppress
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from openpyxl.workbook import Workbook
@@ -51,7 +51,7 @@ def save_openpyxl_workbook_atomic(workbook: "Workbook", *, output_path: str) -> 
     失败时尽力清理临时文件,并重新抛出原始异常(由调用方包装领域错误).
     """
 
-    wb = cast("Any", workbook)  # pragma: allow-cast openpyxl workbook runtime boundary
+    wb = workbook
     temp_path = create_temp_path(output_path, ".xlsx.tmp")
     temp_obj = Path(temp_path)
     try:

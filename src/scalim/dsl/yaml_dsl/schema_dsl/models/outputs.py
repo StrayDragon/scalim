@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from dataclasses import field as dataclass_field
-from typing import Any, ClassVar, cast
+from typing import Any, ClassVar
 
 from ..constants import (
     DEFAULT_OUTPUT_HEADER_BY,
@@ -858,19 +858,10 @@ class OutputExtraSheetConfig:
 def _validate_output_aggregate_producer_keys_schema() -> None:
     expected: set[str] = set(AGG_METRIC_PRODUCER_KEYS + AGG_RANK_PRODUCER_KEYS + AGG_POST_PRODUCER_KEYS)
 
-    meta = cast(  # pragma: allow-cast dataclass schema metadata typed narrowing
-        "dict[str, Any]",
-        OutputAggregateConfig.__dataclass_fields__["fields"].metadata.get("schema") or {},
-    )
-    schema = cast("dict[str, Any]", meta.get("schema") or {})  # pragma: allow-cast dataclass schema metadata typed narrowing
-    additional_props = cast(  # pragma: allow-cast dataclass schema metadata typed narrowing
-        "dict[str, Any]",
-        schema.get("additionalProperties") or {},
-    )
-    one_of: list[dict[str, Any]] = cast(  # pragma: allow-cast dataclass schema metadata typed narrowing
-        "list[dict[str, Any]]",
-        additional_props.get("oneOf") or [],
-    )
+    meta = OutputAggregateConfig.__dataclass_fields__["fields"].metadata.get("schema") or {}
+    schema = meta.get("schema") or {}
+    additional_props = schema.get("additionalProperties") or {}
+    one_of: list[dict[str, Any]] = additional_props.get("oneOf") or []
 
     actual: set[str] = set()
     for item in one_of:

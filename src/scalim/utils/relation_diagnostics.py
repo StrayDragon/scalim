@@ -1,7 +1,7 @@
 # pragma: allow-c901-file plan: c60
 from collections.abc import Mapping
 from collections.abc import Mapping as MappingABC
-from typing import Any, TypeGuard, cast
+from typing import Any, TypeGuard
 
 from typing_extensions import override
 
@@ -19,11 +19,11 @@ def _is_tuple(value: RuntimeValue) -> TypeGuard[tuple[Any, ...]]:
     return isinstance(value, tuple)
 
 
-def _type_name(value: Any) -> str:
+def _type_name(value: RuntimeValue) -> str:
     """返回值的类型名(`None` 归一为字符串)."""
     if value is None:
         return "None"
-    return cast("str", type(value).__name__)  # pragma: allow-cast `type.__name__` 在类型层为 `Any`
+    return type(value).__name__
 
 
 class TypeMismatchWarning:
@@ -267,7 +267,7 @@ class RelationDiagnostics:
                 normalized_fk = fk_raw
                 if isinstance(right_source, SourceIr) and right_source.key.cast is not None:
                     try:
-                        cast_spec = cast("Any", right_source.key.cast)  # pragma: allow-cast relation diagnostics runtime cast boundary
+                        cast_spec = right_source.key.cast
                         if isinstance(cast_spec, LookupCastSpecIr):
                             cast_fn = LookupCastRegistry().build(cast_spec, is_multi=_is_tuple(fk_raw_obj))
                             normalized_fk = cast_fn(fk_raw_obj)

@@ -9,14 +9,14 @@
 
 from collections.abc import Callable
 from enum import Enum
-from typing import Any, TypeVar, cast
+from typing import Any, TypeVar
 
 _E = TypeVar("_E", bound=Enum)
 
 
 def _enum_value(member: _E) -> str:
     """取枚举成员的规范内置 `str` 值(`Enum.value` 在类型层为 `Any`)."""
-    return cast("str", member.value)  # pragma: allow-cast `Enum.value` 在类型层为 `Any`,运行时为 `str`
+    return str(member.value)
 
 
 def _ensure_builtin_str(value: Any, *, label: str) -> str:

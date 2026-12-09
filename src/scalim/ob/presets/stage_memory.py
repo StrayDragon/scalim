@@ -4,12 +4,11 @@ import logging
 import time
 import warnings
 from dataclasses import dataclass, field
-from typing import Any, cast
 
 from typing_extensions import override
 
 from ..._internal.loggingx import get_logger
-from ..._internal.utils.importlibx import import_module
+from ..._internal.utils.psutil_view import PsutilProcessView, load_psutil_process
 from ...events import Event, EventType
 from .._internal.console_report import emit_info
 from ..observer import EventDispatchObserver
@@ -58,7 +57,7 @@ class StageMemoryObserver(EventDispatchObserver):
     event_types: set[EventType] | None
 
     _enabled: bool
-    _process: Any
+    _process: PsutilProcessView | None
     _batch_last_rss_mb: dict[int, float | None]
 
     def __init__(self, config: StageMemoryConfig | None = None) -> None:
@@ -86,8 +85,7 @@ class StageMemoryObserver(EventDispatchObserver):
             return
 
         try:
-            psutil = import_module("psutil")
-            self._process = psutil.Process()
+            self._process = load_psutil_process()
             self._enabled = True
         except ImportError:
             self._enabled = False
@@ -105,7 +103,7 @@ class StageMemoryObserver(EventDispatchObserver):
         if not self._enabled or self._process is None:
             return None
         try:
-            rss = cast("int", self._process.memory_info().rss)  # pragma: allow-cast psutil optional dependency dynamic import boundary
+            rss = self._process.memory_info().rss
             return rss / 1024 / 1024
         except (OSError, AttributeError):
             return None

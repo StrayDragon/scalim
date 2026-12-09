@@ -3,7 +3,7 @@ import re
 from collections.abc import Hashable
 from pathlib import Path
 from types import MethodType
-from typing import Any, cast
+from typing import Any
 
 from ruamel.yaml import YAML
 
@@ -46,7 +46,7 @@ def _extract_yaml_error_location(exc: Exception) -> tuple[int, int] | None:
 
 def _normalize_yaml_mapping_key(key: Any) -> Any:
     if isinstance(key, list):
-        return cast("Any", tuple(cast("Any", key)))
+        return tuple(key)
     return key
 
 
@@ -138,7 +138,7 @@ def _safe_load_yaml_ruamel(text: str, *, source_path: str, detect_duplicate_keys
     """
 
     yaml_rt = YAML(typ="safe")
-    cast("Any", yaml_rt).version = (1, 2)
+    yaml_rt.version = (1, 2)
 
     def _construct_mapping(self: Any, node: Any, deep: bool = False) -> dict[Any, Any]:  # noqa: FBT001, FBT002
         return _construct_ruamel_mapping(
@@ -149,12 +149,12 @@ def _safe_load_yaml_ruamel(text: str, *, source_path: str, detect_duplicate_keys
             source_path=str(source_path),
         )
 
-    cast("Any", yaml_rt).constructor.construct_mapping = MethodType(  # pragma: allow-cast ruamel typed narrowing
+    yaml_rt.constructor.construct_mapping = MethodType(
         _construct_mapping,
-        cast("Any", yaml_rt).constructor,  # pragma: allow-cast ruamel typed narrowing
+        yaml_rt.constructor,
     )
 
-    return cast("Any", yaml_rt).load(text)  # pragma: allow-cast ruamel YAML.load typed narrowing
+    return yaml_rt.load(text)
 
 
 def _safe_load_yaml(text: str, *, source_path: str, detect_duplicate_keys: bool) -> Any:
@@ -210,8 +210,8 @@ def _index_yaml_node(
 
 def _compose_yaml_node(yaml_text: str) -> Any | None:
     yaml_safe = YAML(typ="safe")
-    cast("Any", yaml_safe).version = (1, 2)
-    return cast("Any | None", yaml_safe.compose(yaml_text))  # pragma: allow-cast ruamel compose typed narrowing
+    yaml_safe.version = (1, 2)
+    return yaml_safe.compose(yaml_text)
 
 
 def build_yaml_location_index(yaml_text: str) -> YamlLocationIndex:
@@ -364,7 +364,7 @@ def load_yaml_mapping_text(
 
     locations = build_yaml_location_index(yaml_text)
     return (
-        cast("dict[str, Any]", loaded),  # pragma: allow-cast yaml.safe_load mapping typed narrowing
+        loaded,
         locations,
         lines,
     )

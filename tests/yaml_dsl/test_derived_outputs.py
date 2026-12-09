@@ -363,3 +363,19 @@ def test_group_by_aggregator_key_normalization_fail_fast_message_is_safe() -> No
     assert "key_normalization failed for group_by key field" in str(excinfo.value)
     assert "type=object" in str(excinfo.value)
     assert "0x" not in str(excinfo.value)
+
+
+def test_cell_value_as_int_accepts_numeric_and_rejects_non_numeric() -> None:
+    """`rank`/`top_k` 取整只接受数值型单元格; 非数值形状必须 fail-fast 而非静默 `int()` 崩溃."""
+
+    assert mod._cell_value_as_int(None) == 0  # noqa: SLF001
+    assert mod._cell_value_as_int("") == 0  # noqa: SLF001
+    assert mod._cell_value_as_int(3.9) == 3  # noqa: SLF001
+    assert mod._cell_value_as_int("7") == 7  # noqa: SLF001
+    assert mod._cell_value_as_int(b"5") == 5  # noqa: SLF001
+    assert mod._cell_value_as_int(Decimal("2.9")) == 2  # noqa: SLF001
+
+    with pytest.raises(TypeError, match="must be numeric"):
+        mod._cell_value_as_int({"a": 1})  # noqa: SLF001
+    with pytest.raises(TypeError, match="must be numeric"):
+        mod._cell_value_as_int([1, 2])  # noqa: SLF001

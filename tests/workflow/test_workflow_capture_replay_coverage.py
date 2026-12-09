@@ -246,6 +246,30 @@ def test_replay_captured_workflow_observability_replays_workflow_and_demand_even
     assert "pipeline_start" in extra_hook.typed
 
 
+def test_replay_captured_workflow_observability_tolerates_hook_drain_capability_variants() -> None:
+    node_id = "n1"
+
+    class _NonListDrainHookManager:
+        def drain_events(self) -> None:
+            return None
+
+    for hook_manager in (SimpleNamespace(), _NonListDrainHookManager()):
+        capture = SimpleNamespace(hook_manager=hook_manager, observer_manager=_CaptureObserverManager([]))
+        prepared = SimpleNamespace(
+            capture_observability=True,
+            workflow_replay_instrumentation=InstrumentationHub(),
+            workflow_instrumentation=capture,
+            workflow_ir=_make_workflow_ir_single_node(node_id),
+            workflow_exec_id="wf",
+            workflow_components=(),
+            captured_demand_events_by_node_id={},
+            captured_demand_hook_events_by_node_id={},
+            captured_demand_viz_observer_by_node_id={},
+            captured_demand_request_by_node_id={},
+        )
+        execute_mod._replay_captured_workflow_observability(prepared)  # type: ignore[arg-type]
+
+
 def test_build_workflow_instrumentation_closes_manager_on_error(tmp_path: Any, monkeypatch: pytest.MonkeyPatch) -> None:
     def _boom(*_args: object, **_kwargs: object) -> Dict[str, Any]:
         raise RuntimeError("boom")

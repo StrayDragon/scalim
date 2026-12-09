@@ -1,4 +1,4 @@
-from typing import Any, cast
+from typing import Any
 
 
 class VizObserverNodeMixin:
@@ -30,7 +30,7 @@ class VizObserverNodeMixin:
         if snapshot and isinstance(snapshot, dict):
             nodes = snapshot.get("nodes")
             if isinstance(nodes, list):
-                typed_nodes = cast("list[dict[str, Any]]", nodes)  # pragma: allow-cast snapshot nodes typed narrowing
+                typed_nodes = nodes
                 for typed_item_dict in typed_nodes:
                     node_id = typed_item_dict.get("id")
                     if node_id:

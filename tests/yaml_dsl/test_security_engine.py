@@ -452,6 +452,12 @@ def test_compute_limits_static_range_within_limit_passes() -> None:
     assert calc() == 3
 
 
+def test_compute_limits_static_range_len_with_two_args() -> None:
+    engine = SecureComputeEngine(limits=security.ComputeLimits(max_range_len=3))
+    calc = engine.compile("sum(range(1, 4))", ())
+    assert calc() == 6
+
+
 def test_compute_limits_enforces_runtime_range_len() -> None:
     engine = SecureComputeEngine(limits=security.ComputeLimits(max_range_len=3))
     calc = engine.compile("sum(range(n))", ("n",))

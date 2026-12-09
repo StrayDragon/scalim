@@ -3,7 +3,9 @@ import concurrent.futures
 import contextlib
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any, Protocol, cast
+from typing import Any, Protocol
+
+from typing_extensions import TypeIs
 
 from .._internal.loggingx import format_kv, get_logger
 from .._internal.loggingx import prefix as log_prefix
@@ -18,9 +20,8 @@ from ..events._events import (
     WorkflowNodeCancelledEvent,
     WorkflowNodeEndEvent,
     WorkflowNodeStartEvent,
-    WorkflowResourceCommitEvent,
 )
-from ..execution.adaptive.capture import HookCaptureManager, HookRecordedEvent
+from ..execution.adaptive.capture import HookRecordedEvent
 from ..execution.engine import ScalimEngine
 from ..execution.run_ir import ExecutionRequest, ExecutionResult, run_ir, run_ir_capture_events
 from ..execution.workflow_cache_pool import ScalimWorkflowCachePoolError, WorkflowCachePool
@@ -101,6 +102,12 @@ class WorkflowRunState:
     captured_demand_hook_events_by_node_id: dict[str, list[HookRecordedEvent]] = field(default_factory=dict)
     captured_demand_viz_observer_by_node_id: dict[str, Observer | None] = field(default_factory=dict)
     captured_demand_request_by_node_id: dict[str, ExecutionRequest] = field(default_factory=dict)
+
+
+def _is_hook_recorded_event_list(value: Any) -> TypeIs[list[HookRecordedEvent]]:
+    """判断捕获管理器 `drain_events()` 返回值是否为事件列表."""
+
+    return isinstance(value, list)
 
 
 def _coerce_event_type(value: Any) -> EventType:
@@ -509,7 +516,7 @@ class WorkflowRunController:
             )
             return
 
-        demand_ir = cast("DemandIr", compilation.demand_ir)  # pragma: allow-cast compilation.demand_ir narrow
+        demand_ir = compilation.demand_ir
         visible = self._ctx_store.visible_producer_node_ids(str(node_id))
         fut = self._executor.submit(self._run_one, demand_ir, request_for_run, str(node_id), visible, str(demand_path))
         self._state.submitted[fut] = (str(node_id), node, str(demand_path), compilation, request_for_run)
@@ -526,7 +533,7 @@ class WorkflowRunController:
                 result_obj = capture_obj.core
 
             if isinstance(node, WorkflowNodeIr):
-                core = cast("ExecutionResult", result_obj)  # pragma: allow-cast future result typed narrowing
+                core = result_obj
                 if request is not None:
                     # 始终保留 `demand` `request`,以便 `seq` `workflows` 在 `teardown` 发现共享
                     # `WorkflowStatsAccumulator` / 已变更的 `viz_config.output_dir`.
@@ -650,8 +657,12 @@ class WorkflowRunController:
         capture = workflow_instrumentation
         workflow_hook_events: list[HookRecordedEvent] = []
         with contextlib.suppress(Exception):
-            hook_capture = cast("HookCaptureManager", capture.hook_manager)  # pragma: allow-cast capture hook manager drain
-            workflow_hook_events = hook_capture.drain_events()
+            hook_capture = capture.hook_manager
+            drain_events = getattr(hook_capture, "drain_events", None)  # pragma: allow-dynattr optional-interface: 捕获管理器能力探测
+            if callable(drain_events):
+                drained = drain_events()
+                if _is_hook_recorded_event_list(drained):
+                    workflow_hook_events = drained
         for event in workflow_hook_events:
             replay.hook_manager.emit_typed(_coerce_event_type(event.event_type), event.event)
 
@@ -723,7 +734,7 @@ class WorkflowRunController:
                 _emit_workflow_event(event)
 
         def _resource_commit_sort_key(event: Event) -> tuple[str, str, str]:
-            payload = cast("WorkflowResourceCommitEvent", event.payload)  # pragma: allow-cast resource commit payload boundary
+            payload = event.payload
             return (
                 str(payload.resource_type),
                 str(payload.resource_id),
@@ -748,7 +759,7 @@ class WorkflowRunController:
         demand_path: str,
     ) -> ExecutionResult | _CapturedNodeRun:
         def _engine_factory(**kwargs: Any) -> ScalimEngine:
-            engine_kwargs = cast("Any", kwargs)  # pragma: allow-cast engine kwargs typed narrowing
+            engine_kwargs = kwargs
             return ScalimEngine(
                 **engine_kwargs,
                 workflow_cache_pool=self._workflow_cache_pool,

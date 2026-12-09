@@ -1,4 +1,4 @@
-from typing import Any, cast
+from typing import Any
 
 from .....schema_dsl.constants import FIELD_KIND_SOURCE, VALUE_CAST_ENUM
 from ...call_by import ScalimCallByParseError, parse_call_by
@@ -297,7 +297,7 @@ class ValidatorFieldSourceMixin(ValidatorRelationsMixin, ValidatorFieldBaseMixin
             )
             return
 
-        cases = cast("list[object]", default_val)  # pragma: allow-cast yaml scalar list boundary
+        cases = default_val
         if not cases:
             self._add_error(
                 errors,
@@ -316,7 +316,7 @@ class ValidatorFieldSourceMixin(ValidatorRelationsMixin, ValidatorFieldBaseMixin
                 )
                 continue
 
-            case_dict = cast("dict[str, Any]", case_raw)  # pragma: allow-cast yaml mapping boundary
+            case_dict = case_raw
             when_raw = case_dict.get("when")
             when = when_raw.strip() if isinstance(when_raw, str) else ""
             if not when:

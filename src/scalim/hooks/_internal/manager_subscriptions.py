@@ -1,5 +1,4 @@
 from abc import ABC
-from typing import cast
 
 from typing_extensions import override
 
@@ -15,9 +14,7 @@ from .common import (
 from .manager_base import (
     ExecutionHookLike,
     HookManagerBase,
-    HookOnEventHandler,
     HookOnEventHandlerPair,
-    HookTypedHandler,
     HookTypedHandlerPair,
 )
 
@@ -57,9 +54,7 @@ class HookManagerSubscriptionMixin(HookManagerBase, ABC):
             handler = read_callable_attr(hook, handler_name)
             if handler is None:
                 continue
-            typed_handlers_by_type[event_type].append(
-                (hook, cast("HookTypedHandler", handler))  # pragma: allow-cast hook method typed narrowing
-            )
+            typed_handlers_by_type[event_type].append((hook, handler))
 
     def _append_hook_on_event_handlers(
         self,
@@ -72,7 +67,7 @@ class HookManagerSubscriptionMixin(HookManagerBase, ABC):
         on_event_handler = read_callable_attr(hook, "on_event")
         if on_event_handler is None:
             return
-        typed_on_event_handler = cast("HookOnEventHandler", on_event_handler)  # pragma: allow-cast hook method typed narrowing
+        typed_on_event_handler = on_event_handler
         if event_types is None:
             for event_type in CATALOG_EVENT_TYPES:
                 on_event_handlers_by_type[event_type].append((hook, typed_on_event_handler))

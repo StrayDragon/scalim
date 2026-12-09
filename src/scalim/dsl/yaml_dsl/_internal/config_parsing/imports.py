@@ -3,7 +3,7 @@ import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, cast
+from typing import Any
 
 from .....exceptions import ScalimYamlError
 from .allowed_paths import normalize_allowed_yaml_roots, validate_resolved_yaml_path_within_roots
@@ -237,7 +237,7 @@ def _parse_imports_mapping(
     if not isinstance(raw, dict):
         msg = "imports must be a mapping"
         raise TypeError(msg)
-    raw_dict = cast("dict[str, Any]", raw)  # pragma: allow-cast yaml imports mapping typed narrowing
+    raw_dict = raw
     imports: dict[str, ImportSource] = {}
     for alias, path_raw in raw_dict.items():
         if not isinstance(alias, str) or not alias.strip():
@@ -290,7 +290,7 @@ def _select_mapping_fragment(
         if not isinstance(current, dict):
             msg = f"$import ref '{ref}' points to a non-mapping value"
             raise ScalimYamlImportExpansionError(msg, trace=trace, logical_path=logical_path)
-        current_dict = cast("dict[str, Any]", current)  # pragma: allow-cast yaml import fragment typed narrowing
+        current_dict = current
         if seg not in current_dict:
             msg = f"$import ref '{ref}' missing key '{seg}'"
             raise ScalimYamlImportExpansionError(msg, trace=trace, logical_path=logical_path)
@@ -299,7 +299,7 @@ def _select_mapping_fragment(
     if not isinstance(current, dict):
         msg = f"$import ref '{ref}' points to a non-mapping value"
         raise ScalimYamlImportExpansionError(msg, trace=trace, logical_path=logical_path)
-    return cast("dict[str, Any]", current)  # pragma: allow-cast yaml import fragment typed narrowing
+    return current
 
 
 def _deep_merge_override_inplace(
@@ -317,8 +317,8 @@ def _deep_merge_override_inplace(
         right = value
         if isinstance(left, dict) and isinstance(right, dict):
             _deep_merge_override_inplace(
-                cast("dict[str, Any]", left),  # pragma: allow-cast yaml import deep merge typed narrowing
-                cast("dict[str, Any]", right),  # pragma: allow-cast yaml import deep merge typed narrowing
+                left,
+                right,
                 trace=trace,
                 logical_path=f"{logical_path}.{key}" if logical_path else str(key),
             )
@@ -349,8 +349,8 @@ def _deep_merge_fill_inplace(
         local_value = local[key]
         if isinstance(local_value, dict) and isinstance(imported_value, dict):
             _deep_merge_fill_inplace(
-                cast("dict[str, Any]", local_value),  # pragma: allow-cast yaml import deep merge typed narrowing
-                cast("dict[str, Any]", imported_value),  # pragma: allow-cast yaml import deep merge typed narrowing
+                local_value,
+                imported_value,
                 trace=trace,
                 logical_path=f"{logical_path}.{key}" if logical_path else str(key),
             )
@@ -642,7 +642,7 @@ def _expand_node_inplace(
 ) -> None:
     if isinstance(node, dict):
         _expand_mapping_inplace(
-            cast("dict[str, Any]", node),  # pragma: allow-cast yaml import expansion typed narrowing
+            node,
             imports=imports,
             cache=cache,
             trace=trace,
@@ -653,7 +653,7 @@ def _expand_node_inplace(
             allowed_yaml_roots=allowed_yaml_roots,
             project_config=project_config,
         )
-        for key, value in list(cast("dict[str, Any]", node).items()):  # pragma: allow-cast yaml import expansion typed narrowing
+        for key, value in list(node.items()):
             next_path = f"{logical_path}.{key}" if logical_path else str(key)
             _expand_node_inplace(
                 value,
@@ -669,7 +669,7 @@ def _expand_node_inplace(
             )
         return
     if isinstance(node, list):
-        for idx, item in enumerate(cast("list[Any]", node)):  # pragma: allow-cast yaml import expansion typed narrowing
+        for idx, item in enumerate(node):
             next_path = f"{logical_path}.{idx}" if logical_path else str(idx)
             _expand_node_inplace(
                 item,
@@ -711,7 +711,7 @@ def _expand_mapping_inplace(
     if isinstance(import_raw, str):
         import_refs = [import_raw]
     elif isinstance(import_raw, list):
-        for item in cast("list[Any]", import_raw):  # pragma: allow-cast yaml $import list typed narrowing
+        for item in import_raw:
             if not isinstance(item, str):
                 msg = "$import list entries must be strings"
                 raise ScalimYamlImportExpansionError(msg, trace=trace, logical_path=logical_path)
@@ -758,12 +758,12 @@ def _expand_mapping_inplace(
 
 def contains_import_syntax(raw: Any) -> bool:
     if isinstance(raw, dict):
-        raw_dict = cast("dict[str, Any]", raw)  # pragma: allow-cast yaml import syntax scan typed narrowing
+        raw_dict = raw
         if IMPORTS_KEY in raw_dict or IMPORT_KEY in raw_dict:
             return True
         return any(contains_import_syntax(value) for value in raw_dict.values())
     if isinstance(raw, list):
-        raw_list = cast("list[Any]", raw)  # pragma: allow-cast yaml import syntax scan typed narrowing
+        raw_list = raw
         return any(contains_import_syntax(item) for item in raw_list)
     return False
 

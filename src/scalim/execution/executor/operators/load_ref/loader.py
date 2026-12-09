@@ -1,10 +1,9 @@
-import contextlib
 import logging
 import time
 from collections.abc import Callable, Mapping
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Protocol, cast
+from typing import TYPE_CHECKING
 
 from .....events import EventType
 from .....spec.ir import LookupStepIr
@@ -24,10 +23,6 @@ if TYPE_CHECKING:
 
 # 模块级日志记录器
 _logger = logging.getLogger(__name__.rsplit(".", 1)[0])
-
-
-class _LoaderResultWithNormalizeStats(Protocol):
-    skipped_none_rows: int
 
 
 def build_ref_loader_context(
@@ -73,11 +68,8 @@ def _trigger_ref_loader_call(
             runtime_bindings=runtime.runtime_bindings,
         )
     result_obj: RuntimeValue = result
-    skipped_none_rows: int | None = None
-    with contextlib.suppress(AttributeError):
-        skipped_none_rows = cast(
-            "_LoaderResultWithNormalizeStats", result_obj
-        ).skipped_none_rows  # pragma: allow-cast normalize stats payload
+    skipped_value = getattr(result_obj, "skipped_none_rows", None)  # pragma: allow-dynattr optional-interface: 归一化结果统计字段
+    skipped_none_rows: int | None = skipped_value if isinstance(skipped_value, int) else None
     runtime.instrumentation.emit_loader_call(
         loader_name=source_id,
         params=call_kwargs,

@@ -5,10 +5,10 @@ import time
 import warnings
 from collections.abc import Callable, Sized
 from dataclasses import dataclass, field
-from typing import Any, Optional, cast
+from typing import Any, Optional
 
 from ..._internal.loggingx import format_kv, get_logger, prefix
-from ..._internal.utils.importlibx import import_module
+from ..._internal.utils.psutil_view import PsutilProcessView, load_psutil_process
 from ...events import Event, EventType
 from ...typedefs import PerformanceReportFormat
 from ..observer import EventDispatchObserver
@@ -97,7 +97,7 @@ class PerformanceObserver(EventDispatchObserver):
     event_types: set[EventType] | None
     metrics: PerformanceMetrics
     _has_psutil: bool
-    _process: Any
+    _process: PsutilProcessView | None
     _current_batch_num: int
     _batch_stage_durations: dict[int, dict[str, float]]
     _on_threshold_exceeded: Callable[[str, Any], None] | None
@@ -143,10 +143,8 @@ class PerformanceObserver(EventDispatchObserver):
             return
 
         try:
-            psutil = import_module("psutil")
-
             self._has_psutil = True
-            self._process = psutil.Process()
+            self._process = load_psutil_process()
 
             if "memory" in self.config.metrics:
                 self.metrics.memory_samples = []
@@ -171,7 +169,7 @@ class PerformanceObserver(EventDispatchObserver):
         if not self._has_psutil or self._process is None:
             return None
         try:
-            rss = cast("int", self._process.memory_info().rss)  # pragma: allow-cast psutil optional dependency dynamic import boundary
+            rss = self._process.memory_info().rss
             return rss / 1024 / 1024
         except (OSError, AttributeError):
             return None
@@ -180,7 +178,7 @@ class PerformanceObserver(EventDispatchObserver):
         if not self._has_psutil or self._process is None:
             return None
         try:
-            return cast("float", self._process.cpu_percent())  # pragma: allow-cast psutil optional dependency dynamic import boundary
+            return self._process.cpu_percent()
         except (OSError, AttributeError):
             return None
 

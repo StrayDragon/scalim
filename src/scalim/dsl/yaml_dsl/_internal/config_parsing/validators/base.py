@@ -1,4 +1,4 @@
-from typing import Any, cast
+from typing import Any
 
 from ..models import AliasIndex, FieldDef
 from ..security import SecureComputeEngine
@@ -58,7 +58,7 @@ class ValidatorFieldBaseMixin(ValidatorMixinBase):
             self._add_error(errors, f"Field '{field_id_raw}' must be a dictionary")
             return None
         field_id = str(field_id_raw)
-        field_dict = cast("dict[str, Any]", data_raw)  # pragma: allow-cast yaml mapping typed narrowing
+        field_dict = data_raw
         field_def = FieldDef(field_id=field_id, kind=kind, source_id=source_id, data=field_dict)
         field_defs.append(field_def)
         defs_by_id.setdefault(field_id, []).append(field_def)

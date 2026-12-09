@@ -2,7 +2,7 @@
 
 import logging
 from collections.abc import Hashable, Iterable, Sized
-from typing import Any, cast
+from typing import Any
 
 from ..._internal.loggingx import get_logger, prefix
 from ...events import Event
@@ -75,7 +75,7 @@ class RowGapObserver(EventDispatchObserver):
 
         sample_missing: list[Hashable] = []
         if expected_keys is not None and isinstance(payload.result, dict) and self.sample_limit > 0:
-            result_dict = cast("dict[Hashable, Any]", payload.result)  # pragma: allow-cast loader result typed narrowing
+            result_dict = payload.result
             for key in expected_keys:
                 try:
                     if key not in result_dict:
@@ -133,10 +133,10 @@ class RowGapObserver(EventDispatchObserver):
                 if value is None:
                     return None
                 if isinstance(value, dict):
-                    value_dict = cast("dict[Hashable, Any]", value)  # pragma: allow-cast params typed narrowing
+                    value_dict = value
                     return list(value_dict.keys())
                 if isinstance(value, (list, tuple, set)):
-                    value_iter = cast("Iterable[Hashable]", value)  # pragma: allow-cast params typed narrowing
+                    value_iter = value
                     return list(value_iter)
                 return None
         return None

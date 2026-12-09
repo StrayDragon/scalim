@@ -1,6 +1,5 @@
-# pragma: allow-cast-file 运行时类型窄化辅助函数
 from collections.abc import Mapping
-from typing import Any, cast
+from typing import Any
 
 from ..typedefs import RuntimeValue
 
@@ -16,7 +15,7 @@ def as_mapping(value: RuntimeValue, *, path: str = "") -> dict[str, Any] | None:
     _ = path
     if not isinstance(value, dict):
         return None
-    return cast("dict[str, Any]", value)
+    return value
 
 
 def as_list(value: RuntimeValue, *, path: str = "") -> list[Any] | None:
@@ -30,7 +29,7 @@ def as_list(value: RuntimeValue, *, path: str = "") -> list[Any] | None:
     _ = path
     if not isinstance(value, list):
         return None
-    return cast("list[Any]", value)
+    return value
 
 
 def require_str(value: RuntimeValue, *, path: str) -> str:

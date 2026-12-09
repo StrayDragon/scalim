@@ -41,7 +41,7 @@
 - **Project directives**: do not remove repository-specific machine-readable directives; they are consumed by governance scripts/generators.
   - `# pragma: scalim-public-api tier1:...` (Tier 1 public API catalog for `docs/doc/getting-started/public-api.gen.md`)
   - `# pragma: allow-c901-file ...` (complexity gate exceptions; see `scripts/check-noqa-c901.py`)
-  - `# pragma: allow-cast-file ...` (cast-usage gate exceptions; see `scripts/check-cast-usage.py`)
+  - `# pragma: allow-cast-file ...` (`tests`/`scripts` 的 cast 例外; `src/scalim` 走位置白名单 + 总量棘轮, 见 `docs/doc/dev/cast-governance.md`)
   - `# pragma: allow-object` / `# pragma: allow-object-file ...` (`object` annotation exceptions; see `scripts/check-object-type.py` and `docs/doc/dev/object-type-governance.md`; default scan skips `tests/`; gated in `quick-check`)
 - **Skills extraction markers**: do not remove `# region SCALIM-SKILL:<tag>` / `# endregion` markers (used for automated skill example extraction).
 - **Privacy**: do not quote, enumerate, or summarize the contents of `.tmp/known-outer-paths-using-this-package.txt`; only reference the file path.
@@ -58,6 +58,7 @@
 - Project/code reading map: `docs/doc/getting-started/reading-guide.md`
 - Docs governance workflow: `docs/doc/dev/doc-governance.md`
 - Type checking policy (ty-only, strict approximation, residual gaps): `docs/doc/dev/type-checking.md`
+- Cast usage governance (boundary allowlist + ratchet + `cast("Any")` ban): `docs/doc/dev/cast-governance.md`
 - Complexity QA harness (cognitive/cyclomatic): `docs/doc/dev/complexity-qa-harness.md`
 - Pre-release calibration (last tag → HEAD, docs/API/breaking): `docs/doc/dev/pre-release-checklist.md`
 - Docs site config + content root: `docs/zensical.toml`, `docs/doc/`

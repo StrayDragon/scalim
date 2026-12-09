@@ -74,7 +74,9 @@ def test_performance_observer_import_error_with_flaky_metrics_skips_disabled_met
     def _raise_import_error(_name: str):  # type: ignore[no-untyped-def]
         raise ImportError("no psutil")
 
-    monkeypatch.setattr(performance_module, "import_module", _raise_import_error)
+    from scalim._internal.utils import psutil_view as psutil_view_mod
+
+    monkeypatch.setattr(psutil_view_mod, "import_module", _raise_import_error)
 
     config = PerformanceConfig(metrics=_FlakyMetrics(), report_format="none")  # type: ignore[arg-type]
     with warnings.catch_warnings(record=True) as rec:

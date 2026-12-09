@@ -6,7 +6,7 @@ import zipfile
 from collections.abc import Hashable, Sequence
 from contextlib import suppress
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Optional, cast
+from typing import TYPE_CHECKING, Any, Optional
 
 from typing_extensions import Self, override
 
@@ -19,6 +19,7 @@ from ..._internal.utils.openpyxl_helpers import (
 from ..._internal.utils.openpyxl_helpers import (
     best_effort_close_write_only_worksheet as _best_effort_close_write_only_worksheet,
 )
+from ..._internal.utils.openpyxl_view import load_openpyxl_exceptions
 from ...typedefs import CellValue, FieldValue, RowData, SinkRowKeySeq
 from .accept_types import (
     SinkTypePrecheck,
@@ -49,13 +50,9 @@ if TYPE_CHECKING:
 
 
 def _excel_atomic_save_errors() -> tuple[type[BaseException], ...]:
-    openpyxl_utils_exceptions: Any = require_optional_dependency(
-        "openpyxl.utils.exceptions",
-        context="scalim.sinks",
-        install_name="openpyxl",
-    )
+    openpyxl_utils_exceptions = load_openpyxl_exceptions(context="scalim.sinks")
 
-    exceptions = (
+    return (
         OSError,
         TypeError,
         zipfile.BadZipFile,
@@ -67,7 +64,6 @@ def _excel_atomic_save_errors() -> tuple[type[BaseException], ...]:
         openpyxl_utils_exceptions.SheetTitleException,
         openpyxl_utils_exceptions.WorkbookAlreadySaved,
     )
-    return cast("tuple[type[BaseException], ...]", exceptions)  # pragma: allow-cast openpyxl exceptions module runtime boundary
 
 
 def _excel_sink_outer_close_errors() -> tuple[type[BaseException], ...]:

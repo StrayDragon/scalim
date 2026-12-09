@@ -213,7 +213,7 @@ DEFAULT_FILTERS: dict[str, Callable[..., Any]] = {
 def _is_str_key_dict(value: object) -> TypeGuard[dict[str, object]]:
     if not isinstance(value, dict):
         return False
-    value_dict = cast("dict[object, object]", value)
+    value_dict = value
     return all(isinstance(key, str) for key in value_dict)
 
 
@@ -871,12 +871,12 @@ class Template:
                     # 确保 `key` 可以转换为整数
                     if isinstance(key, int):
                         try:
-                            return cast("VariableValue", base_value[key])
+                            return base_value[key]
                         except IndexError:
                             return self.undefined(var_expr)
                     if isinstance(key, str) and key.isdigit():
                         try:
-                            return cast("VariableValue", base_value[int(key)])
+                            return base_value[int(key)]
                         except IndexError:
                             return self.undefined(var_expr)
             except (KeyError, IndexError, ValueError):

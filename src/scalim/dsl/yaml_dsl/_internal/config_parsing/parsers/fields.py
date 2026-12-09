@@ -1,5 +1,5 @@
 from collections import deque
-from typing import Any, cast
+from typing import Any
 
 from ....schema_dsl.constants import FIELD_KIND_DERIVED, FIELD_KIND_SOURCE
 from ....schema_dsl.models import (
@@ -275,13 +275,13 @@ class ParserFieldsMixin(ParserRelationsMixin):
             if not isinstance(default_raw, list):
                 msg = f"Source field '{field_id}' default must be a list"
                 raise TypeError(msg)
-            default_items = cast("list[object]", default_raw)  # pragma: allow-cast yaml scalar list boundary
+            default_items = default_raw
             items: list[dict[str, Any]] = []
             for idx, item in enumerate(default_items):
                 if not isinstance(item, dict):
                     msg = f"Source field '{field_id}' default[{int(idx)}] must be an object"
                     raise TypeError(msg)
-                item_dict = cast("dict[str, Any]", item)  # pragma: allow-cast yaml mapping boundary
+                item_dict = item
                 items.append(dict(item_dict))
             default_cases = tuple(items)
 

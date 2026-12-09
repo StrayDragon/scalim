@@ -8,7 +8,7 @@
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from dataclasses import field as dataclass_field
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
 from ..._internal.strenum import StrEnum
 from .schema_dsl.models import BookWriteDefaultsConfig
@@ -125,7 +125,9 @@ class ResourcesPolicy:
         object.__setattr__(self, "books", normalized or None)
 
     def write_policy_for(self, book_id: str) -> BookWritePolicy:
-        books = cast("Mapping[str, BookResourcePolicy]", self.books or {})  # pragma: allow-cast resources books normalization
+        books = self.books
+        if books is None:
+            return BookWritePolicy()
         policy = books.get(str(book_id))
         if policy is None:
             return BookWritePolicy()

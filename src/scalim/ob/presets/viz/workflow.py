@@ -2,7 +2,7 @@
 import time
 from collections.abc import Mapping
 from dataclasses import asdict
-from typing import Any, cast
+from typing import Any
 
 from ....events import Event, EventType
 from ....spec.ir._workflow import (
@@ -312,7 +312,7 @@ class WorkflowVizObserver(VizObserverNodeMixin, VizObserverOutputMixin, _EventDi
         nodes = snapshot.get("nodes")
         if isinstance(nodes, list):
             ids: list[str] = []
-            for item in cast("list[dict[str, Any]]", nodes):  # pragma: allow-cast snapshot nodes typed narrowing
+            for item in nodes:
                 node_id = str(item.get("id") or "").strip()
                 if node_id.startswith("workflow_node:"):
                     ids.append(node_id)
@@ -333,7 +333,7 @@ class WorkflowVizObserver(VizObserverNodeMixin, VizObserverOutputMixin, _EventDi
         node_ref_id = self._entry_workflow_node_ref_id()
         data: dict[str, Any]
         if isinstance(payload, dict):
-            data = cast("dict[str, Any]", payload)  # pragma: allow-cast payload dict typed narrowing
+            data = payload
         else:
             data = {}
         self._emit_workflow_event(
@@ -347,7 +347,7 @@ class WorkflowVizObserver(VizObserverNodeMixin, VizObserverOutputMixin, _EventDi
         node_ref_id = self._entry_workflow_node_ref_id()
         data: dict[str, Any]
         if isinstance(payload, dict):
-            data = cast("dict[str, Any]", payload)  # pragma: allow-cast payload dict typed narrowing
+            data = payload
         else:
             data = {}
         self._emit_workflow_event(

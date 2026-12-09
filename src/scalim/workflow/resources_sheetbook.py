@@ -9,7 +9,7 @@ from abc import ABC
 from collections.abc import Iterator
 from contextlib import suppress
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any
 
 from typing_extensions import override
 
@@ -107,7 +107,7 @@ def _sorted_sheetbook_segments(segments: list["_SheetBookSegment"]) -> list["_Sh
 
 
 def _write_sheetbook_plan_to_openpyxl_workbook(workbook: "Workbook", plan: "_SheetBookPlan") -> None:
-    wb = cast("Any", workbook)  # pragma: allow-cast openpyxl workbook runtime boundary
+    wb = workbook
     for sheet_name in plan.sheet_order:
         sheet_plan = plan.sheets.get(sheet_name)
         if sheet_plan is None:
@@ -376,8 +376,8 @@ class _WorkflowSheetBookResourceMixin(WorkflowResourceManagerBase, ABC):
 
     def _get_or_create_sheetbook(self, sheetbook_id: str, *, workflow_node_id: str) -> _SheetBookPlan:
         key = str(sheetbook_id)
-        existing = cast("_SheetBookPlan | None", self._sheetbooks.get(key))  # pragma: allow-cast sheetbook plan typed narrowing
-        if existing is not None:
+        existing = self._sheetbooks.get(key)
+        if isinstance(existing, _SheetBookPlan):
             return existing
 
         raw_def = self._sheetbook_defs.get(key)
@@ -385,7 +385,6 @@ class _WorkflowSheetBookResourceMixin(WorkflowResourceManagerBase, ABC):
             msg = f"Unknown sheetbook resource id: {key!r}"
             raise ScalimWorkflowWriteError(msg)
 
-        raw_def = cast("SheetBookDef", raw_def)  # pragma: allow-cast sheetbook def typed narrowing
         plan = SheetBookPlan(
             resource_id=str(raw_def.resource_id),
             export_path=str(raw_def.export_path) if raw_def.export_path is not None else None,
@@ -575,7 +574,7 @@ class _WorkflowSheetBookResourceMixin(WorkflowResourceManagerBase, ABC):
         sheet_name = str(sheet)
         visible = frozenset(str(x) for x in visible_producer_node_ids)
 
-        plan = cast("_SheetBookPlan | None", self._sheetbooks.get(sb_id))  # pragma: allow-cast sheetbook plan typed narrowing
+        plan = self._sheetbooks.get(sb_id)
         if plan is None:
             msg = f"Unknown sheetbook resource id: {sb_id!r}"
             raise ValueError(msg)

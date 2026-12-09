@@ -3,7 +3,7 @@ from abc import ABC, abstractmethod
 from collections import deque
 from collections.abc import Iterable
 from collections.abc import Iterable as TypingIterable
-from typing import Any, cast
+from typing import Any
 
 from ..._internal.utils.loader_result import (
     LoaderResultPolicy,
@@ -76,14 +76,8 @@ class ObserverManagerStateMixin(ABC):
         recorded = state_map.get("_recorded_events")
         if recorded is None:
             self._recorded_events = deque()
-        elif isinstance(recorded, deque):
-            self._recorded_events = self._normalize_recorded_events(
-                cast("TypingIterable[Event]", recorded)  # pragma: allow-cast deque elements unknown at boundary
-            )
-        elif isinstance(recorded, Iterable):
-            self._recorded_events = self._normalize_recorded_events(
-                cast("TypingIterable[Event]", recorded)  # pragma: allow-cast iterable typed narrowing
-            )
+        elif isinstance(recorded, (deque, Iterable)):
+            self._recorded_events = self._normalize_recorded_events(recorded)
         else:
             self._recorded_events = deque()
         self._rebuild_subscription_cache()

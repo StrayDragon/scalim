@@ -12,7 +12,7 @@
 import os
 from collections.abc import Mapping, Sequence
 from dataclasses import replace
-from typing import Any, cast
+from typing import Any
 
 from ....workflow.errors import ScalimWorkflowConfigError
 from ..init_var_nodes import InitVarRef, OptionalPathNode, parse_init_var_ref
@@ -97,7 +97,7 @@ def _as_opt_path_or_init_var(value: Any, *, path: str) -> OptionalPathNode:
         return value
 
     if isinstance(value, dict):
-        return parse_init_var_ref(cast("dict[str, Any]", value), path=str(path))  # pragma: allow-cast mapping narrowing
+        return parse_init_var_ref(value, path=str(path))
 
     if isinstance(value, os.PathLike):
         v = str(os.fspath(value)).strip()

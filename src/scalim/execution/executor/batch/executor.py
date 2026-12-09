@@ -220,9 +220,7 @@ class BatchExecutor:
         fused_done: set[str] = set()
 
         try:
-            for is_loadref, segment in iter_operator_segments(
-                cast("Sequence[SupportedOperatorIr]", self.plan.operators)  # pragma: allow-cast plan operators typed narrowing
-            ):
+            for is_loadref, segment in iter_operator_segments(self.plan.operators):
                 if is_loadref:
                     loadref_ops = cast("list[LoadRefOp]", segment)  # pragma: allow-cast segment typed narrowing
                     stage = stage_map.get(OperatorType.LOAD_REF.value)
@@ -366,10 +364,7 @@ class BatchExecutor:
             pool=pool,
             max_workers=max_workers,
             required_fields=required_fields,
-            after_operator=cast(  # pragma: allow-cast callback typed narrowing
-                "Callable[[LoadRefOp], None] | None",
-                after_operator,
-            ),
+            after_operator=after_operator,
         )
 
     def _execute_loadref_ops_serially(

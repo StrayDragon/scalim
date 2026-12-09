@@ -10,7 +10,9 @@ import inspect
 from collections.abc import Callable, Hashable, Mapping, Sequence
 from collections.abc import Mapping as TypingMapping
 from dataclasses import dataclass
-from typing import Any, Literal, TypeGuard, cast
+from typing import Any, Literal, TypeGuard
+
+from typing_extensions import TypeIs
 
 from ...typedefs import LoaderResultMap, LoaderResultMapping, RowData, RuntimeValue
 
@@ -23,6 +25,12 @@ NormalizeOnConflict = Literal["error", "first", "last"]
 NormalizeOnNone = Literal["raise", "skip"]
 NormalizeOnEmpty = Literal["miss", "null", "error"]
 NormalizeOnMissing = Literal["error", "null"]
+
+
+def _is_loader_result_mapping(value: RuntimeValue) -> TypeIs[LoaderResultMapping]:
+    """判断是否为 `loader` 结果映射(运行时形状校验, 供窄化使用)."""
+
+    return isinstance(value, Mapping)
 
 
 # ---------------------------------------------------------------------------
@@ -137,10 +145,10 @@ def normalize_call_by(
         msg = f"Source '{source_id}' normalize.call_by failed to call function at '{config_path}': {exc!s}"
         raise TypeError(msg) from exc
 
-    if not isinstance(returned, Mapping):
+    if not _is_loader_result_mapping(returned):
         msg = f"Source '{source_id}' normalize.call_by must return Mapping at '{config_path}', got '{type(returned).__name__}'"
         raise TypeError(msg)
-    return cast("LoaderResultMapping", returned)  # pragma: allow-cast normalize.call_by return typed narrowing
+    return returned
 
 
 def _call_normalize_call_by(fn: NormalizeCallByFn, result: RuntimeValue, ctx: NormalizeCallByContext) -> RuntimeValue:
@@ -227,7 +235,7 @@ def _looks_like_call_by_argument_mismatch(exc: TypeError) -> bool:
 # ---------------------------------------------------------------------------
 
 
-class IndexByKeyNormalizedMapping(dict):  # ty: ignore[missing-type-argument]
+class IndexByKeyNormalizedMapping(dict[Hashable, object]):
     skipped_none_rows: int
 
 
@@ -239,8 +247,8 @@ def normalize_index_by_key(
     on_conflict: str,
     on_none: str,
 ) -> LoaderResultMapping:
-    if isinstance(result, Mapping):
-        return cast("LoaderResultMapping", result)  # pragma: allow-cast normalize.index_by_key mapping passthrough
+    if _is_loader_result_mapping(result):
+        return result
 
     if on_none not in {"raise", "skip"}:
         msg = f"Source '{source_id}' normalize.index_by_key has invalid on_none '{on_none}' (config: sources.{source_id}.normalize.index_by_key.on_none)"  # noqa: E501
@@ -256,7 +264,7 @@ def normalize_index_by_key(
     if on_none == "skip":
         stats = IndexByKeyNormalizedMapping()
         indexed_stats = stats
-        indexed = cast("LoaderResultMap", stats)  # pragma: allow-cast dict subclass as LoaderResultMap
+        indexed = stats
     for idx, item in enumerate(result):
         row = _normalize_index_by_key_require_row(item, source_id=source_id, idx=idx)
         key = _normalize_index_by_key_extract_key(row, source_id=source_id, key_field=key_field, idx=idx, on_none=on_none)

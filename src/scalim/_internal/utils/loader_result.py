@@ -1,4 +1,3 @@
-# pragma: allow-cast-file loader result boundary typed narrowing
 """`loader_result_policy` 公共辅助函数.
 
 为 `HookManager` 和 `ObserverManager` 提供统一的加载结果策略归一化、
@@ -11,7 +10,7 @@ from collections.abc import Sequence as SequenceABC
 from collections.abc import Set as AbstractSet
 from collections.abc import Sized as SizedABC
 from itertools import islice
-from typing import Any, cast
+from typing import Any
 
 from ..._internal.strenum import StrEnum
 from ...typedefs import RuntimeValue
@@ -40,7 +39,7 @@ __all__ = ()
 
 
 def format_loader_result_policy(policy: LoaderResultPolicy) -> LoaderResultPolicyValue:
-    return cast("LoaderResultPolicyValue", policy.value)
+    return policy.value
 
 
 def parse_loader_result_policy(policy: RuntimeValue) -> LoaderResultPolicyValue:
@@ -77,13 +76,13 @@ def sample_loader_result(result: Any, *, sample_size: int) -> Any:
     """
     sample: Any = None
     if isinstance(result, MappingABC):
-        mapping = cast("MappingABC[Any, Any]", result)  # pragma: allow-cast mapping typed narrowing
+        mapping = result
         sample = dict(islice(mapping.items(), sample_size))
     elif isinstance(result, list):
-        items = cast("list[Any]", result)  # pragma: allow-cast list typed narrowing
+        items = result
         sample = items[:sample_size]
     elif isinstance(result, tuple):
-        items = cast("tuple[Any, ...]", result)  # pragma: allow-cast tuple typed narrowing
+        items = result
         sample = list(items[:sample_size])
     elif isinstance(result, AbstractSet):
         sample = list(islice(result, sample_size))
@@ -91,7 +90,7 @@ def sample_loader_result(result: Any, *, sample_size: int) -> Any:
         sample = result[:sample_size]
     elif isinstance(result, SequenceABC):
         with contextlib.suppress(Exception):
-            sequence = cast("SequenceABC[Any]", result)  # pragma: allow-cast sequence typed narrowing
+            sequence = result
             sample = list(sequence[:sample_size])
     if sample is None:
         return summarize_loader_result(result)

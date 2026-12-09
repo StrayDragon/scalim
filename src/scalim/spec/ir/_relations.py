@@ -1,6 +1,6 @@
 from collections import deque
 from dataclasses import dataclass
-from typing import cast, overload
+from typing import overload
 
 from typing_extensions import override
 
@@ -162,7 +162,11 @@ class RelationIr:
             if isinstance(next_source, MainSourceRefIrBase):
                 msg = "主数据源不支持作为关联查找目标"
                 raise TypeError(msg)
-            lookup_source = cast("LookupSourceRefIrBase", next_source)  # pragma: allow-cast lookup source typed narrowing
+            # 仓内仅存在两类源引用实现, 该分支为防御性兜底.
+            if not isinstance(next_source, LookupSourceRefIrBase):  # pragma: no cover  # pragma: allow-no-cover 防御性兜底
+                msg = f"关联查找目标必须是 LookupSourceRefIrBase, 得到 {type(next_source).__name__}"
+                raise TypeError(msg)
+            lookup_source = next_source
             if to_field == lookup_source.key.key:
                 steps.append(LookupStepIr(from_field=from_field, to_source_id=lookup_source.source_id))
             else:

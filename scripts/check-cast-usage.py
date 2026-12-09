@@ -6,12 +6,18 @@
 # force-en
 """扫描源码中的 `cast(...)` 使用.
 
-设计目标:
-- 为 `cast` 治理建立可审阅基线,区分“需要静态化重构”与“确属必要的局部逃逸”.
-- 允许对确属必要的例外做显式标记:
-  - 行级: `# pragma: allow-cast <reason>`
-  - 文件级: `# pragma: allow-cast-file <reason>`
-- allow pragma 属于治理标记;在替代方案落地前不要直接删除.
+设计目标(三段式治理):
+- **位置白名单**: `src/scalim` 的 `cast` 只允许出现在显式列出的边界模块
+  (`scripts/cast-usage-boundary-modules.allow.txt`);其它模块出现即 `block`.
+- **总量棘轮**: `src/scalim` 的 `cast` 总数不得超过基线
+  (`scripts/cast-usage-baseline.txt`);只允许下降,不允许回升.
+- **禁 `cast("Any", ...)`**: 主动致盲类型检查器的写法一律 `block`,不设 pragma 豁免.
+
+`tests/**` / `scripts/**` 属动态夹具/工具面,沿用 pragma 豁免:
+- 行级: `# pragma: allow-cast <reason>`
+- 文件级: `# pragma: allow-cast-file <reason>`
+
+allow pragma 属于治理标记;边界模块之外的 pragma 不再具备放行效力.
 
 用法:
     `uv run scripts/check-cast-usage.py`
@@ -20,7 +26,7 @@
     `uv run scripts/check-cast-usage.py --check --quiet`
 
 输出合约:
-- `--check` 只控制退出码(有 `block` 则非 0); 不隐含静默.
+- `--check` 只控制退出码(有 `block` 或棘轮超标则非 0); 不隐含静默.
 - `--quiet` 且无 `block` 时不写 `stdout`; 有 `block` 时仍写报告.
 - `.tmp/artifacts/` 写入与 `--quiet` 正交(见 `--no-artifacts`).
 """
@@ -33,7 +39,7 @@ import io
 import json
 import sys
 import tokenize
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Iterator, Optional, Sequence
 
@@ -43,7 +49,11 @@ _ALLOW_FILE_MARK = "pragma: allow-cast-file"
 _DEFAULT_REL_ROOTS = (Path("src") / "scalim", Path("tests"), Path("scripts"))
 _DEFAULT_TEXT_REPORT_REL = Path(".tmp") / "artifacts" / "cast-usage.report.txt"
 _DEFAULT_JSON_REPORT_REL = Path(".tmp") / "artifacts" / "cast-usage.report.json"
+_BOUNDARY_ALLOWLIST_REL = Path("scripts") / "cast-usage-boundary-modules.allow.txt"
+_BASELINE_REL = Path("scripts") / "cast-usage-baseline.txt"
 _CAST_MODULES = frozenset({"typing", "typing_extensions"})
+_GOVERNED_SRC_PREFIX = "src/scalim/"
+_BANNED_CAST_TARGETS = frozenset({"Any"})
 
 
 @dataclass(frozen=True)
@@ -84,8 +94,10 @@ class _Hit:
     end_line: int
     end_col: int
     source_summary: str
+    target: str
     status: str
     allow_reason: str
+    block_reason: str
 
 
 def _is_excluded(path: Path) -> bool:
@@ -329,6 +341,11 @@ class _CastUsageScanner(ast.NodeVisitor):
     def visit_Call(self, node: ast.Call) -> None:
         source_summary = self._resolve_source_summary(node.func)
         if source_summary:
+            target = ""
+            if node.args:
+                first = node.args[0]
+                if isinstance(first, ast.Constant) and isinstance(first.value, str):
+                    target = first.value
             allow_reason = self._allow_reason_for(node)
             self.hits.append(
                 _Hit(
@@ -338,8 +355,10 @@ class _CastUsageScanner(ast.NodeVisitor):
                     end_line=_node_end_line(node),
                     end_col=_node_end_col(node),
                     source_summary=source_summary,
+                    target=target,
                     status="allow" if allow_reason else "block",
                     allow_reason=allow_reason,
+                    block_reason="",
                 )
             )
         self.generic_visit(node)
@@ -374,6 +393,61 @@ def scan_repo(*, repo_root: Path, rel_roots: Sequence[Path]) -> list[_Hit]:
     return sorted(hits, key=lambda item: (str(item.path), item.line, item.col, item.source_summary))
 
 
+def _load_boundary_allowlist(repo_root: Path) -> frozenset[str]:
+    """读取边界模块白名单(相对仓库根的 POSIX 路径, 支持 `#` 注释)."""
+
+    path = repo_root / _BOUNDARY_ALLOWLIST_REL
+    if not path.exists():
+        return frozenset()
+    modules: set[str] = set()
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        modules.add(line)
+    return frozenset(modules)
+
+
+def _load_baseline(repo_root: Path) -> Optional[int]:
+    """读取 `src/scalim` `cast` 总量基线(棘轮上界)."""
+
+    path = repo_root / _BASELINE_REL
+    if not path.exists():
+        return None
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("src/scalim="):
+            return int(line.split("=", 1)[1].strip())
+        if line.isdigit():
+            return int(line)
+    return None
+
+
+def _apply_policy(hits: Sequence[_Hit], *, repo_root: Path, boundary_modules: frozenset[str]) -> list[_Hit]:
+    """按「位置白名单 + 禁 `cast("Any")`」重算命中状态."""
+
+    governed: list[_Hit] = []
+    for hit in hits:
+        rel = hit.path.relative_to(repo_root).as_posix()
+        if not rel.startswith(_GOVERNED_SRC_PREFIX):
+            governed.append(hit)
+            continue
+        if hit.target in _BANNED_CAST_TARGETS:
+            governed.append(replace(hit, status="block", block_reason='cast("Any") 主动致盲类型检查器, 禁止使用'))
+            continue
+        if rel in boundary_modules:
+            governed.append(replace(hit, status="allow", allow_reason="boundary module"))
+            continue
+        governed.append(replace(hit, status="block", block_reason="非边界模块: 请改声明/Protocol/TypeIs, 或移入边界模块白名单"))
+    return governed
+
+
+def _count_governed(hits: Sequence[_Hit], *, repo_root: Path) -> int:
+    return sum(1 for hit in hits if hit.path.relative_to(repo_root).as_posix().startswith(_GOVERNED_SRC_PREFIX))
+
+
 def _count_by_source(hits: Sequence[_Hit], *, status: Optional[str] = None) -> dict[str, int]:
     counts: dict[str, int] = {}
     for hit in hits:
@@ -393,7 +467,14 @@ def _count_by_file(*, repo_root: Path, hits: Sequence[_Hit], status: Optional[st
     return sorted(counts.items(), key=lambda item: (-item[1], item[0]))
 
 
-def _render_text_report(*, repo_root: Path, hits: Sequence[_Hit], show_allow_details: bool = False) -> str:
+def _render_text_report(
+    *,
+    repo_root: Path,
+    hits: Sequence[_Hit],
+    show_allow_details: bool = False,
+    governed_total: int = 0,
+    baseline: Optional[int] = None,
+) -> str:
     total = len(hits)
     blocked = sum(1 for hit in hits if hit.status == "block")
     allowed = total - blocked
@@ -403,7 +484,12 @@ def _render_text_report(*, repo_root: Path, hits: Sequence[_Hit], show_allow_det
         "",
         "摘要:",
         "  total={} block={} allow={}".format(total, blocked, allowed),
+        "  governed(src/scalim)={} baseline={}".format(governed_total, baseline if baseline is not None else "unset"),
     ]
+    if baseline is not None and governed_total > baseline:
+        lines.append("  ratchet=EXCEEDED(总量必须只降不升: 基线 {} 实际 {})".format(baseline, governed_total))
+    elif baseline is not None:
+        lines.append("  ratchet=ok(剩余可降 {} 条)".format(baseline - governed_total))
 
     source_counts = _count_by_source(hits)
     if source_counts:
@@ -421,9 +507,10 @@ def _render_text_report(*, repo_root: Path, hits: Sequence[_Hit], show_allow_det
             "规避建议:",
             "  1. 返回值/参数已知时,收紧函数签名,不要再靠 `cast` 补类型.",
             "  2. 结构不透明时,优先补 dataclass / ABC / Protocol / TypedDict 等运行时契约.",
-            "  3. 边界确实无法静态表达时,在调用行加 `# pragma: allow-cast <reason>`.",
-            "  4. 文件整体承担兼容/框架职责时,在文件头注释区加 `# pragma: allow-cast-file <reason>`.",
-            "  5. allow pragma 属于治理标记;未完成替代前不要直接删除.",
+            "  3. 运行时可验证的窄化优先用 `typing_extensions.TypeIs` 守卫或 `isinstance` 收窄.",
+            "  4. `src/scalim` 内确属动态边界的 `cast` 必须收敛到边界模块白名单(`scripts/cast-usage-boundary-modules.allow.txt`).",
+            '  5. 禁止 `cast("Any", ...)`: 主动致盲不可豁免.',
+            "  6. `tests/**` / `scripts/**` 可用 `# pragma: allow-cast <reason>` / `# pragma: allow-cast-file <reason>`.",
         ]
     )
 
@@ -433,14 +520,16 @@ def _render_text_report(*, repo_root: Path, hits: Sequence[_Hit], show_allow_det
             lines.extend(["", "明细:"])
             for hit in detail_hits:
                 rel = hit.path.relative_to(repo_root).as_posix()
-                suffix = " reason={}".format(hit.allow_reason) if hit.allow_reason else ""
+                reason = hit.block_reason or hit.allow_reason
+                suffix = " reason={}".format(reason) if reason else ""
                 lines.append(
-                    "  [{}] {}:{}:{} source={}{}".format(
+                    "  [{}] {}:{}:{} source={} target={}{}".format(
                         hit.status.upper(),
                         rel,
                         hit.line,
                         hit.col,
                         hit.source_summary,
+                        hit.target or "-",
                         suffix,
                     )
                 )
@@ -452,12 +541,15 @@ def _render_text_report(*, repo_root: Path, hits: Sequence[_Hit], show_allow_det
     return "\n".join(lines) + "\n"
 
 
-def _render_json(*, repo_root: Path, hits: Sequence[_Hit]) -> str:
+def _render_json(*, repo_root: Path, hits: Sequence[_Hit], governed_total: int = 0, baseline: Optional[int] = None) -> str:
     payload = {
         "summary": {
             "total": len(hits),
             "block": sum(1 for hit in hits if hit.status == "block"),
             "allow": sum(1 for hit in hits if hit.status == "allow"),
+            "governed": governed_total,
+            "baseline": baseline,
+            "ratchet_exceeded": baseline is not None and governed_total > baseline,
             "by_source": _count_by_source(hits),
             "by_file": [{"path": rel, "count": count} for rel, count in _count_by_file(repo_root=repo_root, hits=hits)],
         },
@@ -469,8 +561,10 @@ def _render_json(*, repo_root: Path, hits: Sequence[_Hit]) -> str:
                 "end_line": hit.end_line,
                 "end_col": hit.end_col,
                 "source_summary": hit.source_summary,
+                "target": hit.target,
                 "status": hit.status,
                 "allow_reason": hit.allow_reason,
+                "block_reason": hit.block_reason,
             }
             for hit in hits
         ],
@@ -494,10 +588,19 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     args = parse_args(argv)
     repo_root = Path(__file__).resolve().parents[1]
     rel_roots = tuple(Path(path) for path in args.paths) if args.paths else _DEFAULT_REL_ROOTS
-    hits = scan_repo(repo_root=repo_root, rel_roots=rel_roots)
+    boundary_modules = _load_boundary_allowlist(repo_root)
+    baseline = _load_baseline(repo_root)
+    hits = _apply_policy(scan_repo(repo_root=repo_root, rel_roots=rel_roots), repo_root=repo_root, boundary_modules=boundary_modules)
+    governed_total = _count_governed(hits, repo_root=repo_root)
 
-    text_report = _render_text_report(repo_root=repo_root, hits=hits, show_allow_details=args.show_allow_details)
-    json_report = _render_json(repo_root=repo_root, hits=hits)
+    text_report = _render_text_report(
+        repo_root=repo_root,
+        hits=hits,
+        show_allow_details=args.show_allow_details,
+        governed_total=governed_total,
+        baseline=baseline,
+    )
+    json_report = _render_json(repo_root=repo_root, hits=hits, governed_total=governed_total, baseline=baseline)
     output = json_report if args.json else text_report
 
     if not args.no_artifacts:
@@ -514,11 +617,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         report_path.write_text(text_report, encoding="utf-8")
 
     has_blocks = any(hit.status == "block" for hit in hits)
+    ratchet_exceeded = baseline is not None and governed_total > baseline
     # `--quiet` 控制通过路径静默; `--check` 只控制退出码. 有 `block` 时始终写 `stdout`.
-    if not (args.quiet and not has_blocks):
+    if not (args.quiet and not has_blocks and not ratchet_exceeded):
         sys.stdout.write(output)
 
-    if args.check and has_blocks:
+    if args.check and (has_blocks or ratchet_exceeded):
         return 1
     return 0
 

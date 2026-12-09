@@ -1,5 +1,5 @@
 from collections.abc import Iterable
-from typing import Any, Protocol, cast
+from typing import Any, Protocol
 
 
 class _OutputSpecLike(Protocol):
@@ -49,7 +49,7 @@ def _get_snapshot_node_ids(snapshot: dict[str, Any]) -> set[str]:
     nodes_value = snapshot.get("nodes")
     if not isinstance(nodes_value, list):
         return ids
-    nodes = cast("list[dict[str, Any]]", nodes_value)  # pragma: allow-cast snapshot nodes typed narrowing
+    nodes = nodes_value
     for item in nodes:
         node_id = item.get("id")
         if node_id:
@@ -60,7 +60,7 @@ def _get_snapshot_node_ids(snapshot: dict[str, Any]) -> set[str]:
 def _ensure_snapshot_list(snapshot: dict[str, Any], key: str) -> list[dict[str, Any]]:
     value = snapshot.get(key)
     if isinstance(value, list):
-        return cast("list[dict[str, Any]]", value)  # pragma: allow-cast snapshot list typed narrowing
+        return value
     out: list[dict[str, Any]] = []
     snapshot[key] = out
     return out

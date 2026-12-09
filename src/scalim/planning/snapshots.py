@@ -1,4 +1,4 @@
-from typing import Any, Protocol, cast, runtime_checkable
+from typing import Any, Protocol, runtime_checkable
 
 from ..spec.ir._relations import LookupStepIr
 from ..spec.ir.binding import BindingIr
@@ -59,7 +59,7 @@ def _lookup_step_snapshot(step: LookupStepIr) -> dict[str, Any]:
 
     from_field_snapshot: Any = from_field
     if isinstance(from_field, tuple):
-        from_field_snapshot = list(cast("tuple[RuntimeValue, ...]", from_field))  # pragma: allow-cast runtime typed narrowing
+        from_field_snapshot = list(from_field)
 
     payload: dict[str, Any] = {
         "from_field": from_field_snapshot,
@@ -68,7 +68,7 @@ def _lookup_step_snapshot(step: LookupStepIr) -> dict[str, Any]:
     if to_field is not None:
         to_field_snapshot: Any = to_field
         if isinstance(to_field, tuple):
-            to_field_snapshot = list(cast("tuple[RuntimeValue, ...]", to_field))  # pragma: allow-cast runtime typed narrowing
+            to_field_snapshot = list(to_field)
         payload["to_field"] = to_field_snapshot
     cast_snapshot = _lookup_cast_snapshot(lookup_cast)
     if cast_snapshot is not None:

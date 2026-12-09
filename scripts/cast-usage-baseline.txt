@@ -1,0 +1,8 @@
+# `src/scalim` cast 总量棘轮基线.
+#
+# 格式: `<路径前缀>=<允许的最大条数>`; 每行一个条目; `#` 开头为注释.
+# 规则:
+# - `scripts/check-cast-usage.py --check` 在受控 cast 总数 > 基线时失败;
+# - 只能**下调**基线(减少时同步更新本文件), 不得上调;
+# - 上调必须伴随 `docs/doc/dev/cast-governance.md` 的评审说明与 PR 描述.
+src/scalim=30

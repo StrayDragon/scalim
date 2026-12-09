@@ -63,6 +63,12 @@ def test_resources_policy_normalize_and_lookup() -> None:
     assert policy.write_policy_for("missing").mode is BookWriteMode.SHEET
 
 
+def test_resources_policy_write_policy_for_empty_books_returns_builtin_default() -> None:
+    policy = ResourcesPolicy(books={})
+    assert policy.books is None
+    assert policy.write_policy_for("report").mode is BookWriteMode.SHEET
+
+
 def test_resolve_write_defaults() -> None:
     builtin = builtin_write_defaults_config()
     assert builtin.mode == "sheet"

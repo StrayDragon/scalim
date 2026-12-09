@@ -1,6 +1,6 @@
 from collections.abc import Callable, Hashable, Sequence
 from concurrent.futures import Executor
-from typing import Any, cast
+from typing import Any
 
 from ....events import EventType
 from ....events._events import AdaptiveSchedulerDecisionEvent
@@ -81,7 +81,7 @@ class AdaptiveLoadRefSchedulerPlanningMixin(AdaptiveLoadRefSchedulerBase):
                 raw_parts = [context.get_field_value(key, row_id) for key in from_fields]
                 if any(val is None for val in raw_parts):
                     continue
-                raw_key = cast("Hashable", tuple(raw_parts))  # pragma: allow-cast set key typed narrowing
+                raw_key = tuple(raw_parts)
                 try:
                     seen.add(raw_key)
                 except TypeError:
@@ -94,7 +94,7 @@ class AdaptiveLoadRefSchedulerPlanningMixin(AdaptiveLoadRefSchedulerBase):
             if raw_value is None:
                 continue
             try:
-                seen.add(cast("Hashable", raw_value))  # pragma: allow-cast set key typed narrowing
+                seen.add(raw_value)
             except TypeError:
                 continue
         return len(seen)

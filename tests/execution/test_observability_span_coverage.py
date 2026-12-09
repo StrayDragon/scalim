@@ -45,7 +45,7 @@ def test_pipeline_iter_row_batches_records_stream_duration_when_unbatched_and_wa
 
     fake_self = SimpleNamespace(
         batch_size=None,
-        runtime=SimpleNamespace(instrumentation=_Instr()),
+        runtime=SimpleNamespace(instrumentation=_Instr(), write_stage_clock=None),
         _overrides=SimpleNamespace(stage_perf_counter_fn=_perf_counter, chunk_iterable=None),
     )
 
@@ -75,7 +75,7 @@ def test_batch_executor_emits_operator_span_for_compute_when_wanted() -> None:
         def execute(self, operator, context, batch_row_nth, runtime):  # type: ignore[no-untyped-def]
             _ = (operator, context, batch_row_nth, runtime)
 
-    runtime = SimpleNamespace(instrumentation=_Instr(), parallel_mode="seq", batch_num=7)
+    runtime = SimpleNamespace(instrumentation=_Instr(), parallel_mode="seq", batch_num=7, write_stage_clock=None)
     plan = SimpleNamespace(
         operators=[
             ComputeOperatorIr(
@@ -127,6 +127,7 @@ def test_batch_executor_accumulates_compute_stage_duration_for_fused_group() -> 
         parallel_mode="seq",
         batch_num=7,
         sink=None,
+        write_stage_clock=None,
         guardrails=_Guardrails(),
         call_by_memoization=None,
         late_fields=frozenset(),

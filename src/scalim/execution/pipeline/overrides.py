@@ -4,10 +4,13 @@ import itertools
 from collections.abc import Callable, Iterable, Iterator
 from concurrent.futures import Executor, ThreadPoolExecutor
 from dataclasses import dataclass
-from typing import Any, Protocol, TypeVar
+from typing import TYPE_CHECKING, Any, Protocol, TypeVar
 
 from ..adaptive.policy import AdaptivePolicy
 from ..adaptive.tuning import AdaptiveTuning
+
+if TYPE_CHECKING:
+    from ..executor.operators.load_ref.executor import LoadRefOperatorExecutor
 
 # endregion
 
@@ -42,7 +45,7 @@ class PipelineOverrides:
     adaptive_policy: AdaptivePolicy | None = None
     """可选:自适应策略(用于定制并行决策/后端选择/任务池分配)."""
 
-    adaptive_loadref_executor_factory: Callable[[], Any] | None = None
+    adaptive_loadref_executor_factory: Callable[[], "LoadRefOperatorExecutor"] | None = None
     """可选:为 `LoadRef` 关联加载创建执行器的工厂函数."""
 
     parallelize_lookup_chunks: bool = False

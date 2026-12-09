@@ -3,11 +3,11 @@ import os
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from dataclasses import field as dataclass_field
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any
 
 from typing_extensions import override
 
-from ...._internal.utils.importlibx import import_module
+from ...._internal.utils.pandas_view import load_pandas_module
 from ....execution.excel_column_residency import ExcelColumnResidency
 from ....execution.guardrails import GuardrailsPolicy
 from ....execution.key_normalization import normalize_key_normalization
@@ -266,7 +266,7 @@ class OutputOverride:
         fields_raw_any: Any = self.fields  # pragma: allow-any typed contract input normalization boundary
         if not isinstance(fields_raw_any, tuple):
             fields_raw_any = tuple(fields_raw_any)
-        fields_raw = cast("tuple[object, ...]", fields_raw_any)  # pragma: allow-cast contract input normalization boundary
+        fields_raw = fields_raw_any
         normalized: list[str] = []
         for item in fields_raw:
             normalized.append(str(item).strip())
@@ -688,7 +688,7 @@ def _normalize_source_policy_mapping(raw: Any, *, field_name: str, expected_type
     if not isinstance(raw, Mapping):
         msg = f"{field_name} must be a Mapping[str, {expected_type.__name__}]"
         raise TypeError(msg)
-    mapping = cast("Mapping[Any, Any]", raw)  # pragma: allow-cast policy map normalize boundary
+    mapping = raw
     normalized: dict[str, Any] = {}
     for raw_sid, policy in mapping.items():
         sid = str(raw_sid).strip()
@@ -815,9 +815,8 @@ class DemandRunResult:
             msg = "to_dataframe() requires capture enabled: DemandRunOptions(outputs=DemandRunOutputOptions(capture=CaptureRows()))"
             raise ValueError(msg)
         try:
-            pd_module = import_module("pandas")
-            frame = pd_module.DataFrame(list(captured_rows.iter_row_data()))
-            return cast("pd.DataFrame", frame)  # pragma: allow-cast pandas optional dependency dynamic import boundary
+            pd_module = load_pandas_module(context="scalim.dsl.runtime")
+            return pd_module.DataFrame(list(captured_rows.iter_row_data()))
         except ImportError as e:
             msg = "pandas is required for to_dataframe()"
             raise ImportError(msg) from e

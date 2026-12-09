@@ -15,7 +15,7 @@
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, cast
+from typing import Any
 
 from ...spec.ir._workflow import WorkflowArtifactsIr, WorkflowIr, WorkflowNodeIr
 from ._internal import workflow_compile_graph as _workflow_compile_graph_mod
@@ -26,7 +26,7 @@ from ._internal.config_parsing.template_precompile import DEFAULT_RENDERED_YAML_
 from .book_resource_policy import ResourcesPolicy
 from .runtime.contracts import RunOverrides
 from .schema_dsl.models import DemandConfig
-from .workflow import ScalimWorkflowConfigError, WorkflowConfig
+from .workflow import ScalimWorkflowConfigError
 from .workflow_types import WorkflowRuntimeOptions
 
 
@@ -109,7 +109,7 @@ def compile_workflow_ir(
         )
         raise ScalimWorkflowConfigError(msg, path="overrides")
     overrides_typed = overrides
-    wf_obj = cast("WorkflowConfig", wf)  # pragma: allow-cast workflow config typed narrowing
+    wf_obj = wf
 
     workflow_base_dir = _workflow_base_dir(workflow_yaml_path)
 

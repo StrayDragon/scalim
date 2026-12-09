@@ -1,7 +1,7 @@
 # pragma: allow-c901-file plan: c60
 from collections.abc import Callable
 from dataclasses import dataclass, replace
-from typing import Any, cast
+from typing import Any
 
 from ......_internal.utils import graph as graph_utils
 from ......_internal.utils.iterables import ordered_unique_str
@@ -919,7 +919,7 @@ class ParserOutputsMixin:
         rank_with_top_k: list[str] = []
         for fid in rank_field_ids:
             cfg = agg.fields[fid]
-            rank_cfg = cast("dict[str, Any]", cfg.config)  # pragma: allow-cast output aggregate config typed narrowing
+            rank_cfg = cfg.config
             by = str(rank_cfg.get("by") or "").strip()
             if by not in allowed_agg_out_fields:
                 msg = "outputs.{}.aggregate.fields.{}.{} by={!r} must reference group_by fields or aggregate.fields ids: {}".format(
@@ -931,9 +931,7 @@ class ParserOutputsMixin:
                 )
                 raise ValueError(msg)
 
-            partition_by = cast(
-                "tuple[str, ...]", rank_cfg.get("partition_by") or ()
-            )  # pragma: allow-cast output aggregate config typed narrowing
+            partition_by = rank_cfg.get("partition_by") or ()
             missing = [x for x in partition_by if x not in agg.group_by]
             if missing:
                 msg = "outputs.{}.aggregate.fields.{}.{} partition_by must be a subset of group_by: {}".format(
@@ -944,7 +942,7 @@ class ParserOutputsMixin:
                 )
                 raise ValueError(msg)
 
-            order_by = cast("tuple[str, ...]", rank_cfg.get("order_by") or ())  # pragma: allow-cast output aggregate config typed narrowing
+            order_by = rank_cfg.get("order_by") or ()
             missing = [x for x in order_by if x not in allowed_agg_out_fields]
             if missing:
                 msg = "outputs.{}.aggregate.fields.{}.{} order_by reference unknown agg output fields: {}".format(
@@ -994,10 +992,8 @@ class ParserOutputsMixin:
                 continue
 
             # `post_field_ids` 已按 `_POST_FUNC_KEYS` 过滤; 走到这里时 `producer_key` 只能是 `compute`.
-            compute_cfg = cast("dict[str, Any]", cfg.config)  # pragma: allow-cast output aggregate config typed narrowing
-            compute_deps = cast(
-                "tuple[str, ...]", compute_cfg.get("dependencies") or ()
-            )  # pragma: allow-cast output aggregate config typed narrowing
+            compute_cfg = cfg.config
+            compute_deps = compute_cfg.get("dependencies") or ()
             missing = [d for d in compute_deps if d not in allowed]
             if missing:
                 msg = "outputs.{}.aggregate.fields.{}.compute reference unknown fields: {}".format(
@@ -1010,9 +1006,9 @@ class ParserOutputsMixin:
     def _derived_deps_for_aggregate_derived_field(self, cfg: OutputAggregateFieldConfig) -> tuple[str, ...]:
         producer_key = str(cfg.producer_key)
         if producer_key in _RANK_FUNC_KEYS:
-            rank_cfg = cast("dict[str, Any]", cfg.config)  # pragma: allow-cast output aggregate config typed narrowing
+            rank_cfg = cfg.config
             by = str(rank_cfg.get("by") or "").strip()
-            order_by = cast("tuple[str, ...]", rank_cfg.get("order_by") or ())  # pragma: allow-cast output aggregate config typed narrowing
+            order_by = rank_cfg.get("order_by") or ()
             deps_list = [by] + [str(x) for x in order_by]
             # `order_by` 缺省时,语义等价于 `[by]`.
             return ordered_unique_str([x for x in deps_list if x])
@@ -1022,10 +1018,8 @@ class ParserOutputsMixin:
             return tuple(str(x) for x in extract_call_by_dependencies(call_by))
 
         if producer_key == "compute":
-            compute_cfg = cast("dict[str, Any]", cfg.config)  # pragma: allow-cast output aggregate config typed narrowing
-            return cast(
-                "tuple[str, ...]", compute_cfg.get("dependencies") or ()
-            )  # pragma: allow-cast output aggregate config typed narrowing
+            compute_cfg = cfg.config
+            return tuple(str(x) for x in (compute_cfg.get("dependencies") or ()))
 
         return ()
 
@@ -1062,8 +1056,13 @@ class ParserOutputsMixin:
             msg = f"outputs.{name}.aggregate.fields has cyclic dependency: {chain}"
             raise ValueError(msg) from exc
 
-    def _validate_aggregate_semantics(self, t: OutputTargetConfig, name: str, known_field_ids: set[str]) -> None:
-        agg = cast("OutputAggregateConfig", t.aggregate)  # pragma: allow-cast output target typed narrowing
+    def _validate_aggregate_semantics(
+        self,
+        t: OutputTargetConfig,
+        agg: OutputAggregateConfig,
+        name: str,
+        known_field_ids: set[str],
+    ) -> None:
         rank_field_ids, post_field_ids, allowed_agg_out_fields = self._validate_aggregate_group_and_metrics(t, name, known_field_ids, agg)
         agg_field_ids = set(agg.fields.keys())
         self._validate_rank_semantics(name, agg, rank_field_ids, allowed_agg_out_fields)
@@ -1082,14 +1081,14 @@ class ParserOutputsMixin:
             if t.aggregate is None:
                 self._validate_detail_output_semantics(t, name, known_field_ids)
             else:
-                self._validate_aggregate_semantics(t, name, known_field_ids)
+                self._validate_aggregate_semantics(t, t.aggregate, name, known_field_ids)
 
     def _collect_required_field_ids_from_aggregate(self, agg: OutputAggregateConfig) -> list[str]:
         required: list[str] = []
         for cfg in agg.fields.values():
             if cfg.producer_key not in _AGG_FUNC_KEYS:
                 continue
-            agg_cfg = cast("dict[str, Any]", cfg.config)  # pragma: allow-cast output aggregate config typed narrowing
+            agg_cfg = cfg.config
             field_id = agg_cfg.get("field")
             if field_id:
                 required.append(str(field_id))

@@ -84,7 +84,9 @@
 
 非门禁动态范围(`tests/**` / `notebooks/**` / `docs/**` / `.agents/**` / `agentdev/**`)按既有 override 放宽 `unsound-*` 为 `ignore`: 这些是夹具、动态脚本与复现实验代码, 不属于运行时契约.
 
-新增代码若触发 `unsound-*`, 应优先用注解 / `Protocol` / `TypedDict` / `RuntimeValue` 收窄; 确属动态边界时用带原因的 `# pragma: allow-cast`.
+新增代码若触发 `unsound-*`, 应优先用注解 / `Protocol` / `TypedDict` / `RuntimeValue` 收窄; 运行时可验证的窄化用 `typing_extensions.TypeIs` 守卫或 `isinstance` 收窄.
+
+`cast` 的使用受独立门禁约束(位置白名单 + 总量棘轮 + 禁 `cast("Any")`), 见 [`cast-governance.md`](cast-governance.md).
 
 ## 抑制写法
 

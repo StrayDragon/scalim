@@ -1,9 +1,9 @@
 # region imports
 
 from collections.abc import Hashable, Mapping, Sequence
-from typing import TYPE_CHECKING, Any, Optional, cast
+from typing import TYPE_CHECKING, Optional
 
-from ..._internal.utils.importlibx import require_optional_dependency
+from ..._internal.utils.pandas_view import PandasModuleView, load_pandas_module
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -19,8 +19,8 @@ if TYPE_CHECKING:
 # endregion
 
 
-def _get_pandas_module() -> Any:
-    return require_optional_dependency("pandas", context="scalim.sinks.pandas")
+def _get_pandas_module() -> PandasModuleView:
+    return load_pandas_module(context="scalim.sinks.pandas")
 
 
 class PandasRowSink(IRowSink):
@@ -66,10 +66,8 @@ class PandasRowSink(IRowSink):
     def to_dataframe(self) -> "pd.DataFrame":
         pd_module = _get_pandas_module()
         if self.field_names:
-            frame = pd_module.DataFrame(self._rows, columns=self.field_names)
-        else:
-            frame = pd_module.DataFrame(self._rows)
-        return cast("pd.DataFrame", frame)  # pragma: allow-cast pandas optional dependency dynamic import boundary
+            return pd_module.DataFrame(self._rows, columns=self.field_names)
+        return pd_module.DataFrame(self._rows)
 
     def get_rows(self) -> list[RowData]:
         return self._rows
@@ -155,8 +153,7 @@ class PandasColumnSink(IColumnSink):
     def to_dataframe(self) -> "pd.DataFrame":
         pd_module = _get_pandas_module()
         if not self._row_ids:
-            frame = pd_module.DataFrame(columns=self.field_names or [])
-            return cast("pd.DataFrame", frame)  # pragma: allow-cast pandas optional dependency dynamic import boundary
+            return pd_module.DataFrame(columns=self.field_names or [])
 
         fields = self.field_names or list(self._columns.keys())
         data: dict[str, list[CellValue | None]] = {}
@@ -165,8 +162,7 @@ class PandasColumnSink(IColumnSink):
             col_data = self._columns.get(field_key, {})
             data[field_key] = [col_data.get(pk) for pk in self._row_ids]
 
-        frame = pd_module.DataFrame(data, columns=fields)
-        return cast("pd.DataFrame", frame)  # pragma: allow-cast pandas optional dependency dynamic import boundary
+        return pd_module.DataFrame(data, columns=fields)
 
     def get_columns(self) -> dict[str, dict[Hashable, CellValue]]:
         return self._columns

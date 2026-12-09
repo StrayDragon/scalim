@@ -2,7 +2,7 @@
 
 from collections.abc import Mapping, Sequence
 from pathlib import Path
-from typing import IO, Any, cast
+from typing import IO, Any
 
 from ....._internal.loggingx import get_logger, prefix
 from .....typedefs import FailurePolicy, RuntimeValue
@@ -460,7 +460,7 @@ class YamlDemandLoader(
     def _parse_path_or_init_var(self, raw: RuntimeValue, *, path: str) -> OptionalPathNode:
         if isinstance(raw, dict):
             return parse_init_var_ref(
-                cast("dict[str, Any]", raw),  # pragma: allow-cast init_var mapping typed narrowing
+                raw,
                 path=path,
             )
         if raw is None:

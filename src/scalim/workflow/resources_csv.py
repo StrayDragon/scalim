@@ -9,9 +9,9 @@ import csv
 import io
 from abc import ABC
 from collections.abc import Iterator, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, cast
+from typing import Any
 
 from typing_extensions import override
 
@@ -107,7 +107,7 @@ class _CsvPlan:
     path: str
     baseline_header: list[str] | None = None
     export_header: list[str] | None = None
-    segments: list[_AppendSegment] | None = None
+    segments: list[_AppendSegment] = field(default_factory=list)
     last_workflow_node_id: str | None = None
 
 
@@ -185,7 +185,7 @@ class _WorkflowCsvResourceMixin(WorkflowResourceManagerBase, ABC):
                 pending_skip = True
 
         if not pending_skip:
-            cast("list[_AppendSegment]", plan.segments).append(  # pragma: allow-cast csv segments typed narrowing
+            plan.segments.append(
                 _AppendSegment(
                     decl_order=int(decl_order),
                     input_csv=input_csv,
@@ -228,7 +228,7 @@ class _WorkflowCsvResourceMixin(WorkflowResourceManagerBase, ABC):
     @override
     def _commit_csv(self, plan: _CsvPlan) -> None:
         p = plan
-        if p.segments is None or p.baseline_header is None:
+        if not p.segments or p.baseline_header is None:
             return
 
         final_path = str(p.path)

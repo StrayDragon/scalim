@@ -8,7 +8,7 @@
 
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any, cast
+from typing import Any
 
 from ...init_var_nodes import OptionalPathNode
 from ...schema_dsl.models import BookConfig
@@ -106,7 +106,7 @@ def _parse_xlsx_branch(
     if not isinstance(xlsx_raw, dict):
         msg = f"{path}.xlsx must be a mapping"
         raise error_factory(msg, path=f"{path}.xlsx")
-    xlsx = cast("dict[str, Any]", xlsx_raw)  # pragma: allow-cast yaml mapping typed narrowing
+    xlsx = xlsx_raw
     raise_if_import_present(xlsx, path=f"{path}.xlsx")
 
     if "export_xlsx" in xlsx:

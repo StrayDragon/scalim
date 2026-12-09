@@ -1,17 +1,13 @@
 import threading
 from collections import deque
-from typing import Any, cast
+from typing import Any
 
-from ..._internal.utils.loader_result import LoaderResultPolicy, LoaderResultPolicyValue, parse_loader_result_policy
+from ..._internal.utils.loader_result import LoaderResultPolicyValue
 from ...events import Event, EventType
 from ..observer import Observer
 from .common import (
-    CaptureOverflowPolicy,
     CaptureOverflowPolicyValue,
-    ObserverManagerMode,
     ScalimObserverCaptureOverflowError,
-    parse_capture_overflow_policy,
-    parse_observer_manager_mode,
 )
 
 
@@ -35,7 +31,7 @@ class ObserverManagerCaptureMixin:
         with self._lock:
             recorded_events = self._recorded_events
             if recorded_events is None:
-                recorded_events = cast("deque[Event]", deque())  # pragma: allow-cast deque typed narrowing
+                recorded_events = deque()
                 self._recorded_events = recorded_events
             max_recorded_events = self.max_recorded_events
             if max_recorded_events is None:
@@ -74,34 +70,13 @@ class ObserverManagerCaptureMixin:
         with self._lock:
             recorded_events = self._recorded_events
             if recorded_events is None:
-                recorded_events = cast("deque[Event]", deque())  # pragma: allow-cast deque typed narrowing
+                recorded_events = deque[Event]()
                 self._recorded_events = recorded_events
             if not recorded_events:
                 return []
             events = list(recorded_events)
             recorded_events.clear()
             return events
-
-    def create_capture_manager(self) -> Any:
-        manager_cls = cast("Any", type(self))  # pragma: allow-cast manager class boundary typed narrowing
-        loader_result_policy_value = parse_loader_result_policy(self.loader_result_policy)
-        capture_overflow_policy_value = parse_capture_overflow_policy(self.capture_overflow_policy)
-        mode_value = parse_observer_manager_mode("capture")
-        capture = manager_cls(
-            observers=None,
-            enable_debugging=self.debug_mode,
-            fallback_logger_enabled=self.fallback_logger_enabled,
-            loader_result_policy=LoaderResultPolicy(loader_result_policy_value),
-            loader_result_sample_size=self.loader_result_sample_size,
-            run_id=self.run_id,
-            event_meta_defaults=self._event_meta_defaults,
-            mode=ObserverManagerMode(mode_value),
-            max_recorded_events=self.max_recorded_events,
-            capture_overflow_policy=CaptureOverflowPolicy(capture_overflow_policy_value),
-        )
-        capture._capture_event_types = set(self._supported_event_types or ())  # noqa: SLF001
-        capture._capture_unknown_event_types = bool(self._observers_for_unknown_event_type)  # noqa: SLF001
-        return capture
 
 
 __all__ = ()

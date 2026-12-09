@@ -5,7 +5,6 @@ from abc import ABC, abstractmethod
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
-from typing import Any, cast
 
 from typing_extensions import override
 
@@ -29,7 +28,12 @@ def _auto_str_normalize_derived_key_part(*, value: RuntimeValue, field_id: str, 
 
 def _cell_value_as_int(value: CellValue) -> int:
     """将 `sink` 单元格值转为 `int`,供 `rank`/`top_k` 过滤使用."""
-    return int(cast("Any", value or 0))  # pragma: allow-cast CellValue → int for rank/top_k
+    if not value:
+        return 0
+    if isinstance(value, (int, float, str, bytes, Decimal)):
+        return int(value)
+    msg = f"rank/top_k cell value must be numeric or numeric string, got '{type(value).__name__}'"
+    raise TypeError(msg)
 
 
 @dataclass

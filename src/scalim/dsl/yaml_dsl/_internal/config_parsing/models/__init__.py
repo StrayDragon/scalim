@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import Any, cast
+from typing import Any
 
 from ....schema_dsl.constants import DEMAND_FIELDS_KEY, FIELD_KIND_DERIVED, FIELD_KIND_SOURCE
 from ....schema_dsl.models import DEMAND_KEYS, DERIVED_FIELD_KEYS, MAIN_SOURCE_KEYS, SOURCE_KEYS
@@ -9,7 +9,7 @@ def ensure_mapping(raw: Any) -> dict[str, Any]:
     if not isinstance(raw, dict):
         msg = "YAML config must be a mapping"
         raise TypeError(msg)
-    return cast("dict[str, Any]", raw)  # pragma: allow-cast yaml mapping typed narrowing
+    return raw
 
 
 @dataclass(frozen=True)
@@ -23,13 +23,13 @@ class RawDemand:
     def get_mapping(self, key: str) -> dict[str, Any] | None:
         value = self.data.get(key)
         if isinstance(value, dict):
-            return cast("dict[str, Any]", value)  # pragma: allow-cast yaml mapping typed narrowing
+            return value
         return None
 
     def get_list(self, key: str) -> list[Any] | None:
         value = self.data.get(key)
         if isinstance(value, list):
-            return cast("list[Any]", value)  # pragma: allow-cast yaml list typed narrowing
+            return value
         return None
 
 
@@ -87,7 +87,7 @@ def _add_field_def(
     if not isinstance(data_raw, dict):
         return
     field_id = str(field_id_raw)
-    data = cast("dict[str, Any]", data_raw)  # pragma: allow-cast yaml mapping typed narrowing
+    data = data_raw
     field_def = FieldDef(field_id=field_id, kind=kind, data=data, source_id=source_id)
     field_defs.append(field_def)
     defs_by_id.setdefault(field_id, []).append(field_def)
@@ -107,7 +107,6 @@ def _collect_main_source_fields(
     main_fields_raw = raw_main_source.get(MAIN_SOURCE_KEYS["fields"])
     if not isinstance(main_fields_raw, dict):
         return
-    main_fields_raw = cast("dict[str, Any]", main_fields_raw)  # pragma: allow-cast yaml mapping typed narrowing
     source_id = main_source_id or None
     for field_id_raw, field_data_raw in main_fields_raw.items():
         _add_field_def(field_defs, defs_by_id, alias_index, field_id_raw, FIELD_KIND_SOURCE, field_data_raw, source_id)
@@ -125,11 +124,10 @@ def _collect_source_fields(
     for source_id_raw, source_data_raw in raw_sources.items():
         if not isinstance(source_data_raw, dict):
             continue
-        source_dict = cast("dict[str, Any]", source_data_raw)  # pragma: allow-cast yaml mapping typed narrowing
+        source_dict = source_data_raw
         source_fields_raw = source_dict.get(SOURCE_KEYS["fields"])
         if not isinstance(source_fields_raw, dict):
             continue
-        source_fields_raw = cast("dict[str, Any]", source_fields_raw)  # pragma: allow-cast yaml mapping typed narrowing
         source_id = str(source_id_raw)
         for field_id_raw, field_data_raw in source_fields_raw.items():
             _add_field_def(field_defs, defs_by_id, alias_index, field_id_raw, FIELD_KIND_SOURCE, field_data_raw, source_id)
@@ -147,7 +145,7 @@ def _collect_derived_fields(
     for field_id_raw, field_data_raw in raw_fields.items():
         if not isinstance(field_data_raw, dict):
             continue
-        field_dict = cast("dict[str, Any]", field_data_raw)  # pragma: allow-cast yaml mapping typed narrowing
+        field_dict = field_data_raw
         if DERIVED_FIELD_KEYS["compute"] in field_dict or DERIVED_FIELD_KEYS["call_by"] in field_dict:
             _add_field_def(field_defs, defs_by_id, alias_index, field_id_raw, FIELD_KIND_DERIVED, field_dict, None)
 

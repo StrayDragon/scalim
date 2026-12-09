@@ -1,15 +1,10 @@
 from abc import ABC, abstractmethod
 from dataclasses import asdict
-from typing import TYPE_CHECKING, Any, cast
+from typing import Any
 
 from ....events import Event
 from .viz_config import VizObserverConfig
 from .viz_output import VizEventEmitter
-
-if TYPE_CHECKING:
-    from collections.abc import Sequence
-
-    from ....events._events import ErrorEvent
 
 
 def _safe_len(value: Any) -> int:
@@ -24,7 +19,7 @@ def _normalize_dict_keys(value: dict[Any, Any]) -> dict[str, Any]:
     for key, item in value.items():
         item_value = item
         if isinstance(item_value, dict):
-            item_value = _normalize_dict_keys(cast("dict[Any, Any]", item_value))  # pragma: allow-cast dict typed narrowing
+            item_value = _normalize_dict_keys(item_value)
         normalized[str(key)] = item_value
     return normalized
 
@@ -35,15 +30,15 @@ def _sample_value(value: Any, size: int) -> Any:
     if value is None:
         return None
     if isinstance(value, dict):
-        value = _normalize_dict_keys(cast("dict[Any, Any]", value))  # pragma: allow-cast dict typed narrowing
+        value = _normalize_dict_keys(value)
     if isinstance(value, dict):
-        value_dict = cast("dict[Any, Any]", value)  # pragma: allow-cast dict typed narrowing
+        value_dict = value
         return dict(list(value_dict.items())[:size])
     if isinstance(value, (list, tuple)):
-        value_seq = cast("Sequence[Any]", value)  # pragma: allow-cast sequence typed narrowing
+        value_seq = value
         return list(value_seq[:size])
     if isinstance(value, set):
-        value_set = cast("set[Any]", value)  # pragma: allow-cast set typed narrowing
+        value_set = value
         return list(list(value_set)[:size])
     return value
 
@@ -162,7 +157,7 @@ class VizObserverHandlerMixin(ABC):
         full_event = asdict(payload)
         result_value = full_event.get("result")
         if isinstance(result_value, dict):
-            full_event["result"] = _normalize_dict_keys(cast("dict[Any, Any]", result_value))  # pragma: allow-cast dict typed narrowing
+            full_event["result"] = _normalize_dict_keys(result_value)
         sample = {
             "sample_size": self.config.sample_size,
             "sample": _sample_value(payload.result, self.config.sample_size),
@@ -190,7 +185,7 @@ class VizObserverHandlerMixin(ABC):
         self._emit_trace("field_computed", {"type": "field", "id": f"field:{payload.field_key}"}, payload_out)
 
     def on_error(self, event: Event) -> None:
-        payload = cast("ErrorEvent", event.payload)  # pragma: allow-cast typed ErrorEvent payload
+        payload = event.payload
         if not self.config.is_enabled():
             return
         if self._events_emitter is None:
