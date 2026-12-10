@@ -124,7 +124,8 @@ flowchart TD
 引擎 MVP 复现：
 
 ```bash
-uv run python llmanspec/changes/archive/2026-08-02-c20-compute-expr-rowwise-fusion/mvp/repro_nxm_framework_tax.py \
+# 脚本见 git 历史归档件。
+uv run python <git 历史取回的脚本>/mvp/repro_nxm_framework_tax.py \
   --rows 4000 --wide-fields 40 --runs 3
 ```
 
@@ -169,6 +170,6 @@ flowchart TD
 ## 6. 相关链接
 
 - Spec：`llmanspec/specs/execution-compute-rowwise-fusion.feature`
-- 归档 change：`llmanspec/changes/archive/2026-08-02-c20-compute-expr-rowwise-fusion/`
+- 归档 change：`2026-08-02-c20-compute-expr-rowwise-fusion`（见 git 历史）
 - 大形状 RSS（≤10%）：`.tmp/evidence/c20-rowwise-fusion-rss/`（可再生成，不入库）
 - 复现脚本（已入库）：[`docs/doc/releases/repro/c20-workload-shapes/run_ab.py`](repro/c20-workload-shapes/run_ab.py)

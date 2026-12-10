@@ -1,35 +1,30 @@
 ---
 name: llman-sdd-autopilot
-description: 仅手动触发：在已明确规格与人类定理的前提下，驱动选手实现、真实门禁校验与独立只读裁判交叉核验的自治闭环。
+description: 仅手动触发：完成全量定理冲突预检后，驱动实现、硬门禁与独立只读裁判核验的受控自治闭环。
 disable-model-invocation: true
 metadata:
-  version: "0.12.2"
+  version: "0.13.2"
   ethics.risk_level: high
-  ethics.prohibited_actions: 禁止未经用户显式调用擅自启动自治循环；禁止绕过独立裁判自审放行；禁止突破重试上限无限循环；禁止修改 llmanspec/theorems/。
-  ethics.required_evidence: 每轮闭环均须具备 `llman-sdd validate --check --strict`、`llman-sdd theorem check` 与独立只读裁判（llman-sdd-review）无 CRITICAL 的真实结果。
-  ethics.refusal_contract: 遇人类定理冲突、需求存在高风险业务歧义、环境不支持独立子代理或连续失败达到重试上限时立即停机并汇报现场。
-  ethics.escalation_policy: 停机时输出已完成项、失败原因与可选人工决策路径，等待人类介入后再继续。
+  ethics.prohibited_actions: 未经手动触发启动；跳过定理预检；绕过独立裁判；超重试上限；改 theorems/。
+  ethics.required_evidence: 启动前无定理冲突；每轮 `validate <id> --check --strict`、`theorem check --deny-changes --run-verify` 与 `llman-sdd-review` 无 CRITICAL。
+  ethics.refusal_contract: 命中定理冲突、无完整子代理能力或达重试上限时立即停机汇报。
+  ethics.escalation_policy: 停机时输出已完成项、阻塞原因与人工决策选项，等待人类介入。
 ---
 
-# llman-sdd-autopilot：受控自治执行闭环（仅手动触发）
+# llman-sdd-autopilot：受控自治闭环（仅手动触发）
 
-当人类已在专注时段明确了 `llmanspec/specs/` 与 `llmanspec/theorems/`，希望 Agent 持续推进「实现 → 门禁 → 独立裁判复审 → 修复」闭环时，由用户显式调用启动。
+## 1. 启动前预检（写第一行代码前）
 
-## 启动前预检
+1. **全量定理与队列结构预检**：运行 `llman-sdd theorem list`、`llman-sdd theorem check --deny-changes --run-verify` 与 `llman-sdd validate --changes`（此处不加 `--strict`，避免未开始的 `tasks.md` 或未落盘 specs 误锁起步，重点拦截结构/未知依赖 `ERROR` 与 `concurrent spec overlap` 警告）。将全部待执行目标逐一对照活跃项目定理，命中任意冲突**立即停机汇报**。
+2. **图谱确认门检查**：若待执行项涉及新增或变更核心状态机/业务主流程且尚未经人类确认图谱主干，先停机并请人类运行 `llman-sdd studio serve --open` 对齐图谱，获确认后再进入编码；Agent MUST NOT 自行启动 Hub。
+3. **环境与预算确认**：确认支持可运行只读校验命令的独立子代理（否则停机询问人工分步或门禁交接），明确拓扑顺序与最大返工轮次（默认 3 轮）。
 
-1. 检查是否命中 `llmanspec/theorems/` 硬不变量：先运行 `llman-sdd theorem check`。
-2. 检查当前环境是否支持派发独立子代理：若不支持，明确提示无法在单会话中完成无偏独立裁判闭环，询问人类是改为人工分步推进还是只跑到门禁后停机交接。
-3. 明确本次循环的目标范围（指定 change id 或明确的任务目标）与最大返工轮次（默认 3 轮）。
+## 2. 自治闭环
 
-## 闭环步骤
-
-1. **选手实施**：按规格与定理实现代码与测试，编辑与验证严格串行。
-2. **硬门禁核验**：运行 `llman-sdd validate <id> --check --strict`（或项目全量 QA 门禁）与 `llman-sdd theorem check`。失败则定位根因修复，不带病进入审查。
-3. **独立只读裁判审查**：加载并严格执行 `llman-sdd-review`，派发全新只读子代理按多侧面核验 diff、specs、theorems 与真实门禁。
-4. **分流决策**：
-   - 无 `CRITICAL`：闭环达标，汇报结果（是否执行 `llman-sdd change archive <id>` 视用户事先授权而定）。
-   - 存在 `CRITICAL` 且未达重试上限：将中立问题清单交回选手修复，然后回到第 2 步并派发**全新**裁判复审。
-   - 存在 `CRITICAL` 且达到重试上限、或遇人类定理冲突/需求歧义：**立即停机**，完整报告现场与阻塞点，交由人类裁决。
-
----
-> 版本与输出提示：本技能随 `llman-sdd 0.12.2` 生成。若 CLI 报版本漂移，请运行 `llman-sdd init --update` 同步最新技能与托管块；执行任何 `llman-sdd` 子命令后请完整阅读输出中的 `next:` / `hint` / stderr `[NOTE]`。
+1. **实施**：按 `depends_on` 拓扑序推进（已栈式对齐规格的分支可直接进入实现），遵守全部定理编码并测试，编辑与验证严格串行。
+2. **硬门禁**：运行 `llman-sdd validate <id> --check --strict` 与 `llman-sdd theorem check --deny-changes --run-verify`，全绿后再进审查。
+3. **独立裁判**：执行 `llman-sdd-review`，派发全新只读子代理核验项目定理（含语义违背）与门禁证据。
+4. **收敛与归档分流**：
+   - **无 `CRITICAL`**：汇报达标；若已授权 `llman-sdd change archive <id>`，归档后自动重栈下游栈式分支（若下游冲突文件含 `llmanspec/specs/`，立即停机交人类确认语义；其余代码冲突按提示解冲后跑 `llman-sdd change restack <downstream>`）。
+   - **有 `CRITICAL` 且未达上限**：携带问题清单修复后派发全新裁判复审返工改动。
+   - **达上限或遇定理冲突**：立即停机，汇报已完成项、阻塞点与可选方案。

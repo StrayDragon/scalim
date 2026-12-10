@@ -12,7 +12,7 @@
   - 聚合后派生字段: `compute`(推荐) 与 `call_by`(hotfix 口子,受 allowlist 约束)
 
 llmanspec 工件:
-- `llmanspec/changes/yaml-dsl-outputs-aggregate-fields-simplify/`
+- `yaml-dsl-outputs-aggregate-fields-simplify`
 
 ## BREAKING: `aggregate.metrics` → `aggregate.fields`
 

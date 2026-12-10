@@ -13,8 +13,8 @@
 - **BREAKING**: `cache_mode: preload_forever` 的预加载语义收敛: 预加载阶段会复用 `sources.<id>.params` 并透传渲染后的 kwargs(禁用 `$keys/$rows`)
 
 llmanspec 归档变更（含 proposal/design/spec/tasks）:
-- `llmanspec/changes/archive/2026-03-11-yaml-inline-dynamic-params/`
-- `llmanspec/changes/archive/2026-03-11-yaml-loader-params-template/`
+- `git 历史：2026-03-11-yaml-inline-dynamic-params/`
+- `git 历史：2026-03-11-yaml-loader-params-template/`
 
 对应主规范(节选):
 - `llmanspec/specs/demand-dsl.feature`

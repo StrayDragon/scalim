@@ -205,20 +205,20 @@ uv run python docs/doc/releases/repro/c10-workload-shapes/run_ab.py --runs 3
 PYTHONPATH=src .tmp/venvs/py36-scalim/bin/python \
   docs/doc/releases/repro/c10-workload-shapes/run_ab.py --runs 1
 
-# 微扫参
-uv run python llmanspec/changes/archive/2026-08-01-c10-write-precompute-derived-fields/mvp/repro_row_late_vs_eager.py \
+# 微扫参（脚本见 git 历史归档件）
+uv run python <git 历史取回的脚本>/mvp/repro_row_late_vs_eager.py \
   --rows 4000 --derived-fields 40 --runs 3
 
-# 驻留矩阵（仿真）
-uv run python llmanspec/changes/archive/2026-08-01-c10-write-precompute-derived-fields/mvp/run_scale_matrix.py \
+# 驻留矩阵（仿真；同上）
+uv run python <git 历史取回的脚本>/mvp/run_scale_matrix.py \
   --scales smoke,small,medium,large --sim-only
 ```
 
 | 证据 | 位置 |
 |------|------|
 | 本页图表数据 | `docs/doc/assets/data/write-precompute-0.10.json` |
-| 变更归档 | `llmanspec/changes/archive/2026-08-01-c10-write-precompute-derived-fields/` |
-| 规模矩阵基线 | `.../mvp/evidence/baseline-matrix-*.json` |
+| 变更归档 | `2026-08-01-c10-write-precompute-derived-fields`（见 git 历史） |
+| 规模矩阵基线 | `2026-08-01-c10-write-precompute-derived-fields/mvp/evidence/baseline-matrix-*.json`（git 历史） |
 
 ---
 

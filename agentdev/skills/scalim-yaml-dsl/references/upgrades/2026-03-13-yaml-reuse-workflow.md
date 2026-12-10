@@ -13,8 +13,8 @@
 - workflow 可选启用 `cache_pool`: 跨 nodes 共享 `cache_mode: preload_forever` 的预加载结果,并通过 signature + 冲突策略治理复用边界（`share_preload_cache` 已移除）
 
 llmanspec 归档变更（含 proposal/design/spec/tasks）:
-- `llmanspec/changes/archive/2026-03-13-yaml-dsl-imports/`
-- `llmanspec/changes/archive/2026-03-13-yaml-dsl-workflow/`
+- `git 历史：2026-03-13-yaml-dsl-imports/`
+- `git 历史：2026-03-13-yaml-dsl-workflow/`
 
 对应主规范(节选):
 - `llmanspec/specs/yaml-dsl-imports.feature`

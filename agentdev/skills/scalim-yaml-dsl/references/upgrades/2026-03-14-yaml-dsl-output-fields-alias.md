@@ -9,7 +9,7 @@
 - `outputs.*.fields` 支持 YAML alias(list) 与嵌套列表: 会递归展开/flatten,最终归一化为 `field_id` 字符串列表
 
 llmanspec 归档变更（含 proposal/design/spec/tasks）:
-- `llmanspec/changes/archive/2026-03-14-yaml-dsl-output-fields-alias/`
+- `git 历史：2026-03-14-yaml-dsl-output-fields-alias/`
 
 对应主规范(节选):
 - `llmanspec/specs/yaml-dsl-schema.feature`

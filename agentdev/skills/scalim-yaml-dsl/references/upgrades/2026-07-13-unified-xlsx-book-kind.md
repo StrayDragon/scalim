@@ -21,7 +21,7 @@
 - book cell/sheet **budget 已移除**（见 `2026-07-28-remove-book-budget-policy.md`）；勿再配置 `BookBudgetPolicy`
 - 本批次 **不**硬删旧 kind；硬删属后续 BREAKING follow-up
 
-对应 llmanspec change: `llmanspec/changes/archive/2026-07-13-c20-add-unified-xlsx-book-kind/`
+对应 llmanspec change: `git 历史：2026-07-13-c20-add-unified-xlsx-book-kind/`
 
 上游边界: `references/upgrades/2026-07-12-book-write-policy-python-ssot.md`
 

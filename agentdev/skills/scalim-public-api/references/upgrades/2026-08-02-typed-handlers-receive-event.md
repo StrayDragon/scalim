@@ -16,7 +16,7 @@ typed Observer / Hook 回调（`on_field_compute` 等）进程内入参改为完
 | Unchanged | `Event.to_dict()` / JSONL 边界仍输出 builtin `str` 身份 |
 
 规范引用:
-- `llmanspec/changes/c35-typed-handlers-receive-event/`（归档后见 `archive/…`）
+- `c35-typed-handlers-receive-event`
 - `llmanspec/specs/hooks-observability-structure.feature`（r217）
 
 ---

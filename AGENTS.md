@@ -23,7 +23,7 @@
     3. **是否性能、并发、重试、缓存寿命、诊断、安全 allowlist、写策略？** 是 → **Python**（禁止新进 YAML）。
     4. **能否被静默忽略？** 禁止；若 YAML 与 Python 双存在，MUST 文档化覆盖优先级（通常 Python 显式 > YAML > 默认）。
     5. 闭环：更新 capability-matrix + review-checklist 对应行；闭集策略走 Policy SSOT（`StrEnum`）。分类用语见 c40 `evidence-notes.md`（宜留 YAML / 宜收口 Python / 内容调用协议 / 尚待证据）。
-  - Archived track: `llmanspec/changes/archive/2026-07-12-c20-book-write-policy-python-ssot/`、`.../2026-07-12-c30-workflow-shared-book-memory/`、`.../2026-07-13-c15-decide-xlsx-memory-book-role/`、`.../2026-07-13-c20-add-unified-xlsx-book-kind/`、`.../2026-07-13-c25-normalize-xlsx-book-ir-path-presence/`、`.../2026-07-20-c999-remove-deprecated-xlsx-file-memory-kinds/`；后续 shared-book 优化见 `llmanspec/futures/xlsx-file-numeric-type-loss/future.md`。
+  - Archived track（归档件见 git 历史）: `2026-07-12-c20-book-write-policy-python-ssot`、`2026-07-12-c30-workflow-shared-book-memory`、`2026-07-13-c15-decide-xlsx-memory-book-role`、`2026-07-13-c20-add-unified-xlsx-book-kind`、`2026-07-13-c25-normalize-xlsx-book-ir-path-presence`、`2026-07-20-c999-remove-deprecated-xlsx-file-memory-kinds`；后续 shared-book 优化见 `llmanspec/futures/xlsx-file-numeric-type-loss/future.md`。
 - **Python runtime boundary**: code under `src/scalim/` MUST remain compatible with the support window in `ROADMAP.md` (floor 3.10; dev tooling typically newer; see `pyproject.toml`).
 - **Formatting**: Python-only; 4-space indent; line length 140; double quotes (ruff formatter). Use ruff as the source of truth for formatting and linting.
 - **Imports**: inside `src/scalim/` prefer relative imports; avoid `import scalim` / `from scalim...` (tests/scripts/notebooks may import `scalim` directly).

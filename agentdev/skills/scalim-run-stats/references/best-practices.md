@@ -51,6 +51,6 @@
 
 复现 / 钉住 evidence：
 
-`llmanspec/changes/archive/2026-08-08-c50-run-stats-low-drift-observability/mvp/`
+`git 历史：2026-08-08-c50-run-stats-low-drift-observability/mvp/`
 
 本地再跑 JSON（viz 向）：默认 `.tmp/obs-demo/runs/`（仅结果，不入库）。

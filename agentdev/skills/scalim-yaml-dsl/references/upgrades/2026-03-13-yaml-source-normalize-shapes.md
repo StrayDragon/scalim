@@ -10,7 +10,7 @@
 - 新增受控扩展点 `normalize.call_by`(whole-result `Mapping -> Mapping`,受 allowlist 约束)
 
 llmanspec 归档变更（含 proposal/design/spec/tasks）:
-- `llmanspec/changes/archive/2026-03-12-yaml-source-normalize-shapes/`
+- `git 历史：2026-03-12-yaml-source-normalize-shapes/`
 
 对应主规范(节选):
 - `llmanspec/specs/demand-dsl.feature`

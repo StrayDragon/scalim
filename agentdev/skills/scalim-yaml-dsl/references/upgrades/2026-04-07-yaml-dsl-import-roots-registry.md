@@ -17,7 +17,7 @@
 - **别名解析基准**: 当条目配置了 `alias` 时,可在 `imports.*` 中使用 `@/x.yaml` 或 `<alias>:/x.yaml`
 
 llmanspec 归档变更（含 proposal/design/spec/tasks）:
-- `llmanspec/changes/archive/2026-04-07-c41-yaml-dsl-import-roots-registry/`
+- `git 历史：2026-04-07-c41-yaml-dsl-import-roots-registry/`
 
 对应主规范(节选):
 - `llmanspec/specs/yaml-dsl-project-config-schema.feature`

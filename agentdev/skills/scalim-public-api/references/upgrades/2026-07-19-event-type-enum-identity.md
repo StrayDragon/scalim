@@ -16,7 +16,7 @@
 | Unchanged (边界) | `Event.to_dict()` 仍输出 builtin `str` 形式的 `event_type` |
 
 规范引用:
-- `llmanspec/changes/archive/2026-07-19-c0-event-type-enum-identity/`
+- `git 历史：2026-07-19-c0-event-type-enum-identity/`
 - `llmanspec/specs/hooks-observability-structure.feature`
 - `llmanspec/specs/hooks-events.feature`
 

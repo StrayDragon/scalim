@@ -28,4 +28,4 @@
 - 版本亮点总览：`docs/doc/releases/0.20.0/index.md`
 - Python 支持策略与 ratchet：根 `ROADMAP.md`
 - Spec：`llmanspec/specs/yaml-backend-migration`（r102/r466/r551）、`llmanspec/specs/governance-module-organization`（r183/r201）
-- 归档提案：`llmanspec/changes/archive/2026-09-07-c52-modernize-py310-baseline/`、`.../2026-09-08-c53-yaml-dependency-unvendor/`、`.../2026-09-08-c54-vendor-directory-retirement/`
+- 归档提案：`git 历史：2026-09-07-c52-modernize-py310-baseline/`、`git 历史：2026-09-08-c53-yaml-dependency-unvendor/`、`git 历史：2026-09-08-c54-vendor-directory-retirement/`

@@ -14,8 +14,8 @@
 | Unchanged | 业务 sink 输出内容不应因 lite 观测改变（可对拍 CSV/行哈希） |
 
 规范引用:
-- `llmanspec/changes/archive/2026-08-08-c50-run-stats-low-drift-observability/`
-- `llmanspec/changes/archive/2026-08-08-c55-stage-write-attribution/`
+- `git 历史：2026-08-08-c50-run-stats-low-drift-observability/`
+- `git 历史：2026-08-08-c55-stage-write-attribution/`
 - `llmanspec/specs/observability-run-stats.feature`
 - `llmanspec/specs/performance-observability.feature`（r1001 / r1002）
 

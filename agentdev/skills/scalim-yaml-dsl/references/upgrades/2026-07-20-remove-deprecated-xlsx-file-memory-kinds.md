@@ -12,7 +12,7 @@ BREAKING：硬删 YAML book 过渡期别名 `xlsx_file` / `xlsx_memory`（含 `x
 
 **保留（调用面不变）**：`RunOverrides.xlsx_file_single_sheet(...)` 等工厂函数名与签名；内部已改为 pathful / `xlsx.path` 等价构造。
 
-对应 llmanspec change: `llmanspec/changes/archive/2026-07-20-c999-remove-deprecated-xlsx-file-memory-kinds/`
+对应 llmanspec change: `git 历史：2026-07-20-c999-remove-deprecated-xlsx-file-memory-kinds/`
 
 上游：`2026-07-13-unified-xlsx-book-kind.md`、`2026-07-13-normalize-xlsx-book-ir-path-presence.md`
 

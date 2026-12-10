@@ -11,7 +11,7 @@
 - **BREAKING**: init vars 统一为指令节点 `{$init_var: <name>}`;旧写法 `$runtime.<name>`/`{$runtime: <name>}` 不再允许
 
 llmanspec 归档变更（含 proposal/design/spec/tasks）:
-- `llmanspec/changes/archive/2026-03-12-yaml-dsl-micro-tunes/`
+- `git 历史：2026-03-12-yaml-dsl-micro-tunes/`
 
 对应主规范(节选):
 - `llmanspec/specs/demand-dsl.feature`

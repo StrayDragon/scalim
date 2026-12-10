@@ -25,7 +25,7 @@
 本批次 **不提供兼容层/弃用期**：旧 YAML 字段与旧 override 类型会直接失效。
 
 对应 llmanspec change:
-- `llmanspec/changes/archive/2026-07-12-c20-book-write-policy-python-ssot/`
+- `git 历史：2026-07-12-c20-book-write-policy-python-ssot/`
 
 对应主规范(节选):
 - `llmanspec/specs/yaml-dsl-books-resources.feature`

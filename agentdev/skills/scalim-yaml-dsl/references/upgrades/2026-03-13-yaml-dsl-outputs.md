@@ -13,7 +13,7 @@
   - `demand_diagnostics=DemandDiagnosticsPolicy(include_full_error_message=...)`
 
 llmanspec 归档变更（含 proposal/design/spec/tasks）:
-- `llmanspec/changes/archive/2026-03-13-yaml-dsl-outputs/`
+- `git 历史：2026-03-13-yaml-dsl-outputs/`
 
 对应主规范(节选):
 - `llmanspec/specs/yaml-dsl-schema.feature`

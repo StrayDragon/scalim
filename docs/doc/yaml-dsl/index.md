@@ -22,7 +22,7 @@ YAML DSL 的主线演进遵循以下上位原则(后续提案/变更默认不得
 - Upgrade（`lookup_chunk_size` → `LookupChunking`）: `agentdev/skills/scalim-yaml-dsl/references/upgrades/2026-08-09-lookup-chunking-python-ssot.md`
 - 图边 vs 目录（c50：`to_source_id` / overlay 只写 `DemandIr.sources`）: `agentdev/skills/scalim-yaml-dsl/references/upgrades/2026-08-18-source-id-graph-refs.md`
 - 何时用 / 事件自证: `agentdev/skills/scalim-yaml-dsl/references/lookup-chunking-guidance.md`；oracle `ch164_public_api_lookup_chunking`
-- 归档设计/证据: `llmanspec/changes/archive/*-c40-yaml-runtime-policy-boundary/`
+- 归档设计/证据: `*-c40-yaml-runtime-policy-boundary/`（见 git 历史）
 
 提案/评审清单见: [YAML DSL 提案审核清单](review-checklist.md)
 

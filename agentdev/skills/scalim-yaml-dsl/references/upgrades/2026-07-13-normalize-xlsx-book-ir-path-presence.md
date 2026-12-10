@@ -14,7 +14,7 @@ YAML authoring 推荐统一 `xlsx`（见上游）；旧别名硬删见后续 `c9
 
 本批次 **不**合并 workbook/sheetbook 源文件；**不**从 YAML 硬删旧别名（硬删属 follow-up）。
 
-对应 llmanspec change: `llmanspec/changes/archive/2026-07-13-c25-normalize-xlsx-book-ir-path-presence/`
+对应 llmanspec change: `git 历史：2026-07-13-c25-normalize-xlsx-book-ir-path-presence/`
 
 上游: `references/upgrades/2026-07-13-unified-xlsx-book-kind.md`  
 下游硬删: `references/upgrades/2026-07-20-remove-deprecated-xlsx-file-memory-kinds.md`

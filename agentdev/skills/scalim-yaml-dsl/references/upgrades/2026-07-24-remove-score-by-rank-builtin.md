@@ -8,7 +8,7 @@ BREAKING：移除聚合后置派生字段内置 `score_by_rank`（`score = base 
 
 残留 YAML `score_by_rank` 在解析期 **fail-fast**，并提示迁移为 `compute`。
 
-对应 llmanspec change: `llmanspec/changes/archive/2026-07-24-c0-remove-score-by-rank-builtin/`
+对应 llmanspec change: `git 历史：2026-07-24-c0-remove-score-by-rank-builtin/`
 
 历史上下文（aggregate.fields / post fields）: `2026-03-16-yaml-dsl-outputs-aggregate-fields.md`
 

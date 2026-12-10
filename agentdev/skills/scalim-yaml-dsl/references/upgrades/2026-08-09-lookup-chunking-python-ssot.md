@@ -36,5 +36,5 @@ options = DemandRunOptions(
 
 - 何时用 / Observer·Hook 自证：`references/lookup-chunking-guidance.md`
 - 可运行 oracle：`notebooks/marimo/demo_big_data_report/chapters_of_ir/ch164_public_api_lookup_chunking.py`（pytest 主线 `ch164`）
-- Design：`llmanspec/changes/c40-yaml-runtime-policy-boundary/design.md`
+- Design：`c40-yaml-runtime-policy-boundary/design.md`
 - Spec：`llmanspec/specs/yaml-dsl-runtime-policy-boundary`（r1003/r1004/r1005）

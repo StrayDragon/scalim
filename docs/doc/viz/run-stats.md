@@ -42,7 +42,7 @@
 | mid 200k | ~**+2%** | ~**+3%** | ~**+41%** | 双节点 `write>0`；CSV equiv OK |
 | stress 1M | ~**0% ± 噪声** | （通常跳过） | （通常跳过） | `stages_total.write≈7s`；CSV equiv OK |
 
-可复现 harness + 钉住 evidence：[`llmanspec/.../c50-.../mvp/`](repo:llmanspec/changes/archive/2026-08-08-c50-run-stats-low-drift-observability/mvp/README.md?ref)。本地再跑 JSON 默认落在 `.tmp/obs-demo/runs/`（不入库，后续可给 scalim-viz 观测）。
+可复现 harness + 钉住 evidence：`2026-08-08-c50-run-stats-low-drift-observability/mvp/`（见 git 历史）。本地再跑 JSON 默认落在 `.tmp/obs-demo/runs/`（不入库，后续可给 scalim-viz 观测）。
 
 ## 最佳实践（摘要）
 

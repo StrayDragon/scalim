@@ -23,9 +23,9 @@
 
 llmanspec 归档变更（含 proposal/design/spec/tasks）:
 
-- `llmanspec/changes/archive/2026-03-18-c20-workflow-dag-context-passing/`
-- `llmanspec/changes/archive/2026-03-17-c30-workflow-shared-output-containers/`
-- `llmanspec/changes/archive/2026-03-18-c40-workflow-sheetbook-resources/`
+- `git 历史：2026-03-18-c20-workflow-dag-context-passing/`
+- `git 历史：2026-03-17-c30-workflow-shared-output-containers/`
+- `git 历史：2026-03-18-c40-workflow-sheetbook-resources/`
 
 对应主规范(节选):
 

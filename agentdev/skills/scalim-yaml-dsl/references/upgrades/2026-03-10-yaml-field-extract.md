@@ -11,7 +11,7 @@
 - 明确 **不支持** list/tuple 下标（`[1]` 永远表示 key=1，而不是 list index）
 
 llmanspec 归档变更（含 proposal/design/spec/tasks）:
-- `llmanspec/changes/archive/2026-03-10-yaml-field-extract/`
+- `git 历史：2026-03-10-yaml-field-extract/`
 
 对应主规范:
 - `llmanspec/specs/demand-dsl.feature`

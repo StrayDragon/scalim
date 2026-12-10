@@ -1,45 +1,46 @@
 ---
 name: llman-sdd-change
-description: 需要跨会话立项追踪、绑定特性分支、规划多步骤变更或归档收口时使用；清晰的小改动可直接实施，不必强走本流程。
+description: 跨会话立项、多任务 depends_on 依赖规划、绑定 sdd/ 特性分支或 worktree、栈式重栈(restack)、延后(changes_deferred)与 change archive 收口时使用；常规小改直接编码测试。
 metadata:
-  version: "0.12.2"
+  version: "0.13.2"
   ethics.risk_level: medium
-  ethics.prohibited_actions: 禁止在默认分支直接改写 specs；禁止把 change archive 写成 tasks.md 任务项；禁止跳过真实 harness 宣称验证通过。
-  ethics.required_evidence: 收口前须具备干净工作区、specs 已在绑定分支落地（或显式设 needs_specs_change 为 false）及 `llman-sdd validate <id> --check --strict` 真实通过证据。
-  ethics.refusal_contract: 变更目标与人类定理冲突或缺少必要分支绑定前提时拒绝继续并说明缺口。
-  ethics.escalation_policy: 遇到跨变更依赖冲突、高风险合约破坏或收口合并冲突时升级由人类裁决。
+  ethics.prohibited_actions: 默认分支改写 specs；将 change archive 写入 tasks.md；跳过 --check 宣称通过。
+  ethics.required_evidence: 规划前定理核对；干净工作区与 `validate <id> --check --strict` 真实结果。
+  ethics.refusal_contract: 目标与项目定理冲突或缺少分支绑定前提时立即停机上报。
+  ethics.escalation_policy: 批量规划命中定理、依赖或合并冲突时升级人类裁决。
 ---
 
-# llman-sdd-change：可选跨会话变更脚手架
+# llman-sdd-change：轻量规划、栈式依赖与收口
 
-用于中大型、跨会话或需要显式分支与规格落盘追踪的变更；**日常清晰的小改动不需要创建 change 目录**。
+## 1. 规划前先查定理
 
-## 结果导向原则（零多余仪式）
+创建单个或一批 change 前，先运行 `llman-sdd theorem list` 对照全部计划目标与活跃项目定理；存在潜在冲突须在立项阶段暴露给人类裁决。
 
-- `design.md` 与 `tasks.md` 均为**可选工件**：缺席时 `show` 的 `stage-complete` 与 `tasks-done` 自动豁免通过；仅在变更复杂、需要记录方案决策或拆解跨会话清单时再按需创建。
-- 若编写 `tasks.md`：**只列实现与验证任务**，`change archive` 是收口流水线步骤，**不得列为任务**；涉及前后对比的完成判据须注明在 change 特性分支上相对 merge-base 测量，重构类任务须对比测试用例数。
+## 2. 自由工作区与延后纪律
 
-## 标准推进步骤
+- `llmanspec/changes/<id>/` 仅 `proposal.md` 为必需文件（自由正文 + frontmatter）；`design.md`、`tasks.md`、草图、原型脚本或交互式 HTML 均可选。
+- 若使用 `tasks.md`：只列实现与验证项（收口 `change archive` 为流水线步骤，不得列为待办）；前后对比类判据须在特性分支相对 `merge-base` 测量，重构任务须核对测试用例数。
+- **延后（移动即语义）**：直接 `mv llmanspec/changes/<id> llmanspec/changes_deferred/`（零改原 `proposal.md`），并同步清理活跃提案指向它的 `depends_on`；移回重启时再统一修订。
 
-1. **立项与分支绑定**：
-   - 创建提案：`llman-sdd change new <id>`（或 `--from "<描述>"` 自动派生）
-   - 干净工作树下绑定特性分支：`llman-sdd change start <id>`（并行多任务可加 `--worktree`）
-2. **落地 specs 与实现**：
-   - 需要修改行为合约时，在绑定分支上按 `llman-sdd-specs` 编辑 `llmanspec/specs/*.feature` 并提交；不改合约则在 `proposal.md` frontmatter 设置 `needs_specs_change: false`。
-   - 实施代码与测试，编辑与验证命令保持串行。
-3. **验证阶梯与独立审查**：
-   - 逐级验证：定向单测 → 定向 BDD → `llman-sdd validate <id> --check --strict`（`validate` 缺省只跑结构门，真实 harness 证据必须带 `--check`）。
-   - 收口前加载 `llman-sdd-review` 走独立裁判审查（选手不得自审放行）。
-4. **查看状态与差异**：
-   - 状态总览：`llman-sdd show <id>`、`llman-sdd list`、`llman-sdd graph <id>`
-   - 变更范围：`llman-sdd change diff <id>`
+## 3. 标准推进流
 
-## 按需子手册
+1. **立项与栈式绑定**：
+   - `llman-sdd change new <id>`（或 `--from "<描述>"`）起草 `proposal.md`。
+   - 默认分支草拟后先 `git commit` 草案保持工作树干净，再运行 `llman-sdd change start <id>`（并行加 `--worktree`，预演加 `--dry-run`），约定 `sdd/` 分支前缀。
+   - `depends_on` 恰有唯一已绑定活跃前驱时自动从前驱分支栈式分叉（可用 `--no-stack` 或 `--base <branch>` 覆写；菱形多前驱零写入拒绝）。`--worktree` 模式下建议先提交绑定元数据以免阻塞下游重栈。
+2. **先对齐规格再实现**：
+   - 仅高层边界、状态、流程或决策矩阵变化时在绑定分支更新 `llmanspec/specs/`，否则在 `proposal.md` 置 `needs_specs_change: false`。
+   - 可先仅提交规格改动，跑 `llman-sdd validate --specs --strict` + `llman-sdd studio validate --specs`；需要图谱预览时提示人类运行 `llman-sdd studio serve --open`。实现阶段编辑与验证串行。
+3. **重栈与并发检查**：
+   - 上游推进或冲突恢复时运行 `llman-sdd change restack <id>`（支持 `--onto <branch>` / `--dry-run`）。
+   - 同级无依赖活跃分支不得并发修改同一 `.feature`（`llman-sdd validate --changes` 会报 `concurrent spec overlap`）。
+4. **常用查询**：`llman-sdd list`、`llman-sdd graph --output human`、`llman-sdd show <id>`、`llman-sdd change diff <id>`。
+
+## 4. 按需子手册与收尾门禁
 
 | 场景 | 子手册 |
 | --- | --- |
-| 只把想法记成 `proposal.md`（不建 `tasks.md`、不改 specs、不切分支） | 读取 `playbooks/draft.md` |
-| 独立审查通过后执行合并与归档收口 | 读取 `playbooks/archive.md` |
+| 仅沉淀排期草案（不切分支、不改 specs） | `playbooks/draft.md` |
+| 独立裁判通过后合并删盘与级联重栈收口 | `playbooks/archive.md` |
 
----
-> 版本与输出提示：本技能随 `llman-sdd 0.12.2` 生成。若 CLI 报版本漂移，请运行 `llman-sdd init --update` 同步最新技能与托管块；执行任何 `llman-sdd` 子命令后请完整阅读输出中的 `next:` / `hint` / stderr `[NOTE]`。
+- **收尾必检**：逐级验证至 `llman-sdd validate <id> --check --strict` + `llman-sdd theorem check --deny-changes --run-verify`，再调用 `llman-sdd-review` 完成独立只读裁判核验。

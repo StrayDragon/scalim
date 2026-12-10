@@ -2,7 +2,7 @@
 
 > **状态**：notplan 选型备忘，不是 active change。不改运行时、不引入依赖。
 > **触发**：姊妹仓 xylitol 调研 Fory 时对照到本仓「宽表 / 多语言数据层」是否该接 Fory。
-> **转正门槛**：出现「非 Python 的表数据生产者/消费者」或「必须跨语言读 IR 快照」的真实需求后再 `llman-sdd-propose`。
+> **转正门槛**：出现「非 Python 的表数据生产者/消费者」或「必须跨语言读 IR 快照」的真实需求后，再用 `llman-sdd-change` 立项。
 
 ## 决策
 

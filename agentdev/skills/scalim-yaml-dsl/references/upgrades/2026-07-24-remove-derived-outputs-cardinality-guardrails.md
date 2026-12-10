@@ -17,7 +17,7 @@ BREAKING：派生输出（derived outputs）的**基数护栏体系**整体移�
 
 指纹（`fingerprint_parts`）会少若干行——meta sheet 对拍值会变，属显式破坏。
 
-对应 llmanspec change: `llmanspec/changes/archive/2026-07-24-c15-remove-derived-outputs-cardinality-guardrails/`
+对应 llmanspec change: `git 历史：2026-07-24-c15-remove-derived-outputs-cardinality-guardrails/`
 
 历史上下文（引入护栏的批次）: `2026-03-13-derived-outputs-set-aggregations.md`
 

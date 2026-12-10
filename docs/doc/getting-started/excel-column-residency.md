@@ -196,5 +196,5 @@ chunked 只对「无 composition 的 IR 列式 Excel（`streaming=False`）」�
 - Upgrade 卡：`agentdev/skills/scalim-yaml-dsl/references/upgrades/2026-08-11-output-write-layout.md`
 - 并行调参：[`parallel-modes.md`](../architecture/parallel-modes.md)
 - Perf 判断链路：`llmanspec/notplan/2026-08-11-perf-roi-judgment-chain.md`
-- Advisory 研究（搁置实现）：`llmanspec/notplan/c40-output-write-layout-advisory/`
-- 历史证据：原 `2026-07-12-c0-*` 变更目录已冻结，见 `llmanspec/changes/archive/freezed_changes.7z.archived`（含 `c0-streaming-column-excel-sink`、`c0-streaming-column-excel-multi-batch`、`c0-column-excel-sink-column-residency`）
+- Advisory 研究（搁置实现）：`llmanspec/changes_deferred/c10-output-write-strategy/research/`
+- 历史证据：原 `2026-07-12-c0-*` 变更目录已冻结，归档件见 git 历史（含 `c0-streaming-column-excel-sink`、`c0-streaming-column-excel-multi-batch`、`c0-column-excel-sink-column-residency`）

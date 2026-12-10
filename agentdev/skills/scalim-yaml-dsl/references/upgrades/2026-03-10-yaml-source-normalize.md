@@ -10,7 +10,7 @@
 - 归一化发生在 `extract` 之前;`extract` 仍然只负责从“单条 row value”里取字段
 
 llmanspec 归档变更(含 proposal/design/spec/tasks):
-- `llmanspec/changes/archive/2026-03-10-yaml-source-normalize/`
+- `git 历史：2026-03-10-yaml-source-normalize/`
 
 对应主规范:
 - `llmanspec/specs/demand-dsl.feature`
