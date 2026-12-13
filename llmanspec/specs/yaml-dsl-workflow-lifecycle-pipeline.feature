@@ -61,3 +61,23 @@
       假如 同一份 demand 结构与同一份 effective outputs/resources
       当 系统在 preflight 与 runtime compile 两个边界分别判断是否触发某个 inferable check
       那么 两处的触发判定 MUST 一致（不得出现一处触发而另一处不触发的 drift）
+
+  @req:r1124
+  规则: workflow 生命周期阶段管线状态机
+    系统 SHALL 以 0 步 `@state` 图谱表达 workflow 生命周期阶段管线：parse、structural preload、effective merge、preflight 与首个错误出口。
+    每条迁移边 MUST 在 `条件` 列挂载可解析的 `@req` 锚点；状态机只表达阶段顺序，不重复 r131/r373/r571/r679/r719 的细节。
+
+    @state
+    场景大纲: workflow 生命周期阶段管线
+      例子:
+        | 当前 | 触发 | 目标 | 条件 |
+        | [开始] | 开始 workflow 生命周期 | parse | @req:r131 |
+        | [开始] | 非法 workflow 输入 | [终止:输入错误] | @req:r131 |
+        | parse | 解析成功 | structural preload | @req:r131 |
+        | parse | 解析失败 | [终止:首个错误] | @req:r131 |
+        | structural preload | 结构预加载成功 | effective merge | @req:r373 |
+        | structural preload | 结构预加载失败 | [终止:首个错误] | @req:r373 |
+        | effective merge | 合并成功 | preflight | @req:r571 |
+        | effective merge | 合并失败 | [终止:首个错误] | @req:r571 |
+        | preflight | 所有 run 通过 | [结束:通过] | @req:r679 |
+        | preflight | 首个 run 失败 | [终止:首个错误] | @req:r679 |

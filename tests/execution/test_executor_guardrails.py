@@ -1,3 +1,8 @@
+"""Runtime guardrails 处置测试.
+
+`@llmanspec:req:r1126`
+"""
+
 from typing import Any, Dict, Hashable, List, Optional, Set, Tuple
 
 import pytest

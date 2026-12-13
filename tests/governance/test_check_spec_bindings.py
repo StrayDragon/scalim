@@ -132,3 +132,20 @@ def test_incremental_passes_with_anchor(tmp_path: Path) -> None:
     test_file.write_text('"""' + anchor + '"""\n', encoding="utf-8")
     result = _run(tmp_path, "--require-new-anchors", "--base", "HEAD")
     assert result.returncode == 0
+
+
+_GRAPH_TABLE_TEXT = (
+    "\n    @flow\n    场景大纲: 流程\n      例子:\n"
+    "        | 当前步骤 | 分支 | 下一步 | 条件 |\n"
+    "        | [开始] | 入口 | 结束 | @req:r1 |\n"
+)
+
+
+def test_graph_table_refs_do_not_count_as_new_reqs(tmp_path: Path) -> None:
+    _write_repo(tmp_path, '"""对应 specs: `demo` r1"""\n')
+    _init_repo(tmp_path)
+    specs = tmp_path / "llmanspec" / "specs" / "demo.feature"
+    specs.write_text(_SPEC_TEXT + _GRAPH_TABLE_TEXT, encoding="utf-8")
+    result = _run(tmp_path, "--require-new-anchors", "--base", "HEAD")
+    assert result.returncode == 0
+    assert "新增 0 需求" in result.stdout

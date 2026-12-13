@@ -1,3 +1,8 @@
+"""Performance metrics tests.
+
+`@llmanspec:req:r68`
+"""
+
 import json
 
 from scalim.ob.perf_metrics import (

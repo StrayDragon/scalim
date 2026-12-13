@@ -57,3 +57,12 @@
     场景: 验收示例
       当 维护者查找 README 受控示例的行为合约
       那么 MUST 能定位到 `governance-readme-examples`（注入/图）与 `examples-marimo`（套件/gate），且本 capability 不重复定义其示例语义
+
+  @req:r1118
+  规则: 术语旧词清扫门禁
+    旧词短语以 `scripts/check-glossary-sweep.py` 的清单为 SSOT；仓库正文（`llmanspec/specs/`、AGENTS、docs 手工页、生成器 SSOT）MUST NOT 残留旧词短语（`llmanspec/glossary/` 与历史归档除外）。
+    `scripts/check-glossary-sweep.py` MUST 以退出码非零报告任何旧词命中，并在 `just llmanspec-check` 中执行。
+
+    场景: 验收示例
+      当 运行 `scripts/check-glossary-sweep.py --check`
+      那么 旧词命中数 MUST 为 0（`llmanspec/glossary/` 与历史归档 `changes_deferred/`、`notplan/`、`futures/` 除外）

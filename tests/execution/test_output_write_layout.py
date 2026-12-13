@@ -1,4 +1,7 @@
-"""OutputWriteLayout resolve + factory mapping tests."""
+"""OutputWriteLayout resolve + factory mapping tests.
+
+`@llmanspec:req:r1121`
+"""
 
 from pathlib import Path
 

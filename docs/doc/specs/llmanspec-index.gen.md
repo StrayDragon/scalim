@@ -11,7 +11,7 @@ Sources:
 
 说明:
 - 本页仅做“索引与链接”,不把 `llmanspec/specs/**` 作为站点页面.
-- 规范本体以仓库文件为准,请通过代码链接打开.
+- 规格本体以仓库文件为准,请通过代码链接打开.
 
 ## Specs
 
@@ -114,6 +114,11 @@ Sources:
 - Title: execution-structure
 - Source: [execution-structure.feature](repo:llmanspec/specs/execution-structure.feature)
 - Summary: 定义 execution 层的模块拆分与入口契约,并明确统一 IR 编排入口(如 `run_ir`)的边界,确保执行编排对 DSL 配置解耦且行为在重构后保持兼容. [rev:c25]
+
+### `governance-capability-map`
+- Title: governance-capability-map
+- Source: [governance-capability-map.feature](repo:llmanspec/specs/governance-capability-map.feature)
+- Summary: 提供 llmanspec 的 L0 端到端主干流程与 L1 能力层索引，作为其余 107 个能力规格的稳定挂图入口；L2 能力级状态机/决策表按明确目标落地，未评估的能力保持规格+测试。
 
 ### `governance-docs`
 - Title: governance-docs

@@ -1,3 +1,8 @@
+"""Workflow 生命周期与 preflight 测试.
+
+`@llmanspec:req:r1124`
+"""
+
 from pathlib import Path
 from typing import FrozenSet
 

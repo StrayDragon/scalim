@@ -110,7 +110,7 @@
       当 workflow YAML 包含 `workflow.options.cache_pool`
       那么 系统 MUST fail-fast
       当 workflow YAML 包含 `workflow.options.share_preload_cache`
-      那么 系统 MUST fail-fast 报错（提示迁移到 runtime cache_pool preset） NOTE: cache pool 的语义(冲突策略/生命周期/预算/可观测性)由 `workflow-cache-pool` 能力规范定义.
+      那么 系统 MUST fail-fast 报错（提示迁移到 runtime cache_pool preset） NOTE: cache pool 的语义(冲突策略/生命周期/预算/可观测性)由 `workflow-cache-pool` 能力规格定义.
   @req:r227
   规则: workflow entrypoints MUST be importable under the minimal supported environment
     系统 MUST 保证在 Python 3.10 + `typing-extensions>=4.4` 的最小依赖环境中, workflow 入口实现模块可被导入: - `scalim.dsl.yaml_dsl.workflow_entrypoints` 系统 MUST 确保该 import 不依赖 `openpyxl`/`pandas` 等可选依赖。

@@ -282,6 +282,13 @@ llmanspec-check:
     source "{{ justfile_directory() }}/scripts/qa-step.sh"
     export QA_VERBOSE="{{ QA_VERBOSE }}"
 
+    quiet_flag=""
+    if [ "$(qa_level)" != "2" ]; then
+        quiet_flag="--quiet"
+    fi
+    qa_step "check-spec-graph-anchors" uv {{ UV_OPTIONS }} run python scripts/check-spec-graph-anchors.py --check $quiet_flag
+    qa_step "check-glossary-sweep" uv {{ UV_OPTIONS }} run python scripts/check-glossary-sweep.py --check $quiet_flag
+
     if command -v llman-sdd >/dev/null 2>&1; then
         if [ "$(qa_level)" -eq 0 ]; then
             # L0 静默: qa_step 捕获, 通过仅 [pass] 行, 失败全量 dump
@@ -339,6 +346,30 @@ check-spec-bindings-incremental BASE="HEAD":
     source "{{ justfile_directory() }}/scripts/qa-step.sh"
     export QA_VERBOSE="{{ QA_VERBOSE }}"
     qa_step "check-spec-bindings-incremental" uv {{ UV_OPTIONS }} run python scripts/check-spec-bindings.py --require-new-anchors --base "{{ BASE }}"
+
+# 检查: 图谱大纲 @state/@flow 边锚点与 @req 悬空
+check-spec-graph-anchors:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    source "{{ justfile_directory() }}/scripts/qa-step.sh"
+    export QA_VERBOSE="{{ QA_VERBOSE }}"
+    quiet_flag=""
+    if [ "$(qa_level)" != "2" ]; then
+        quiet_flag="--quiet"
+    fi
+    qa_step "check-spec-graph-anchors" uv {{ UV_OPTIONS }} run python scripts/check-spec-graph-anchors.py --check $quiet_flag
+
+# 检查: llmanspec 术语旧词清扫 (术语表别名/历史归档除外)
+check-glossary-sweep:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    source "{{ justfile_directory() }}/scripts/qa-step.sh"
+    export QA_VERBOSE="{{ QA_VERBOSE }}"
+    quiet_flag=""
+    if [ "$(qa_level)" != "2" ]; then
+        quiet_flag="--quiet"
+    fi
+    qa_step "check-glossary-sweep" uv {{ UV_OPTIONS }} run python scripts/check-glossary-sweep.py --check $quiet_flag
 
 # 工具: 统一主包/子包/前端版本 (默认 dry-run; 需要 YES 才执行)
 bump-versions VERSION="" CONFIRM="":

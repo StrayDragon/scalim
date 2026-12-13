@@ -50,7 +50,7 @@ _REPO_ROOT = Path(__file__).resolve().parents[1]
 _SCAN_DIRS = ("tests", "src", "scripts")
 _SKIP_DIRS = frozenset({"llmanspec", ".tmp", "__pycache__", ".venv", "node_modules", ".git"})
 
-_REQ_TAG_RE = re.compile(r"@req:(r\d+)\b")
+_REQ_TAG_LINE_RE = re.compile(r"^@req:(r\d+)(?:\s+@[A-Za-z_][\w-]*)*$")
 _SCENARIO_RE = re.compile(r"^\s*(?:场景|Scenario)(?:大纲|Outline)?\s*:\s*(.+?)\s*$")
 _ANCHOR_RE = re.compile(r"@llmanspec:req:(r\d+)(?:#(?:\"([^\"]+)\"|(\S+)))?")
 _SPECS_LINE_RE = re.compile(r"对应\s*specs?\s*:\s*(.*)")
@@ -101,7 +101,7 @@ def load_spec_index(root: Path) -> SpecIndex:
         scenes: dict[str, set[str]] = {}
         current: str | None = None
         for line in path.read_text(encoding="utf-8").splitlines():
-            tag = _REQ_TAG_RE.search(line)
+            tag = _REQ_TAG_LINE_RE.match(line.strip())
             if tag:
                 current = tag.group(1)
                 reqs.add(current)
@@ -271,7 +271,7 @@ def added_reqs(root: Path, base: str) -> set[str] | None:
     added: set[str] = set()
     for line in result.stdout.splitlines():
         if line.startswith("+") and not line.startswith("+++"):
-            match = re.search(r"@req:(r\d+)", line)
+            match = _REQ_TAG_LINE_RE.match(line[1:].strip())
             if match:
                 added.add(match.group(1))
     return added

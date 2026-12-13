@@ -46,3 +46,23 @@
       那么 resolver MUST fail-fast
       当 引用包含 `__` 相关属性(例如 `pkg.mod:Obj.__class__`)
       那么 resolver MUST fail-fast
+
+  @req:r1125
+  规则: allowlist 准入决策表
+    系统 SHALL 以 0 步 `@decision_table` 表达 allowlist 准入判定：trusted-mode、env gate、模块/函数 allowlist 与结论。
+    决策表 MUST 与 resolver 构造 + compiler allowlist 校验（`_ensure_allowlist`）语义一致；denylist 遍历由 r553 约束，不在本表重复。
+
+    @decision_table
+    场景大纲: allowlist 准入判定
+      例子:
+        | trusted_mode | env_gate | modules | functions | 结论 |
+        | strict | off | explicit | explicit | allow |
+        | strict | off | * | explicit | fail-fast（模块通配符需 trusted-mode） |
+        | strict | off | explicit | * | fail-fast（函数通配符始终拒绝） |
+        | strict | off | missing | missing | fail-fast（compiler allowlist 缺失） |
+        | strict | off | missing | explicit | allow |
+        | strict | off | explicit | missing | allow |
+        | trusted | off | * | missing | fail-fast（trusted 需 env gate） |
+        | trusted | on | * | missing | allow（denylist 仍生效） |
+        | trusted | on | explicit | missing | fail-fast（trusted 仅允许 * + 无函数） |
+        | trusted | on | * | explicit | fail-fast（trusted 不允许混用） |

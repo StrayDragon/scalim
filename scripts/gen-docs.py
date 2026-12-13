@@ -581,7 +581,7 @@ def _render_llmanspec_index(repo_root: Path) -> str:
         "",
         "说明:",
         "- 本页仅做“索引与链接”,不把 `llmanspec/specs/**` 作为站点页面.",
-        "- 规范本体以仓库文件为准,请通过代码链接打开.",
+        "- 规格本体以仓库文件为准,请通过代码链接打开.",
         "",
         "## Specs",
     ]

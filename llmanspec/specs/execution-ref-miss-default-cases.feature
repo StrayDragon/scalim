@@ -52,3 +52,22 @@
       假如 某 ref 字段声明 `value_cast: int`
       当 relation miss
       那么 写回值 MUST 为 `0`
+
+  @req:r1127
+  规则: ref miss default 决策表
+    系统 SHALL 以 0 步 `@decision_table` 表达 ref 字段 relation miss 时的写回决策：relation 声明、lookup 结果、default 声明与 case 形状 → 命中值 / default 值 / None / fail-fast。
+    决策表 MUST 与 `_resolve_ref_default_value_on_relation_miss` 的 first-match 语义及 schema/strict 校验一致；`fail-fast` 行由 schema 校验兑现，运行期不重复。
+
+    @decision_table
+    场景大纲: ref miss default 写回决策
+      例子:
+        | relation | lookup | default | case_shape | 结论 |
+        | present | hit | present | relation_miss_literal | 命中值（即使 None） |
+        | present | hit | absent | none | 命中值（即使 None） |
+        | present | miss | present | relation_miss_literal | literal 经 value_cast |
+        | present | miss | present | relation_miss_call_by | call_by 结果经 value_cast |
+        | present | miss | present | no_match | None（无匹配 case） |
+        | present | miss | absent | none | None |
+        | absent | n/a | present | relation_miss_literal | fail-fast（default 仅允许 relation 字段） |
+        | present | n/a | present | invalid_one_of | fail-fast（literal/call_by 二选一） |
+        | present | n/a | present | invalid_call_by_no_parens | fail-fast（call_by 必须含 ()） |

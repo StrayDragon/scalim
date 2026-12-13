@@ -69,3 +69,28 @@
       假如 guardrails 启用且某个字段的 value_cast 抛出异常
       当 loader 尝试提取并转换该字段
       那么 系统 MUST 捕获异常并按 guardrails.mode 处理
+
+  @req:r1126
+  规则: guardrails 违规处置决策表
+    系统 SHALL 以 0 步 `@decision_table` 表达 guardrails 违规处置：enabled、mode、违规类型与 per-scope 覆盖 → no-op / record / fail-fast。
+    决策表 MUST 与 `GuardrailsPolicy.effective_*_mode` 及 loader/relations/compute 处置语义一致；callable preflight 与 loader 契约违规 MUST 始终 fail-fast。
+
+    @decision_table
+    场景大纲: guardrails 违规处置
+      例子:
+        | enabled | mode | violation | override | 结论 |
+        | false | - | any | - | no-op（默认行为不变） |
+        | true | quiet | callable_preflight | - | fail-fast（preflight 不被降级） |
+        | true | quiet | loader_contract | - | fail-fast（契约违规不被 quiet 覆盖） |
+        | true | quiet | required_field | none | record+continue |
+        | true | quiet | relations | none | record+continue |
+        | true | quiet | transform | none | record+continue |
+        | true | quiet | transform | fast_fail | fail-fast（override） |
+        | true | quiet | compute | none | record+continue |
+        | true | quiet | compute | fast_fail | fail-fast（override） |
+        | true | fast_fail | required_field | none | fail-fast |
+        | true | fast_fail | relations | none | fail-fast |
+        | true | fast_fail | transform | none | fail-fast |
+        | true | fast_fail | transform | quiet | record+continue（override） |
+        | true | fast_fail | compute | none | fail-fast |
+        | true | fast_fail | compute | quiet | record+continue（override） |

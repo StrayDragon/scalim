@@ -48,3 +48,29 @@
     场景: 验收示例
       当 未设 output_write_layout 的历史 streaming/residency 组合
       那么 concrete sink 类型 MUST 与变更前一致
+
+  @req:r1121
+  规则: Effective layout 决策表
+    系统 SHALL 以 0 步 `@decision_table` 表达未设显式 `output_write_layout` 时的 effective layout 推导；前 4 列为条件，末列为唯一结论。
+    决策表 MUST 与 `resolve_output_write_layout` / `validate_output_write_layout_combos` 的既有语义一致；显式 layout 优先级与 YAML 禁止字段由 r1102/r1105 约束，不在本表重复。
+
+    @decision_table
+    场景大纲: effective layout 推导
+      例子:
+        | 格式 | 流式 | 驻留 | 组合 | 结论 |
+        | excel | true | buffered | no | row_stream |
+        | excel | true | chunked | no | fail-fast（CHUNKED 仅列式） |
+        | excel | true | buffered | yes | row_stream |
+        | excel | true | chunked | yes | fail-fast（composition 与 CHUNKED 互斥） |
+        | excel | false | buffered | no | column_buffered |
+        | excel | false | chunked | no | column_chunked |
+        | excel | false | buffered | yes | row_stream |
+        | excel | false | chunked | yes | fail-fast（composition 与 CHUNKED 互斥） |
+        | csv | true | buffered | no | row_stream |
+        | csv | true | chunked | no | row_stream |
+        | csv | true | buffered | yes | row_stream |
+        | csv | true | chunked | yes | fail-fast（composition 与 CHUNKED 互斥） |
+        | csv | false | buffered | no | column_buffered |
+        | csv | false | chunked | no | column_buffered |
+        | csv | false | buffered | yes | row_stream |
+        | csv | false | chunked | yes | fail-fast（composition 与 CHUNKED 互斥） |

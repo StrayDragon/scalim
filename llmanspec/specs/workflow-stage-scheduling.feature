@@ -62,3 +62,26 @@
     场景: 验收示例
       当 维护者打开性能对比材料
       那么 MUST 能在开头看到“非 benchmark”的声明与局限性说明
+
+  @req:r1122
+  规则: stage 调度生命周期状态机
+    系统 SHALL 以 0 步 `@state` 图谱表达 workflow 调度生命周期：读取 scheduler preset、stage 推导、调度、屏障等待与完成/失败出口。
+    每条迁移边 MUST 在 `条件` 列挂载可解析的 `@req` 锚点；状态机只表达生命周期，不重复 r99/r341/r463/r548 的细节。
+
+    @state
+    场景大纲: stage 调度生命周期
+      例子:
+        | 当前 | 触发 | 目标 | 条件 |
+        | [开始] | 读取 scheduler preset | 读取 preset | @req:r99 |
+        | [开始] | scheduler preset 非法 | [终止:配置错误] | @req:r99 |
+        | 读取 preset | preset=pipeline | 调度中 | @req:r99 |
+        | 读取 preset | preset=stage_barrier | stage 推导 | @req:r99 |
+        | stage 推导 | DAG 有环 | [终止:编译错误] | @req:r463 |
+        | stage 推导 | DAG 无环 | 调度中 | @req:r463 |
+        | 调度中 | 节点就绪且无屏障 | 启动节点 | @req:r99 |
+        | 调度中 | stage_barrier 且当前 stage 未全终态 | 等待屏障 | @req:r341 |
+        | 调度中 | 所有节点终态 | [结束:完成] | @req:r548 |
+        | 等待屏障 | 当前 stage 全终态 | 调度中 | @req:r341 |
+        | 等待屏障 | 当前 stage 未全终态 | 等待屏障 | @req:r341 |
+        | 启动节点 | 节点成功 | 调度中 | @req:r548 |
+        | 启动节点 | 节点失败 | 调度中 | @req:r548 |

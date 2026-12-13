@@ -46,9 +46,18 @@
       那么 后续测试计划 MUST 包含 compile phase 不抢跑的覆盖
   @req:r1115
   规则: 规格绑定引用 MUST 可解析
-    `tests/`、`src/`、`scripts/` 中出现的规格引用(`@llmanspec:req:rN`、`对应 specs:` 说明行、反引号需求编号、断言消息中的 `[rN]`、中文散文中的裸编号、测试函数名中的 `test_rN_`)MUST 能解析到现存的 capability、需求或场景。数据值(`run_id="r1"`、`r1: &r1`、`id: r1`)MUST NOT 视为规格引用。无法解析的引用 MUST 视为悬空,并由 `check-spec-bindings` 门禁失败。
+    `tests/`、`src/`、`scripts/` 中出现的规格引用(`@llmanspec:req:rN`、`对应 specs:` 说明行、反引号规则编号、断言消息中的 `[rN]`、中文散文中的裸编号、测试函数名中的 `test_rN_`)MUST 能解析到现存的 capability、规则或场景。数据值(`run_id="r1"`、`r1: &r1`、`id: r1`)MUST NOT 视为规格引用。无法解析的引用 MUST 视为悬空,并由 `check-spec-bindings` 门禁失败。
 
     场景: 验收示例
       假如 测试或源码中出现规格引用
       当 执行 `check-spec-bindings` 门禁
       那么 无法解析的引用 MUST 使门禁失败
+
+  @req:r1119
+  规则: 图谱锚点门禁
+    `@state`/`@flow` 图谱大纲的每个数据行 MUST 在 `条件` 列挂载可解析的 `@req:rN` 锚点；`@decision_table` MUST 位于挂 `@req` 的规则块内。
+    `scripts/check-spec-graph-anchors.py` MUST 以退出码非零报告未锚定边或悬空 `@req` 引用，并在 `just llmanspec-check` 中执行。
+
+    场景: 验收示例
+      当 运行 `scripts/check-spec-graph-anchors.py --check`
+      那么 未锚定边数与悬空引用数 MUST 均为 0

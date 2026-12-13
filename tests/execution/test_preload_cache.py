@@ -1,3 +1,8 @@
+"""PreloadCache 并发与生命周期测试.
+
+`@llmanspec:req:r1123`
+"""
+
 import logging
 import threading
 

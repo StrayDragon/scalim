@@ -1,3 +1,8 @@
+"""YAML resolver allowlist 边界测试.
+
+`@llmanspec:req:r1125`
+"""
+
 import logging
 import math
 
