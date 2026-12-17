@@ -75,3 +75,4 @@
       假如 RouterRowSink 持有带 discard 的 route/meta sinks
       当 调用 router.discard
       那么 MUST 各转发一次；再次 discard MUST 幂等且 MUST NOT close promote
+

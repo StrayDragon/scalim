@@ -66,3 +66,4 @@
       假如 输入为一份混合日志文件（JSONL records + 非 JSON 行）
       当 用户运行 `scalim-cli log fmt <file>` 与 `scalim-cli log summarize <file> --budget-chars=<n>`
       那么 CLI MUST 忽略非 JSON 行并输出 human-friendly 格式
+

@@ -52,3 +52,4 @@
     场景: 验收示例
       当 effective layout 为 row_stream 或 column_* 且走文件 sink 工厂
       那么 系统 MUST 选用与 layout 匹配的 IRowSink 或 IColumnSink 实现（详见 runtime-output-write-layout）
+

@@ -195,3 +195,4 @@
       假如 ExcelSink 已 write 若干行但尚未成功 close
       当 调用 discard
       那么 最终 output_path MUST NOT 存在；Scalim temp MUST best-effort 清理
+

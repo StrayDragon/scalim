@@ -18,3 +18,18 @@
       假如 启用了 adaptive 任务 timeout
       当 某个 loader/用户任务长时间无返回
       那么 系统 MUST 抛出明确的 timeout 异常
+
+  @req:r1140
+  规则: adaptive 护栏决策表
+    系统 SHALL 以 0 步 `@decision_table` 表达 max_workers hard cap 与任务等待超时的处置结论。
+    决策表 MUST 与显式上限裁剪并告警、默认并发与超时 fail-fast 契约一致。
+
+    @decision_table
+    场景大纲: adaptive 护栏处置
+      例子:
+        | max_workers | 等待超时 | 结论 |
+        | 未显式设置 | any | 使用默认并发，不触发 hard cap |
+        | 显式设置且不超过上限 | any | 使用显式值 |
+        | 显式设置且超过上限 | any | 裁剪到 hard cap 并告警 |
+        | 显式设置 | 已配置超时 | 任务等待超时后 fail-fast |
+        | 显式设置 | 未配置超时 | 不启用等待超时 |

@@ -70,3 +70,18 @@
       那么 `raise` MUST 使用 `from exc`
       当 代码使用 `raise ... from None`
       那么 相邻注释 MUST 说明为何在此边界抑制 cause 链
+
+  @req:r1146
+  规则: 错误分类决策表
+    系统 SHALL 以 0 步 `@decision_table` 表达错误来源、用户可感知与敏感信息组合下的异常处置结论。
+    决策表 MUST 与单根异常、稳定异常类型、脱敏 message 与共享常量契约一致。
+
+    @decision_table
+    场景大纲: 错误分类处置
+      例子:
+        | 错误来源 | 用户可感知 | 敏感信息 | 结论 |
+        | 框架内部 | 否 | any | 内部异常子类（不暴露 message） |
+        | 用户配置 | 是 | 无 | 稳定异常类型 + 诊断字段 |
+        | 用户配置 | 是 | 含敏感 | 异常类型 + 脱敏 message |
+        | observer/hook | 是 | any | 错误事件含类型与安全消息 |
+        | 测试断言 | 是 | any | 共享常量 message |

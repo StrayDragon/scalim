@@ -36,3 +36,4 @@
       假如 `sources.customers.loader: "pkg.mod:load_customers"` 且其签名为 `load_customers(ids, field_keys=None, *, is_ref_loader=False)`
       当 系统编译 demand
       那么 编译 MUST fail-fast 并指出 `bad_key` 无法绑定到 loader 的签名
+

@@ -82,3 +82,4 @@
     场景: 验收示例
       当 调用方从 `scalim.sinks.rows` 导入 `InMemoryRows`
       那么 导入 MUST 成功且类型与 runtime 实际使用的 typed rows artifact 一致
+

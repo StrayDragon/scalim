@@ -39,3 +39,4 @@
     场景: 验收示例
       当 the test gate runs
       那么 new or updated tests MUST cover assertion behavior and/or lock selection logic without introducing flaky timing-dependent failures
+

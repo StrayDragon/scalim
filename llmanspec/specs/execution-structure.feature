@@ -167,3 +167,4 @@
       假如 run_ir 目标为 Excel 文件且 loader/engine 中途抛错
       当 异常向上抛出
       那么 最终 Excel 路径 MUST NOT 存在；sink MUST 被 discard 而非 close promote
+

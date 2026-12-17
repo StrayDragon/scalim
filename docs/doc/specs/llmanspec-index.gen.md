@@ -118,7 +118,7 @@ Sources:
 ### `governance-capability-map`
 - Title: governance-capability-map
 - Source: [governance-capability-map.feature](repo:llmanspec/specs/governance-capability-map.feature)
-- Summary: 提供 llmanspec 的 L0 端到端主干流程与 L1 能力层索引，作为其余 107 个能力规格的稳定挂图入口；L2 能力级状态机/决策表按明确目标落地，未评估的能力保持规格+测试。
+- Summary: 提供 llmanspec 的 L1 能力层索引表，作为其余能力规格的稳定挂图入口；L2 能力级状态机/决策表按明确目标落地，未评估的能力保持规格+测试。
 
 ### `governance-docs`
 - Title: governance-docs

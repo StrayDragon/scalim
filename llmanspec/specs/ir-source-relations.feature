@@ -126,3 +126,28 @@
       假如 compile 后 Python LookupChunking.sized overlay
       当 apply_source_runtime_policies
       那么 DemandIr.sources 为新 SourceIr 且字段图 source_id 不变
+
+  @req:r1129
+  规则: 关系链解析与查找主干
+    系统 SHALL 以 0 步 `@flow` 表达 relation steps 从声明、校验、lookup 归一化、批次分组到 left join 写回的主干。
+    每条边 MUST 在 `条件` 列挂载可解析的 `@req` 锚点；该图只表达主干，不重复各步骤的字段级规则。
+
+    @flow
+    场景大纲: 关系链解析与查找
+      例子:
+        | 当前步骤 | 分支 | 下一步 | 条件 |
+        | [开始] | 声明 relation steps | 链式校验 | @req:r59 |
+        | [开始] | 未声明 relation | 路径推断 | @req:r59 |
+        | 路径推断 | 唯一路径 | 链式校验 | @req:r59 |
+        | 路径推断 | 无路径或多路径 | [终止:校验失败] | @req:r59 |
+        | 链式校验 | 非法 step 或 to_bind | [终止:校验失败] | @req:r650 |
+        | 链式校验 | 合法 | lookup key 归一化 | @req:r303 |
+        | lookup key 归一化 | 缺失或转换失败 | 批次内分组 | @req:r303 |
+        | lookup key 归一化 | 归一化完成 | 批次内分组 | @req:r694 |
+        | 批次内分组 | signature 一致 | 合并 LoadRef | @req:r694 |
+        | 批次内分组 | signature 不一致 | 合并结果 | @req:r694 |
+        | 合并 LoadRef | 分片串行或并行 | 合并结果 | @req:r694 |
+        | 合并结果 | 命中或未命中 | left join 写回 | @req:r59 |
+        | left join 写回 | 未命中且配置默认值 | 写回默认值 | @req:r1127 |
+        | 写回默认值 | 完成 | [结束:关联完成] | @req:r1127 |
+        | left join 写回 | 完成 | [结束:关联完成] | @req:r59 |

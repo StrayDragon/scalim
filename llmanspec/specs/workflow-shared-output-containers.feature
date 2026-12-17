@@ -266,3 +266,4 @@
       假如 pathless book 未配置任何 cell/sheet 预算
       当 workflow 写入多 sheet / 多 cell
       那么 系统 MUST NOT 因已移除的 max_sheets/max_total_cells 护栏 fail-fast
+

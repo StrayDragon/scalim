@@ -124,26 +124,3 @@
       当 后续关联加载命中 preload cache
       那么 关联读取 MUST 直接消费 normalized mapping
 
-  @req:r1123
-  规则: PreloadCache 请求生命周期状态机
-    系统 SHALL 以 0 步 `@state` 图谱表达 PreloadCache 的请求生命周期：命中、inflight 去重、等待、加载与异常出口。
-    每条迁移边 MUST 在 `条件` 列挂载可解析的 `@req` 锚点；状态机只表达生命周期，不重复 r42/r286/r410/r641/r686 的细节。
-
-    @state
-    场景大纲: PreloadCache 请求生命周期
-      例子:
-        | 当前 | 触发 | 目标 | 条件 |
-        | [开始] | get_or_load 请求 | 命中检查 | @req:r286 |
-        | [开始] | introspection 请求 | [结束:快照] | @req:r410 |
-        | 命中检查 | 命中缓存且 digest 一致或无 guardrail | [结束:命中] | @req:r286 |
-        | 命中检查 | 命中缓存且 digest 冲突且 error | [终止:guardrail 冲突] | @req:r686 |
-        | 命中检查 | 命中缓存且 digest 冲突且 warn | [结束:命中] | @req:r686 |
-        | 命中检查 | 未命中 | in-flight 检查 | @req:r641 |
-        | in-flight 检查 | 已有 inflight 且同 owner | [终止:递归错误] | @req:r641 |
-        | in-flight 检查 | 已有 inflight 且异 owner 且 digest 冲突且 error | [终止:guardrail 冲突] | @req:r686 |
-        | in-flight 检查 | 已有 inflight 且异 owner 且 digest 一致或 warn | 等待 inflight | @req:r42 |
-        | in-flight 检查 | 无 inflight | 加载中 | @req:r641 |
-        | 加载中 | load_fn 成功 | [结束:加载成功] | @req:r641 |
-        | 加载中 | load_fn 异常 | [终止:加载失败] | @req:r641 |
-        | 等待 inflight | 等待完成 | [结束:等待结果] | @req:r42 |
-        | 等待 inflight | 等待超阈值且诊断开启 | 等待 inflight | @req:r757 |

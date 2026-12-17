@@ -27,3 +27,4 @@
       假如 调用方传入 `WorkflowCachePoolPreloadForeverShared(max_entries=16, pin=(WorkflowCachePoolPin(kind="preload_forever", source_id="s1"),))`
       当 用户执行 `run_workflow(...)`
       那么 系统 MUST 将指定的 logical keys 常驻到 workflow_end（避免 refcount 自动释放）
+

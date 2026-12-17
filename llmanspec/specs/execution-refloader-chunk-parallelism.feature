@@ -84,3 +84,24 @@
       假如 未开 parallel 的分片路径
       当 与串行对照
       那么 loader 调用次数与合并结果 MUST 一致
+
+  @req:r1149
+  规则: 分片并行主干
+    系统 SHALL 以 0 步 `@flow` 表达 sized 分片、并行 gate、并行/串行执行、first-wins 合并与缓存写回的主干。
+    每条边 MUST 在 `条件` 列挂载可解析的 `@req` 锚点；该图只表达分片并行主干，不重复分片算法细节。
+
+    @flow
+    场景大纲: 分片并行
+      例子:
+        | 当前步骤 | 分支 | 下一步 | 条件 |
+        | [开始] | LookupChunking.sized | 分片 | @req:r970 |
+        | 分片 | parallel=True 且 adaptive | 并行 gate | @req:r970 |
+        | 分片 | parallel=False 或非 adaptive | 串行执行 | @req:r970 |
+        | 并行 gate | 全局 in-flight 上限 | 并行执行 | @req:r972 |
+        | 并行执行 | 分片失败或超时 | 父 LoadRef 处置 | @req:r973 |
+        | 并行执行 | 完成 | 合并 first-wins | @req:r971 |
+        | 串行执行 | 完成 | 合并 first-wins | @req:r971 |
+        | 合并 first-wins | 合并完成 | 缓存写回一次 | @req:r974 |
+        | 缓存写回一次 | 完成 | [结束:结果] | @req:r974 |
+        | 父 LoadRef 处置 | 失败 | [终止:分片失败] | @req:r973 |
+        | 父 LoadRef 处置 | 重试 | 并行执行 | @req:r973 |

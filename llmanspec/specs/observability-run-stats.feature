@@ -68,3 +68,4 @@
     场景: 验收示例
       当 同时启用 viz 与 run_stats 写出
       那么 viz_snapshot.json MUST NOT 内嵌完整 run_stats 对象;MAY 存在旁路 run_stats.json
+

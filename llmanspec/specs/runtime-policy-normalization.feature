@@ -29,3 +29,4 @@
       假如 调用方以不同大小写或连字符形式传入 policy 值(例如 `"drop-oldest"`/`"DROP_OLDEST"`)
       当 系统在任意入口解析该值
       那么 parse MUST 产生同一个 Enum 成员
+

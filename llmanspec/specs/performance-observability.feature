@@ -86,3 +86,4 @@
     场景: 验收示例
       当 写出发生在 loader/compute 计时窗内
       那么 loader+compute+write MUST 不超过 batch 墙钟(约定容差内)且不得把同一 I/O 片段同时完整计入外层与 write
+

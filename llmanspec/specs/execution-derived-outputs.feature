@@ -157,3 +157,4 @@
       那么 系统 MUST 产生与原来 score_by_rank 相同的积分列输出
       当 读取 AGG_POST_PRODUCER_KEYS 枚举
       那么 score_by_rank MUST NOT 出现在 post producer keys 中
+

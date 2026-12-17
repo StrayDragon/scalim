@@ -27,3 +27,4 @@
       那么 BatchContext 不应保存该字段
       当 目标字段列写入完成且无后续依赖
       那么 该字段应从 BatchContext 删除并触发 FieldSlimEvent
+

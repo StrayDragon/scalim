@@ -54,3 +54,18 @@
       那么 系统 MUST 不输出 memoization 聚合统计日志
       当 启用 `SCALIM_EXP_CALL_BY_MEMOIZE_LOG_STATS`
       那么 系统 MUST 仅输出字段级聚合计数/比率等元信息
+
+  @req:r1141
+  规则: call_by 记忆化决策表
+    系统 SHALL 以 0 步 `@decision_table` 表达字段过滤、ctx 依赖与 LRU 状态下是否启用记忆化的结论。
+    决策表 MUST 与 opt-in、allow/deny、硬上限 LRU 与 ctx-free 边界一致。
+
+    @decision_table
+    场景大纲: call_by 记忆化处置
+      例子:
+        | 开关 | 字段过滤 | ctx 依赖 | LRU 状态 | 结论 |
+        | 未启用或 0/负数 | any | any | any | 跳过记忆化 |
+        | 启用 | 不在 allow 或命中 deny | any | any | 跳过记忆化 |
+        | 启用 | 允许 | 依赖 ctx | any | 跳过记忆化 |
+        | 启用 | 允许 | ctx-free | 未达上限 | 命中或写入 LRU |
+        | 启用 | 允许 | ctx-free | 达上限 | 淘汰最旧后写入 |

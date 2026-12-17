@@ -55,3 +55,4 @@
       那么 MUST 新增 `EventType` 成员与目录条目，且 hooks/ob dispatch 映射引用该成员
       当 审阅 hooks/ob 事件闭集定义
       那么 MUST NOT 在 `EventType` 之外再手工维护一份并行的作者面字符串闭集作为 SSOT
+

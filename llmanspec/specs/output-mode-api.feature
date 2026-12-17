@@ -53,3 +53,4 @@
     场景: 验收示例
       当 sink 在写入过程中抛出异常
       那么 execution 编排入口仍应 best-effort 调用 sink.close()
+

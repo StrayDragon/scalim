@@ -88,3 +88,26 @@
     场景: 验收示例
       当 作者/维护者查阅并发模式文档
       那么 系统 MUST 将同 ref chunk 并行描述为 adaptive 下的 runtime opt-in 第二维而非新的 `parallel_mode` 值
+
+  @req:r1151
+  规则: adaptive 调度状态机
+    系统 SHALL 以 0 步 `@state` 表达并发模式选择、adaptive 边界、阈值 gate、调度、提交与回放的生命周期。
+    每条迁移边 MUST 在 `条件` 列挂载可解析的 `@req` 锚点；该图只表达调度主干，不重复 worker 实现细节。
+
+    @state
+    场景大纲: adaptive 调度生命周期
+      例子:
+        | 当前 | 触发 | 目标 | 条件 |
+        | [开始] | 并发模式选择 | 模式判定 | @req:r67 |
+        | 模式判定 | seq | [结束:串行执行] | @req:r67 |
+        | 模式判定 | adaptive | 边界校验 | @req:r311 |
+        | 边界校验 | 批次内 LoadRef(keys) | 阈值 gate | @req:r311 |
+        | 边界校验 | 越界操作 | [终止:边界拒绝] | @req:r311 |
+        | 阈值 gate | 低于阈值 | [结束:退化串行] | @req:r527 |
+        | 阈值 gate | 达到阈值 | 调度 | @req:r527 |
+        | 调度 | tuning/policy 解析 | 执行 | @req:r601 |
+        | 执行 | backend 选择 | 完成优先回收 | @req:r655 |
+        | 完成优先回收 | 回收完成 | 计划顺序提交 | @req:r698 |
+        | 计划顺序提交 | capture+commit replay | [结束:adaptive 完成] | @req:r735 |
+        | 调度 | chunk 并行第二维 | [结束:分片并行] | @req:r978 |
+

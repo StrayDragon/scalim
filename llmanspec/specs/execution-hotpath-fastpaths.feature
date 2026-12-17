@@ -92,3 +92,19 @@
     场景: 验收示例
       当 存在同 deps 无 ctx `call_by` 候选组且安全外壳允许
       那么 融合行为 MUST 遵循 `execution-compute-rowwise-fusion`
+
+  @req:r1147
+  规则: 热路径 fastpath 决策表
+    系统 SHALL 以 0 步 `@decision_table` 表达 compute/call_by/write 路径在保持语义前提下的 fastpath 结论。
+    决策表 MUST 与默认开启、语义等价、late 物化与 fast-fail 丢弃契约一致。
+
+    @decision_table
+    场景大纲: 热路径 fastpath 处置
+      例子:
+        | 路径 | 条件 | 结论 |
+        | compute | 默认开启且语义保持 | fastpath |
+        | compute | 名称遮蔽 | 回退通用求值 |
+        | call_by | ctx 注入最小化 | fastpath |
+        | write | late fields 可延迟 | write-precompute |
+        | write | late call_by 带 ctx | 禁止延迟 |
+        | write | fast-fail | 丢弃部分输出 |

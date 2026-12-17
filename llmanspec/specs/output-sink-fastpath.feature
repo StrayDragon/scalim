@@ -25,3 +25,4 @@
     场景: 验收示例
       当 用户提供的 sink 仅实现现有接口且不包含 aligned-write 方法
       那么 pipeline MUST 仍可运行并产出与 fastpath 语义一致的结果
+

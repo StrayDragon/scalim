@@ -96,3 +96,20 @@
     场景: 验收示例
       当 输入为 `["a", "a", "b"]`
       那么 输出 MUST 为 `["a", "b"]`(或等价的 tuple 形态)
+
+  @req:r1152
+  规则: 键归一化决策表
+    系统 SHALL 以 0 步 `@decision_table` 表达归一化模式、输入类型与显式 cast 组合下的键归一化结论。
+    决策表 MUST 与 raw/auto 模式、显式 cast 优先级与诊断告警契约一致。
+
+    @decision_table
+    场景大纲: 键归一化处置
+      例子:
+        | 归一化口径 | 输入类型 | cast 配置 | 结论 |
+        | raw | any | any | 保持原值 |
+        | auto_normalize_key | None/NaN/float | any | 归一为 None |
+        | auto_normalize_key | bool | any | 归一为 0/1 |
+        | auto_normalize_key | int/str | any | 保持 |
+        | auto_normalize_key | Decimal | 可整数化 | 转 int |
+        | auto_normalize_key | 其他 | any | auto_str_normalize |
+        | 显式 cast | any | 已配置 | 显式 cast 优先 |

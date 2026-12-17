@@ -163,3 +163,4 @@
     场景: 验收示例
       当 write viz snapshot and optional run_stats
       那么 snapshot MUST NOT embed full run_stats object
+

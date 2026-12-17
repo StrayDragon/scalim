@@ -1,6 +1,6 @@
 """Loader retry 生命周期测试.
 
-`@llmanspec:req:r1120`
+`@llmanspec:req:r39`
 """
 
 from typing import List, Optional, Set

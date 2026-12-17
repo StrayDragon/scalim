@@ -23,3 +23,4 @@
     场景: 验收示例
       当 base 已设置某字段值且 overlay 未覆盖该字段/行
       那么 overlay 读取 MUST 返回 base 值
+
