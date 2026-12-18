@@ -2,7 +2,7 @@
 name: llman-sdd-studio
 description: 启动 Studio 工作台预览、新项目接入或从代码反向提炼图谱、消费 Studio 草稿/评论/修订协商（diff/revise/comment/apply）或执行 studio drift 代码漂移对账时使用；纯编写/体检 .feature 规格用 llman-sdd-specs。
 metadata:
-  version: "0.13.2"
+  version: "0.14.0"
   ethics.risk_level: medium
   ethics.prohibited_actions: 默认分支改写 specs；编造 studio 子命令；跳过漂移分流覆盖人类真源。
   ethics.required_evidence: 落盘前通过 `llman-sdd studio validate`。

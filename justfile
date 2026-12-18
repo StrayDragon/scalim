@@ -293,18 +293,23 @@ llmanspec-check:
         if [ "$(qa_level)" -eq 0 ]; then
             # L0 静默: qa_step 捕获, 通过仅 [pass] 行, 失败全量 dump
             qa_step "llmanspec-check" llman-sdd validate --all --strict
+            qa_step "llmanspec-check-anchors" llman-sdd validate --anchors --strict
         elif [ "$(qa_level)" -eq 1 ]; then
-            # L1 摘要: 捕获后过滤状态/汇总行, 只留 warning/error 信息; 失败全量 dump
-            # (0.4.0 起报告命令缺省 TOON; 过滤器按 human 行口径, 显式固定 --output human)
-            out="$(llman-sdd validate --all --strict --output human 2>&1)" || {
+            # L1 摘要: 消费稳定的 JSON 机器输出，不解析会随 locale 变化的人类文案。
+            # 失败时保留原始 JSON 诊断与 stderr 输出。
+            out="$(llman-sdd validate --all --strict --output json)" || {
                 printf '%s\n' "$out" >&2
                 exit 1
             }
-            printf '%s\n' "$out" | { grep -v '^OK ' | grep -v '^Staleness: ' | grep -v '^Note: ' \
-                  | grep -v 'Working tree is dirty' | grep -v '^Totals:' | grep -v '^INFO:' \
-                  || true; }
+            printf '%s\n' "$out" | uv {{ UV_OPTIONS }} run python -c 'import json, sys; totals = json.load(sys.stdin)["summary"]["totals"]; print("规格 (spec) 校验：{passed} 通过，{failed} 失败（共 {items} 项）".format(**totals))'
+            anchors_out="$(llman-sdd validate --anchors --strict --output json)" || {
+                printf '%s\n' "$anchors_out" >&2
+                exit 1
+            }
+            printf '%s\n' "$anchors_out" | uv {{ UV_OPTIONS }} run python -c 'import json, sys; result = json.load(sys.stdin); print("代码锚点校验：扫描 {scannedFiles} 个文件，{totalAnchors} 个锚点，{issue_count} 个问题".format(issue_count=len(result["issues"]), **result))'
         else
             llman-sdd validate --all --strict
+            llman-sdd validate --anchors --strict
         fi
         exit 0
     fi
@@ -316,36 +321,10 @@ llmanspec-check:
             exit 2
             ;;
         *)
-            echo "[warn] llman-sdd CLI not found in CI; skipping llman-sdd validate --all --strict." >&2
+            echo "[warn] llman-sdd CLI not found in CI; skipping llmanspec CLI gates." >&2
             exit 0
             ;;
     esac
-
-# 检查: 规格绑定引用是否悬空 (tests/src/scripts 中的 `@llmanspec:req:` 与 `对应 specs:` 说明)
-check-spec-bindings:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    source "{{ justfile_directory() }}/scripts/qa-step.sh"
-    export QA_VERBOSE="{{ QA_VERBOSE }}"
-    quiet_flag=""
-    if [ "$(qa_level)" != "2" ]; then
-        quiet_flag="--quiet"
-    fi
-    qa_step "check-spec-bindings" uv {{ UV_OPTIONS }} run python scripts/check-spec-bindings.py --check $quiet_flag
-
-# 报告: 未绑定到测试引用的需求 (告警, 不失败)
-report-spec-bindings:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    uv {{ UV_OPTIONS }} run python scripts/check-spec-bindings.py --report-unbound
-
-# 检查: 本次变更新增的需求是否带锚点 (默认基线 HEAD; CI 可用 BASE=origin/main)
-check-spec-bindings-incremental BASE="HEAD":
-    #!/usr/bin/env bash
-    set -euo pipefail
-    source "{{ justfile_directory() }}/scripts/qa-step.sh"
-    export QA_VERBOSE="{{ QA_VERBOSE }}"
-    qa_step "check-spec-bindings-incremental" uv {{ UV_OPTIONS }} run python scripts/check-spec-bindings.py --require-new-anchors --base "{{ BASE }}"
 
 # 检查: 图谱大纲 @state/@flow 边锚点与 @req 悬空
 check-spec-graph-anchors:
@@ -1010,7 +989,7 @@ check-object-type:
     qa_step "check-object-type" uv {{ UV_OPTIONS }} run python scripts/check-object-type.py --check $quiet_flag
 
 # QA: 仅py轻量的检查(不含 tests gate; 便于组合复用)
-quick-check-only-py-no-test-gate: uv-lock-check lint type-check-packages check-cast-usage check-no-cover check-no-branch check-dynattr check-object-type check-complexity check-module-size check-dispatch-map-completeness check-no-print check-no-test-sleep check-noqa-c901 check-api-surface-governance check-public-api-curated-entrypoints check-public-api-suite-coverage check-export-api-must-tuple check-user-material-import-boundaries check-import-graph check-workflow-layering check-tests-domain-suites check-monkeypatch-policy check-notebook-cells-native check-spec-bindings check-spec-bindings-incremental py-doc-language-check top-level-type-pragmas-check comments-cn-check py-output-language-check generated-artifacts-drift-check doc-governance-check md-ssot-check stdlib-collisions-check llmanspec-check
+quick-check-only-py-no-test-gate: uv-lock-check lint type-check-packages check-cast-usage check-no-cover check-no-branch check-dynattr check-object-type check-complexity check-module-size check-dispatch-map-completeness check-no-print check-no-test-sleep check-noqa-c901 check-api-surface-governance check-public-api-curated-entrypoints check-public-api-suite-coverage check-export-api-must-tuple check-user-material-import-boundaries check-import-graph check-workflow-layering check-tests-domain-suites check-monkeypatch-policy check-notebook-cells-native py-doc-language-check top-level-type-pragmas-check comments-cn-check py-output-language-check generated-artifacts-drift-check doc-governance-check md-ssot-check stdlib-collisions-check llmanspec-check
 
 # QA: 仅py轻量的检查
 quick-check-only-py: quick-check-only-py-no-test-gate test-gate

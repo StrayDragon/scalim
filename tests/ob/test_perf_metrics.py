@@ -1,6 +1,6 @@
 """Performance metrics tests.
 
-`@llmanspec:req:r68`
+@llmanspec:req:r68
 """
 
 import json

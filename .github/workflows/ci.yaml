@@ -1,5 +1,8 @@
 name: CI
 
+env:
+  LLMAN_SDD_CLI_VERSION: "0.14.0"
+
 on:
   push:
     branches: [main]
@@ -16,6 +19,14 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.5"
+
+      - name: Install llman-sdd CLI
+        run: bun add -g "@llman-sdd/cli@${LLMAN_SDD_CLI_VERSION}"
 
       - name: Set up uv
         uses: astral-sh/setup-uv@v7
@@ -38,6 +49,14 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.5"
+
+      - name: Install llman-sdd CLI
+        run: bun add -g "@llman-sdd/cli@${LLMAN_SDD_CLI_VERSION}"
 
       - name: Set up uv
         uses: astral-sh/setup-uv@v7
@@ -68,13 +87,12 @@ jobs:
       - name: QA
         run: just qa
 
-      - name: Spec bindings report (non-blocking)
+      - name: Spec anchors report (non-blocking)
         if: always()
         continue-on-error: true
         run: |
           mkdir -p .tmp/artifacts
-          uv run python scripts/check-spec-bindings.py --report-unbound > .tmp/artifacts/spec-bindings-unbound.txt
-          uv run python scripts/check-spec-bindings.py --json > .tmp/artifacts/spec-bindings.json
+          llman-sdd validate --anchors --output json > .tmp/artifacts/spec-anchors.json
 
       - name: Upload artifacts
         if: always()

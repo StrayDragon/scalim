@@ -1,7 +1,7 @@
 # ruff: noqa: T201
 """检查 `llmanspec` 术语旧词是否已清扫.
 
-`@llmanspec:req:r1118`
+@llmanspec:req:r1118
 
 旧词短语以本脚本为清扫 SSOT; 仓库正文中的旧词 `MUST` 为 0, 否则门禁失败.
 `llmanspec/glossary/`(术语别名允许保留旧词)与历史归档目录不参与清扫.

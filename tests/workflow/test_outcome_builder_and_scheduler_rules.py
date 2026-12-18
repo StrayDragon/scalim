@@ -1,6 +1,6 @@
 """Unit tests for pure workflow scheduling / outcome helpers (c45 Phase 1a).
 
-`@llmanspec:req:r1122`
+@llmanspec:req:r1122
 """
 
 import pytest
