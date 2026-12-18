@@ -72,3 +72,35 @@ def test_check_py_doc_language_supports_force_en_comments_and_docstrings(tmp_pat
     )
 
     assert proc.returncode == 0, proc.stdout + proc.stderr
+
+
+def test_check_py_doc_language_ignores_canonical_llmanspec_anchors(tmp_path: Path) -> None:
+    repo_root = _prepare_repo_fixture(tmp_path)
+    sample = repo_root / "scripts" / "sample_module.py"
+    _write(
+        sample,
+        "\n".join(
+            [
+                '"""中文说明.',
+                "",
+                "@llmanspec:req:r1115",
+                "@llmanspec:req:r1115#验收示例",
+                '@llmanspec:req:r1115#"带空格 场景"',
+                '"""',
+                "",
+                "# @llmanspec:req:r1115",
+                "",
+            ]
+        ),
+    )
+
+    proc = subprocess.run(
+        [sys.executable, str(repo_root / "scripts" / "check-py-doc-language.py")],
+        cwd=str(repo_root),
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        check=False,
+    )
+
+    assert proc.returncode == 0, proc.stdout + proc.stderr

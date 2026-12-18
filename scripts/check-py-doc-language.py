@@ -15,6 +15,7 @@ _WORD_RE = re.compile(r"\b[A-Za-z]{3,}\b")
 _URL_RE = re.compile(r"https?://\S+")
 _BACKTICK_RE = re.compile(r"`[^`]*`")
 _FENCED_CODE_BLOCK_RE = re.compile(r"```[\s\S]*?```", re.MULTILINE)
+_LLMANSPEC_ANCHOR_RE = re.compile(r"@llmanspec:req:r\d+(?:#(?:\"[^\"\r\n]+\"|[^\s`]+))?")
 
 _ALLOWED_WORDS_LOWER = {
     "api",
@@ -139,6 +140,7 @@ def _strip_ignored_segments(text: str) -> str:
     text = _URL_RE.sub("", text)
     text = _FENCED_CODE_BLOCK_RE.sub("", text)
     text = _BACKTICK_RE.sub("", text)
+    text = _LLMANSPEC_ANCHOR_RE.sub("", text)
     return text
 
 
