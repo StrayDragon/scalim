@@ -2,7 +2,7 @@
 name: llman-sdd-review
 description: 代码改动后执行独立只读代码审查、合入前门禁复验、项目定理语义违背排查与注释卫生（~keep/uncomment）核验时使用；严禁选手自审。
 metadata:
-  version: "0.13.2"
+  version: "0.14.0"
   ethics.risk_level: high
   ethics.prohibited_actions: 选手自审放行；传递选手推理历史；不复跑 --check --strict 与 theorem check。
   ethics.required_evidence: 独立裁判亲自复跑 `theorem list --full`、`theorem check --deny-changes --run-verify` 与 `validate --check --strict`。
@@ -28,7 +28,7 @@ metadata:
 
 | 侧面 | 时机 | 核心核对项 |
 | --- | --- | --- |
-| **1. 项目定理、规格与术语（必检）** | 始终执行 | 亲自运行 `llman-sdd theorem list --full` 与 `llman-sdd theorem check --deny-changes --run-verify`；穿透审查脚本查不出的**语义与隐性违背**（挪出 `scope`、间接封装或削弱测试绕过约束、触碰 `llmanspec/theorems/`）；核对 `specs/` 合约与 `llmanspec/glossary/` 的 `not` 排除边界 |
+| **1. 项目定理、规格与术语（必检）** | 始终执行 | 亲自运行 `llman-sdd theorem list --full` 与 `llman-sdd theorem check --deny-changes --run-verify`；穿透审查脚本查不出的**语义与隐性违背**（挪出 `scope`、间接封装或削弱测试绕过约束、触碰 `llmanspec/theorems/`）；核对 `specs/` 合约与 `llmanspec/glossary/` 的 `not` 排除边界；涉及新增或修改图谱时，核验其是否为 load-bearing（具备决策价值、读者、维护归属与稳定行为绑定），纯索引、模块内部实现细节或无信息增量图判 `WARNING` 建议降级或删图，不以覆盖率为由要求补图、强转 GWT 或全量补锚点 |
 | **2. 真实门禁与证据** | 中/高复杂度 | 亲自复跑 `llman-sdd validate <id> --check --strict`（或 `llman-sdd validate --specs --check --strict`）；核对前后对比是否在分支相对 `merge-base` 测量；与选手报告不符即判 `CRITICAL` |
 | **3. 边界与回归** | 重构/并发/IO | 异常分支、空值与竞态、向后兼容性、重构后测试用例数是否缩水 |
 | **4. 注释卫生与根因审查** | 含注释/`~keep`/lint 抑制或有 `.uncomment.toml` | 按下方 5 条清单逐项审计 |

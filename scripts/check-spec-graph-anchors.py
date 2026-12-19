@@ -1,23 +1,23 @@
 # ruff: noqa: T201
 """检查 `llmanspec` 图谱大纲的 `@req` 锚点覆盖与悬空引用.
 
-`@llmanspec:req:r1117`
-`@llmanspec:req:r1119`
-`@llmanspec:req:r1121`
-`@llmanspec:req:r1122`
-`@llmanspec:req:r1125`
-`@llmanspec:req:r1126`
-`@llmanspec:req:r1127`
-`@llmanspec:req:r1129`
-`@llmanspec:req:r1130`
-`@llmanspec:req:r1140`
-`@llmanspec:req:r1141`
-`@llmanspec:req:r1142`
-`@llmanspec:req:r1146`
-`@llmanspec:req:r1147`
-`@llmanspec:req:r1149`
-`@llmanspec:req:r1151`
-`@llmanspec:req:r1152`
+@llmanspec:req:r1117
+@llmanspec:req:r1119
+@llmanspec:req:r1121
+@llmanspec:req:r1122
+@llmanspec:req:r1125
+@llmanspec:req:r1126
+@llmanspec:req:r1127
+@llmanspec:req:r1129
+@llmanspec:req:r1130
+@llmanspec:req:r1140
+@llmanspec:req:r1141
+@llmanspec:req:r1142
+@llmanspec:req:r1146
+@llmanspec:req:r1147
+@llmanspec:req:r1149
+@llmanspec:req:r1151
+@llmanspec:req:r1152
 
 规则:
 - `@state` / `@flow` 的每个数据行 `MUST` 在 `条件` 列挂载至少一个 `@req:rN`.

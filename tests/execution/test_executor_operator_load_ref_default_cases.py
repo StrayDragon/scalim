@@ -1,6 +1,6 @@
 """Executor operator tests: load_ref default cases.
 
-`@llmanspec:req:r1127`
+@llmanspec:req:r1127
 """
 
 from typing import Any, Dict, Hashable

@@ -1,7 +1,7 @@
 # ruff: noqa: T201
 """`docs-site` 受控生成入口 (`just gen-docs`) 与漂移检查.
 
-`@llmanspec:req:r415` `@llmanspec:req:r510` `@llmanspec:req:r220`
+@llmanspec:req:r415 @llmanspec:req:r510 @llmanspec:req:r220
 """
 
 from __future__ import annotations

@@ -45,13 +45,13 @@
       当 runtime-only policy 被禁止在 compile 阶段消费
       那么 后续测试计划 MUST 包含 compile phase 不抢跑的覆盖
   @req:r1115
-  规则: 规格绑定引用 MUST 可解析
-    `tests/`、`src/`、`scripts/` 中出现的规格引用(`@llmanspec:req:rN`、`对应 specs:` 说明行、反引号规则编号、断言消息中的 `[rN]`、中文散文中的裸编号、测试函数名中的 `test_rN_`)MUST 能解析到现存的 capability、规则或场景。数据值(`run_id="r1"`、`r1: &r1`、`id: r1`)MUST NOT 视为规格引用。无法解析的引用 MUST 视为悬空,并由 `check-spec-bindings` 门禁失败。
+  规则: 规格锚点引用 MUST 可解析
+    仓库代码与文档中的 `@llmanspec:req:rN`（规则级）与 `@llmanspec:req:rN#<场景名>`（场景级）锚点 MUST 能解析到现存规则与场景；只有受支持语言注释或 Python 文档字符串内且未被行内代码反引号包裹的锚点参与扫描。无法解析的锚点 MUST 由 `llman-sdd validate --anchors --strict` 以 `malformed`、`missing_req` 或 `missing_scene` 报告并非零退出，并纳入 `just llmanspec-check`；`specs.anchors.enabled: true` 时 `validate --check` MUST 自动执行同一校验。
 
     场景: 验收示例
-      假如 测试或源码中出现规格引用
-      当 执行 `check-spec-bindings` 门禁
-      那么 无法解析的引用 MUST 使门禁失败
+      假如 代码或文档中出现规格锚点
+      当 执行 `llman-sdd validate --anchors --strict`
+      那么 语法畸形、需求缺失或场景缺失的锚点 MUST 使门禁失败
 
   @req:r1119
   规则: 图谱锚点门禁

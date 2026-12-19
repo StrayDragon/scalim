@@ -1,7 +1,7 @@
 # ruff: noqa: T201
 """生成 `README` 受控示例注入区块与 `memory-compare` 系列 SVG.
 
-`@llmanspec:req:r982`
+@llmanspec:req:r982
 """
 
 from __future__ import annotations
