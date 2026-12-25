@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="docs/assets/logo.svg" alt="logo" width="60%">
+  <img src="docs/assets/logo.svg" alt="logo" width="10%">
 
   # Scalim
 </div>
